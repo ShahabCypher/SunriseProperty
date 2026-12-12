@@ -14,18 +14,11 @@ import { motion } from "motion/react";
 
 import PropertyMap from "./PropertyMap";
 import { getImageSrc } from "utils/imageUrl";
+import { formatPrice } from "utils/format";
 
 const PropertyModal = ({ property, onClose }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const navigate = useNavigate();
-
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: price.currency || "USD",
-      minimumFractionDigits: 0,
-    }).format(price.amount);
-  };
 
   const nextImage = () => {
     setCurrentImageIndex((prev) =>

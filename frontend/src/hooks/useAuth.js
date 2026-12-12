@@ -80,7 +80,6 @@ export const useAuth = () => {
     error,
     initialized,
     accessToken: auth.accessToken,
-    refreshToken: auth.refreshToken,
 
     // Actions
     login,

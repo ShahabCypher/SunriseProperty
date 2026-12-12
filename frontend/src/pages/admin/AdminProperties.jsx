@@ -29,7 +29,7 @@ const AdminProperties = () => {
     try {
       const cleanFilters = Object.fromEntries(
         Object.entries(filters).filter(
-          ([key, value]) => value !== "" && value !== "all"
+          ([_key, value]) => value !== "" && value !== "all"
         )
       );
 
@@ -91,7 +91,7 @@ const AdminProperties = () => {
         <div>
           <h1 className="text-2xl font-bold text-primary-dark">Properties</h1>
           <p className="text-medium-gray mt-1">
-            Manage all property listings ({pagination.total || 0} total)
+            Manage all property listings ({pagination.totalCount || 0} total)
           </p>
         </div>
 
@@ -163,8 +163,12 @@ const AdminProperties = () => {
             value={`${filters.sortBy}-${filters.sortOrder}`}
             onChange={(e) => {
               const [sortBy, sortOrder] = e.target.value.split("-");
-              handleFilterChange("sortBy", sortBy);
-              handleFilterChange("sortOrder", sortOrder);
+              setFilters((prev) => ({
+                ...prev,
+                sortBy,
+                sortOrder,
+                page: 1,
+              }));
             }}
             className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold"
           >
@@ -182,7 +186,8 @@ const AdminProperties = () => {
           <div className="flex items-center space-x-2">
             <FiFilter className="w-4 h-4 text-medium-gray" />
             <span className="text-sm text-medium-gray">
-              Showing {properties.length} of {pagination.total || 0} properties
+              Showing {properties.length} of {pagination.totalCount || 0}{" "}
+              properties
             </span>
           </div>
 
@@ -273,8 +278,8 @@ const AdminProperties = () => {
       {pagination.totalPages > 1 && (
         <div className="flex items-center justify-center space-x-2">
           <button
-            onClick={() => handlePageChange(pagination.page - 1)}
-            disabled={pagination.page <= 1}
+            onClick={() => handlePageChange(pagination.currentPage - 1)}
+            disabled={pagination.currentPage <= 1}
             className="px-3 py-2 border border-gray-300 rounded-lg text-medium-gray hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Previous
@@ -289,7 +294,7 @@ const AdminProperties = () => {
                   key={pageNum}
                   onClick={() => handlePageChange(pageNum)}
                   className={`px-3 py-2 rounded-lg ${
-                    pageNum === pagination.page
+                    pageNum === pagination.currentPage
                       ? "bg-main-gold text-pure-white"
                       : "border border-gray-300 text-medium-gray hover:bg-gray-50"
                   }`}
@@ -301,8 +306,8 @@ const AdminProperties = () => {
           )}
 
           <button
-            onClick={() => handlePageChange(pagination.page + 1)}
-            disabled={pagination.page >= pagination.totalPages}
+            onClick={() => handlePageChange(pagination.currentPage + 1)}
+            disabled={pagination.currentPage >= pagination.totalPages}
             className="px-3 py-2 border border-gray-300 rounded-lg text-medium-gray hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Next

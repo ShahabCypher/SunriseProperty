@@ -2,16 +2,9 @@ import { FiMapPin, FiHome, FiStar, FiSquare } from "react-icons/fi";
 import { FaBath, FaBed } from "react-icons/fa";
 import { motion } from "motion/react";
 import { getImageSrc } from "utils/imageUrl";
+import { formatPrice } from "utils/format";
 
 const PropertyCard = ({ property, viewMode = "grid", onClick }) => {
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: price.currency || "USD",
-      minimumFractionDigits: 0,
-    }).format(price.amount);
-  };
-
   if (!property) {
     return null;
   }

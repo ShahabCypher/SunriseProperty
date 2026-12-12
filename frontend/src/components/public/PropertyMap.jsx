@@ -14,51 +14,76 @@ L.Icon.Default.mergeOptions({
     "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
 });
 
-const PropertyMap = ({ property, className = "" }) => {
-  const mapRef = useRef(null);
-  const mapInstanceRef = useRef(null);
-  const fullscreenMapRef = useRef(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+const isValidLatLng = (coords) => {
+  if (!Array.isArray(coords) || coords.length !== 2) return false;
+  const [longitude, latitude] = coords;
+  return (
+    typeof latitude === "number" &&
+    typeof longitude === "number" &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    latitude >= -90 &&
+    latitude <= 90 &&
+    longitude >= -180 &&
+    longitude <= 180
+  );
+};
 
-  useEffect(() => {
-    if (!mapRef.current || !property?.location?.coordinates?.coordinates)
-      return;
+// Build popup with DOM textContent so property strings cannot inject HTML
+const createPopupNode = (property, large = false) => {
+  const wrap = document.createElement("div");
+  wrap.className = large ? "p-4 min-w-64" : "p-3 min-w-48";
 
-    const [longitude, latitude] = property.location.coordinates.coordinates;
+  const title = document.createElement("h3");
+  title.className = large
+    ? "font-semibold text-primary-dark mb-2 text-base"
+    : "font-semibold text-primary-dark mb-1";
+  title.textContent = property.name || "";
 
-    // Validate coordinates
-    if (
-      !latitude ||
-      !longitude ||
-      latitude < -90 ||
-      latitude > 90 ||
-      longitude < -180 ||
-      longitude > 180
-    ) {
-      return;
-    }
+  const address = document.createElement("p");
+  address.className = "text-sm text-medium-gray mb-2";
+  address.textContent = property.location?.address || "";
 
-    // Create map instance
-    const map = L.map(mapRef.current, {
-      center: [latitude, longitude],
-      zoom: 15,
-      zoomControl: true,
-      scrollWheelZoom: false,
-      doubleClickZoom: true,
-      touchZoom: true,
-    });
+  const cityCountry = document.createElement("p");
+  cityCountry.className = "text-xs text-light-gray";
+  cityCountry.textContent = [property.location?.city, property.location?.country]
+    .filter(Boolean)
+    .join(", ");
 
-    // Add OpenStreetMap tiles
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19,
-    }).addTo(map);
+  wrap.append(title, address, cityCountry);
+  return wrap;
+};
 
-    // Create custom marker with property styling
-    const customIcon = L.divIcon({
-      className: "custom-property-marker",
-      html: `
+const createPropertyMap = (container, property, { zoom, scrollWheelZoom, large = false }) => {
+  const [longitude, latitude] = property.location.coordinates.coordinates;
+
+  const map = L.map(container, {
+    center: [latitude, longitude],
+    zoom,
+    zoomControl: true,
+    scrollWheelZoom,
+    doubleClickZoom: true,
+    touchZoom: true,
+  });
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19,
+  }).addTo(map);
+
+  const icon = L.divIcon({
+    className: "custom-property-marker",
+    html: large
+      ? `
+        <div class="relative">
+          <div class="w-10 h-10 bg-main-gold rounded-full border-4 border-pure-white shadow-lg flex items-center justify-center">
+            <div class="w-4 h-4 bg-pure-white rounded-full"></div>
+          </div>
+          <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-5 border-r-5 border-t-5 border-transparent border-t-main-gold"></div>
+        </div>
+      `
+      : `
         <div class="relative">
           <div class="w-8 h-8 bg-main-gold rounded-full border-4 border-pure-white shadow-lg flex items-center justify-center">
             <div class="w-3 h-3 bg-pure-white rounded-full"></div>
@@ -66,119 +91,71 @@ const PropertyMap = ({ property, className = "" }) => {
           <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-main-gold"></div>
         </div>
       `,
-      iconSize: [32, 40],
-      iconAnchor: [16, 40],
-      popupAnchor: [0, -40],
+    iconSize: large ? [40, 48] : [32, 40],
+    iconAnchor: large ? [20, 48] : [16, 40],
+    popupAnchor: large ? [0, -48] : [0, -40],
+  });
+
+  L.marker([latitude, longitude], { icon })
+    .addTo(map)
+    .bindPopup(createPopupNode(property, large));
+
+  return map;
+};
+
+const PropertyMap = ({ property, className = "" }) => {
+  const mapRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+  const fullscreenMapRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const hasValidCoordinates = isValidLatLng(
+    property?.location?.coordinates?.coordinates
+  );
+
+  useEffect(() => {
+    if (!mapRef.current || !hasValidCoordinates) return;
+
+    const map = createPropertyMap(mapRef.current, property, {
+      zoom: 15,
+      scrollWheelZoom: false,
     });
-
-    // Add marker with popup
-    const marker = L.marker([latitude, longitude], { icon: customIcon }).addTo(
-      map
-    );
-
-    marker.bindPopup(`
-      <div class="p-3 min-w-48">
-        <h3 class="font-semibold text-primary-dark mb-1">${property.name}</h3>
-        <p class="text-sm text-medium-gray mb-2">${property.location.address}</p>
-        <p class="text-xs text-light-gray">${property.location.city}, ${property.location.country}</p>
-      </div>
-    `);
-
     mapInstanceRef.current = map;
 
     return () => {
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
-        mapInstanceRef.current = null;
-      }
+      map.remove();
+      mapInstanceRef.current = null;
     };
-  }, [property]);
+  }, [property, hasValidCoordinates]);
 
   // Handle fullscreen map
   useEffect(() => {
-    if (!isFullscreen) return;
+    if (!isFullscreen || !hasValidCoordinates) return;
 
     const fullscreenElement = document.getElementById("fullscreen-map");
-    if (!fullscreenElement || !property?.location?.coordinates?.coordinates)
-      return;
+    if (!fullscreenElement) return;
 
-    const [longitude, latitude] = property.location.coordinates.coordinates;
-
-    if (
-      !latitude ||
-      !longitude ||
-      latitude < -90 ||
-      latitude > 90 ||
-      longitude < -180 ||
-      longitude > 180
-    ) {
-      return;
-    }
-
-    const fullscreenMap = L.map(fullscreenElement, {
-      center: [latitude, longitude],
+    const fullscreenMap = createPropertyMap(fullscreenElement, property, {
       zoom: 16,
-      zoomControl: true,
       scrollWheelZoom: true,
-      doubleClickZoom: true,
-      touchZoom: true,
+      large: true,
     });
-
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19,
-    }).addTo(fullscreenMap);
-
-    const customIcon = L.divIcon({
-      className: "custom-property-marker",
-      html: `
-        <div class="relative">
-          <div class="w-10 h-10 bg-main-gold rounded-full border-4 border-pure-white shadow-lg flex items-center justify-center">
-            <div class="w-4 h-4 bg-pure-white rounded-full"></div>
-          </div>
-          <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-5 border-r-5 border-t-5 border-transparent border-t-main-gold"></div>
-        </div>
-      `,
-      iconSize: [40, 48],
-      iconAnchor: [20, 48],
-      popupAnchor: [0, -48],
-    });
-
-    const marker = L.marker([latitude, longitude], { icon: customIcon }).addTo(
-      fullscreenMap
-    );
-
-    marker.bindPopup(`
-      <div class="p-4 min-w-64">
-        <h3 class="font-semibold text-primary-dark mb-2 text-base">${property.name}</h3>
-        <p class="text-sm text-medium-gray mb-2">${property.location.address}</p>
-        <p class="text-xs text-light-gray">${property.location.city}, ${property.location.country}</p>
-      </div>
-    `);
-
     fullscreenMapRef.current = fullscreenMap;
 
     return () => {
-      if (fullscreenMapRef.current) {
-        fullscreenMapRef.current.remove();
-        fullscreenMapRef.current = null;
-      }
+      fullscreenMap.remove();
+      fullscreenMapRef.current = null;
     };
-  }, [isFullscreen, property]);
+  }, [isFullscreen, property, hasValidCoordinates]);
 
   // Handle map resize when modal opens
   useEffect(() => {
     const handleResize = () => {
       if (mapInstanceRef.current) {
-        setTimeout(() => {
-          mapInstanceRef.current.invalidateSize();
-        }, 250);
+        setTimeout(() => mapInstanceRef.current?.invalidateSize(), 250);
       }
       if (fullscreenMapRef.current) {
-        setTimeout(() => {
-          fullscreenMapRef.current.invalidateSize();
-        }, 250);
+        setTimeout(() => fullscreenMapRef.current?.invalidateSize(), 250);
       }
     };
 
@@ -186,11 +163,6 @@ const PropertyMap = ({ property, className = "" }) => {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
-  const hasValidCoordinates =
-    property?.location?.coordinates?.coordinates &&
-    Array.isArray(property.location.coordinates.coordinates) &&
-    property.location.coordinates.coordinates.length === 2;
 
   if (!hasValidCoordinates) {
     return (

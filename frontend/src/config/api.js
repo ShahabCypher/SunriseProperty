@@ -32,9 +32,9 @@ let isRedirecting = false;
 
 const redirectToLogin = () => {
   if (isRedirecting) return;
-  if (window.location.pathname.startsWith("/auth")) return;
-  isRedirecting = true;
   TokenManager.clearTokens();
+  if (!window.location.pathname.startsWith("/admin")) return;
+  isRedirecting = true;
   window.location.href = "/auth/signin";
 };
 
@@ -99,9 +99,8 @@ api.interceptors.response.use(
 
           const { data } = response.data;
           const newAccessToken = data.accessToken;
-          const newRefreshToken = data.refreshToken;
 
-          TokenManager.setTokens(newAccessToken, newRefreshToken);
+          TokenManager.setTokens(newAccessToken);
 
           // Update authorization header
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
@@ -130,7 +129,7 @@ api.interceptors.response.use(
 
 // token management functions
 export const TokenManager = {
-  setTokens: (accessToken, refreshToken) => {
+  setTokens: (accessToken) => {
     Cookies.set("accessToken", accessToken, {
       expires: 1,
       secure: window.location.protocol === "https:",
@@ -140,10 +139,6 @@ export const TokenManager = {
 
   getAccessToken: () => {
     return Cookies.get("accessToken");
-  },
-
-  getRefreshToken: () => {
-    return null;
   },
 
   clearTokens: () => {

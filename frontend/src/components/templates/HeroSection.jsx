@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 
 import SearchForm from "components/modules/SearchForm";
 
-const HeroSection = ({ filters, setFilters }) => {
+const HeroSection = () => {
   return (
     <motion.section
       initial={{ opacity: 0 }}
@@ -29,7 +29,7 @@ const HeroSection = ({ filters, setFilters }) => {
           </div>
 
           <div className="w-[90%] mt-10 md:mt-20">
-            <SearchForm filters={filters} setFilters={setFilters} />
+            <SearchForm />
           </div>
         </div>
       </div>

@@ -22,7 +22,7 @@ const SigninForm = () => {
           };
         }
 
-        const result = await login(email, password);
+        await login(email, password);
 
         setTimeout(() => {
           navigate("/");

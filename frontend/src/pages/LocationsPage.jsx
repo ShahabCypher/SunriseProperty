@@ -23,7 +23,7 @@ const LocationsPage = () => {
       name: "Los Angeles",
       country: "United States",
       tagline: "Where Dreams Meet the Pacific",
-      image: "/api/placeholder/800/600",
+      image: "/images/los-angeles.webp",
       description:
         "Experience the glamour of Hollywood and the serenity of Malibu beaches. Los Angeles offers year-round perfect weather, world-class entertainment, and stunning oceanfront properties.",
       highlights: [
@@ -59,7 +59,7 @@ const LocationsPage = () => {
       name: "Dubai",
       country: "United Arab Emirates",
       tagline: "The Future of Luxury Living",
-      image: "/api/placeholder/800/600",
+      image: "/images/dubai.webp",
       description:
         "Dubai represents the pinnacle of modern luxury and innovation. With its iconic skyline, pristine beaches, and world-class infrastructure, it's the ultimate destination for discerning property investors.",
       highlights: [
@@ -95,7 +95,7 @@ const LocationsPage = () => {
       name: "Miami",
       country: "United States",
       tagline: "Tropical Paradise Redefined",
-      image: "/api/placeholder/800/600",
+      image: "/images/miami.webp",
       description:
         "Miami combines Latin vibrancy with American sophistication. From South Beach art deco to Brickell's modern skyline, Miami offers diverse luxury properties in a tropical paradise.",
       highlights: [

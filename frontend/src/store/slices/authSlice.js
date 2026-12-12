@@ -5,7 +5,6 @@ import authService from "services/authService";
 const initialState = {
   user: null,
   accessToken: null,
-  refreshToken: null,
   isAuthenticated: false,
   loading: false,
   error: null,
@@ -75,7 +74,7 @@ export const getCurrentUser = createAsyncThunk(
 
 export const initializeAuth = createAsyncThunk(
   "auth/initialize",
-  async (_, { rejectWithValue }) => {
+  async () => {
     try {
       const token = authService.getAccessToken();
 
@@ -87,9 +86,8 @@ export const initializeAuth = createAsyncThunk(
       return {
         user: response.data.user,
         accessToken: token,
-        refreshToken: authService.getRefreshToken(),
       };
-    } catch (error) {
+    } catch {
       return null;
     }
   }
@@ -104,11 +102,7 @@ const authSlice = createSlice({
       state.error = null;
     },
     updateTokens: (state, action) => {
-      const { accessToken, refreshToken } = action.payload;
-      state.accessToken = accessToken;
-      if (refreshToken) {
-        state.refreshToken = refreshToken;
-      }
+      state.accessToken = action.payload.accessToken;
     },
     updateUser: (state, action) => {
       state.user = action.payload;
@@ -116,7 +110,6 @@ const authSlice = createSlice({
     resetAuth: (state) => {
       state.user = null;
       state.accessToken = null;
-      state.refreshToken = null;
       state.isAuthenticated = false;
       state.error = null;
     },
@@ -133,7 +126,6 @@ const authSlice = createSlice({
         if (action.payload) {
           state.user = action.payload.user;
           state.accessToken = action.payload.accessToken;
-          state.refreshToken = action.payload.refreshToken;
           state.isAuthenticated = true;
         } else {
           state.isAuthenticated = false;
@@ -146,7 +138,6 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
         state.user = null;
         state.accessToken = null;
-        state.refreshToken = null;
         state.error = null;
       })
 
@@ -159,7 +150,6 @@ const authSlice = createSlice({
         state.loading = false;
         state.user = action.payload.user;
         state.accessToken = action.payload.accessToken;
-        state.refreshToken = action.payload.refreshToken;
         state.isAuthenticated = true;
         state.error = null;
       })
@@ -178,7 +168,6 @@ const authSlice = createSlice({
         state.loading = false;
         state.user = action.payload.user;
         state.accessToken = action.payload.accessToken;
-        state.refreshToken = action.payload.refreshToken;
         state.isAuthenticated = true;
         state.error = null;
       })
@@ -191,15 +180,11 @@ const authSlice = createSlice({
       // Refresh token
       .addCase(refreshAccessToken.fulfilled, (state, action) => {
         state.accessToken = action.payload.accessToken;
-        if (action.payload.refreshToken) {
-          state.refreshToken = action.payload.refreshToken;
-        }
         state.error = null;
       })
       .addCase(refreshAccessToken.rejected, (state) => {
         state.user = null;
         state.accessToken = null;
-        state.refreshToken = null;
         state.isAuthenticated = false;
       })
 
@@ -207,7 +192,6 @@ const authSlice = createSlice({
       .addCase(logoutUser.fulfilled, (state) => {
         state.user = null;
         state.accessToken = null;
-        state.refreshToken = null;
         state.isAuthenticated = false;
         state.error = null;
       })
@@ -219,7 +203,6 @@ const authSlice = createSlice({
       .addCase(getCurrentUser.rejected, (state) => {
         state.user = null;
         state.accessToken = null;
-        state.refreshToken = null;
         state.isAuthenticated = false;
       });
   },
@@ -236,7 +219,6 @@ export const selectAuthLoading = (state) => state.auth.loading;
 export const selectAuthError = (state) => state.auth.error;
 export const selectTokens = (state) => ({
   accessToken: state.auth.accessToken,
-  refreshToken: state.auth.refreshToken,
 });
 export const selectAuthInitialized = (state) => state.auth.initialized;
 

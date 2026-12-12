@@ -9,6 +9,7 @@ import {
   FiHome,
 } from "react-icons/fi";
 import { getImageSrc } from "utils/imageUrl";
+import { formatPrice } from "utils/format";
 import { useAdmin } from "hooks/useAdmin";
 
 const PropertyCard = ({ property, onUpdate, onDelete }) => {
@@ -46,14 +47,6 @@ const PropertyCard = ({ property, onUpdate, onDelete }) => {
 
   const handleEditProperty = () => {
     navigate(`/admin/properties/${property._id}/edit`);
-  };
-
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: price.currency || "USD",
-      minimumFractionDigits: 0,
-    }).format(price.amount);
   };
 
   const getStatusColor = (status) => {

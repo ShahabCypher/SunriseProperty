@@ -17,7 +17,11 @@ const LocationModal = ({ location, onClose }) => {
         {/* Header */}
         <div className="relative h-48 sm:h-64 bg-gradient-to-br from-ocean-blue to-teal-turquoise overflow-hidden">
           <img
-            src={`/images/${location.name.toLowerCase().replace(" ", "-")}.webp`}
+            src={
+              location.image ||
+              `/images/${location.name.toLowerCase().replace(" ", "-")}.webp`
+            }
+            alt={location.name}
             className="absolute inset-0 w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-black/30 z-10" />

@@ -32,10 +32,12 @@ const Footer = () => {
             Luxury Markets
           </h5>
           <div className="mt-5 flex flex-col gap-2 *:text-gray-300  *:hover:text-main-gold *:transform *:hover:translate-x-2 *:transition-all *:duration-300 *:w-fit">
-            <a href="/properties?city=Dubai">🏝️ Dubai Properties</a>
-            <a href="/properties?city=Los Angeles">🌴 Los Angeles Properties</a>
-            <a href="/properties?city=Miami">🏖️ Miami Properties</a>
-            <a href="/properties?city=Malibu">🌊 Malibu Beach Houses</a>
+            <Link to="/properties?city=Dubai">🏝️ Dubai Properties</Link>
+            <Link to="/properties?city=Los Angeles">
+              🌴 Los Angeles Properties
+            </Link>
+            <Link to="/properties?city=Miami">🏖️ Miami Properties</Link>
+            <Link to="/properties?city=Malibu">🌊 Malibu Beach Houses</Link>
           </div>
         </div>
         <div>
@@ -43,7 +45,7 @@ const Footer = () => {
             Connect With Us
           </h5>
           <div className="mt-5 flex flex-col gap-2 *:flex *:items-center *:gap-2 *:text-gray-300">
-            <a href="mailto:sunrise@property.com">
+            <a href="mailto:contact@sunriseproperty.com">
               📧 contact@sunriseproperty.com
             </a>
             <a href="tel:+15550001111">📞 +1 555-000-1111</a>
@@ -59,7 +61,7 @@ const Footer = () => {
             <Link to="/">
               <CiGlobe className="text-gray-300 text-3xl" />
             </Link>
-            <a href="mailto:sunrise@property.com">
+            <a href="mailto:contact@sunriseproperty.com">
               <MdOutlineMail className="text-gray-300 text-3xl" />
             </a>
           </div>

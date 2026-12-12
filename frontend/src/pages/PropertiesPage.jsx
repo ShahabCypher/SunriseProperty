@@ -45,7 +45,7 @@ const PropertiesPage = () => {
   const isLoadingRef = useRef(false);
 
   const resetFilterHandler = () => {
-    setFilters({
+    const defaultFilters = {
       search: "",
       city: location.state?.filterCity || "",
       propertyType: "",
@@ -55,10 +55,11 @@ const PropertiesPage = () => {
       sortOrder: "desc",
       page: 1,
       limit: 12,
-    });
+    };
+    setFilters(defaultFilters);
     setSearchParams({});
 
-    loadProperties(true);
+    loadProperties(false, defaultFilters);
   };
 
   const cities = ["Los Angeles", "Dubai", "Miami"];
@@ -102,7 +103,7 @@ const PropertiesPage = () => {
       if (!noFilter) {
         const filtersToUse = customFilters || filters;
         cleanFilters = Object.fromEntries(
-          Object.entries(filtersToUse).filter(([key, value]) => value !== "")
+          Object.entries(filtersToUse).filter(([_key, value]) => value !== "")
         );
       }
 
@@ -127,9 +128,10 @@ const PropertiesPage = () => {
 
       const { sortBy, sortOrder } = value;
       setSearchParams((prev) => {
-        prev.set("sortBy", sortBy);
-        prev.set("sortOrder", sortOrder);
-        return prev;
+        const next = new URLSearchParams(prev);
+        next.set("sortBy", sortBy);
+        next.set("sortOrder", sortOrder);
+        return next;
       });
     } else {
       setFilters((prev) => ({
@@ -139,11 +141,13 @@ const PropertiesPage = () => {
       }));
 
       setSearchParams((prev) => {
-        prev.set(key, value);
+        const next = new URLSearchParams(prev);
         if (value === "") {
-          prev.delete(key);
+          next.delete(key);
+        } else {
+          next.set(key, value);
         }
-        return prev;
+        return next;
       });
     }
   };

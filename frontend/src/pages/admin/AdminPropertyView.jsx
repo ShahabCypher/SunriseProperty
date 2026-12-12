@@ -5,6 +5,7 @@ import { FiArrowLeft, FiEdit, FiMapPin, FiStar } from "react-icons/fi";
 import { useAdmin } from "hooks/useAdmin";
 import PropertyMap from "components/public/PropertyMap";
 import { getImageSrc } from "utils/imageUrl";
+import { formatPrice } from "utils/format";
 
 const AdminPropertyView = () => {
   const { id } = useParams();
@@ -23,13 +24,6 @@ const AdminPropertyView = () => {
     } catch (error) {
       console.error("Failed to load property:", error);
     }
-  };
-
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: price.currency || "USD",
-    }).format(price.amount);
   };
 
   const getStatusColor = (status) => {

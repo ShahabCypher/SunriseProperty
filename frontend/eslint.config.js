@@ -23,7 +23,10 @@ export default defineConfig([
       },
     },
     rules: {
-      "no-unused-vars": "off",
+      "no-unused-vars": [
+        "error",
+        { varsIgnorePattern: "^([A-Z_]|motion$)", argsIgnorePattern: "^(_|[A-Z])" },
+      ],
       "react-hooks/exhaustive-deps": "off",
     },
   },

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { FiHome, FiDollarSign, FiEye, FiStar } from "react-icons/fi";
 import { useAdmin } from "hooks/useAdmin";
+import { formatPrice } from "utils/format";
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
@@ -44,15 +45,6 @@ const AdminDashboard = () => {
       </div>
     </div>
   );
-
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: price.currency || "USD",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(price.amount);
-  };
 
   if (loading && !stats) {
     return (
@@ -194,10 +186,10 @@ const AdminDashboard = () => {
                       </div>
                       <div>
                         <p className="font-semibold text-primary-dark text-sm sm:text-base line-clamp-1">
-                          {property.title}
+                          {property.name}
                         </p>
                         <p className="text-medium-gray text-xs sm:text-sm">
-                          {property.location?.city}, {property.location?.state}
+                          {property.location?.city}, {property.location?.country}
                         </p>
                       </div>
                     </div>

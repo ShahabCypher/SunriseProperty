@@ -11,7 +11,11 @@ const LocationCard = ({ location, onClick }) => (
   >
     <div className="aspect-[4/3] bg-gradient-to-br from-ocean-blue to-teal-turquoise relative overflow-hidden">
       <img
-        src={`/images/${location.name.toLowerCase().replace(" ", "-")}.webp`}
+        src={
+          location.image ||
+          `/images/${location.name.toLowerCase().replace(" ", "-")}.webp`
+        }
+        alt={location.name}
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
       />
       <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-all duration-300" />

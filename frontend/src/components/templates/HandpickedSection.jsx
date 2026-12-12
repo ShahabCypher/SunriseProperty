@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import PropertyCard from "components/public/PropertyCard";
 import PropertyModal from "components/public/PropertyModal";
 
-const HandpickedSection = ({ properties }) => {
+const HandpickedSection = ({ properties, loading = false }) => {
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [showModal, setShowModal] = useState(false);
 
@@ -78,7 +78,9 @@ const HandpickedSection = ({ properties }) => {
           ) : (
             <div className="text-center py-12">
               <p className="text-medium-gray text-lg">
-                Loading featured properties...
+                {loading
+                  ? "Loading featured properties..."
+                  : "No featured properties available right now."}
               </p>
             </div>
           )}

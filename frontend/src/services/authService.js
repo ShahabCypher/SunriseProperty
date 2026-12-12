@@ -10,9 +10,9 @@ class AuthService {
 
       const { data } = response.data;
 
-      // Store both tokens in cookies
-      if (data.accessToken && data.refreshToken) {
-        TokenManager.setTokens(data.accessToken, data.refreshToken);
+      // Store access token in cookie (refresh token is managed via httpOnly cookie)
+      if (data.accessToken) {
+        TokenManager.setTokens(data.accessToken);
       }
 
       return response.data;
@@ -34,9 +34,9 @@ class AuthService {
 
       const { data } = response.data;
 
-      // Store both tokens in cookies
-      if (data.accessToken && data.refreshToken) {
-        TokenManager.setTokens(data.accessToken, data.refreshToken);
+      // Store access token in cookie (refresh token is managed via httpOnly cookie)
+      if (data.accessToken) {
+        TokenManager.setTokens(data.accessToken);
       }
 
       return response.data;
@@ -80,7 +80,7 @@ class AuthService {
       const { data } = response.data;
 
       if (data.accessToken) {
-        TokenManager.setTokens(data.accessToken, data.refreshToken);
+        TokenManager.setTokens(data.accessToken);
       }
 
       return response.data;
@@ -97,10 +97,6 @@ class AuthService {
 
   getAccessToken() {
     return TokenManager.getAccessToken();
-  }
-
-  getRefreshToken() {
-    return TokenManager.getRefreshToken();
   }
 
   isAuthenticated() {

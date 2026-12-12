@@ -1,5 +1,5 @@
-import { useState, useRef } from "react";
-import { FiUpload, FiX, FiImage, FiLink } from "react-icons/fi";
+import { useState, useRef, useEffect } from "react";
+import { FiUpload, FiX, FiLink } from "react-icons/fi";
 import { useAdmin } from "hooks/useAdmin";
 import { getImageSrc } from "utils/imageUrl";
 
@@ -12,6 +12,7 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
     addPropertyImagesUrls,
     removePropertyImage,
     loading,
+    error: submitError,
   } = useAdmin();
 
   const [formData, setFormData] = useState({
@@ -20,45 +21,56 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
     propertyType: property?.propertyType || "house",
     status: property?.status || "available",
     price: {
-      amount: property?.price?.amount || "",
-      currency: "USD",
-      type: "sale",
+      amount: property?.price?.amount ?? "",
+      currency: property?.price?.currency || "USD",
     },
     location: {
       address: property?.location?.address || "",
       city: property?.location?.city || "",
       country: property?.location?.country || "",
-      zipCode: property?.location?.zipCode || "",
       coordinates: {
         latitude: property?.location?.coordinates?.coordinates
           ? property.location.coordinates.coordinates[1]
-          : property?.location?.coordinates?.latitude || "",
+          : property?.location?.coordinates?.latitude ?? "",
         longitude: property?.location?.coordinates?.coordinates
           ? property.location.coordinates.coordinates[0]
-          : property?.location?.coordinates?.longitude || "",
+          : property?.location?.coordinates?.longitude ?? "",
       },
     },
     details: {
-      bedrooms: property?.details?.bedrooms || "",
-      bathrooms: property?.details?.bathrooms || "",
+      bedrooms: property?.details?.bedrooms ?? "",
+      bathrooms: property?.details?.bathrooms ?? "",
       area: {
-        value: property?.details?.area?.value || "",
-        unit: "sqft",
+        value: property?.details?.area?.value ?? "",
+        unit: property?.details?.area?.unit || "sqft",
       },
-      floors: property?.details?.floors || "",
-      buildYear: property?.details?.buildYear || "",
-      parking: property?.details?.parking || "",
+      buildYear: property?.details?.buildYear ?? "",
     },
     features: property?.features?.join(", ") || "",
     isFeatured: property?.isFeatured || false,
   });
 
   const [selectedImages, setSelectedImages] = useState([]);
+  const [previewUrls, setPreviewUrls] = useState([]);
   const [imageUrlInput, setImageUrlInput] = useState("");
   const [imageInputMode, setImageInputMode] = useState("file");
   const [existingImages, setExistingImages] = useState(property?.images || []);
   const [removedImageIds, setRemovedImageIds] = useState([]);
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    const urls = selectedImages.map((img) =>
+      typeof img === "string" ? img : URL.createObjectURL(img)
+    );
+    setPreviewUrls(urls);
+    return () => {
+      urls.forEach((url, i) => {
+        if (typeof selectedImages[i] !== "string") {
+          URL.revokeObjectURL(url);
+        }
+      });
+    };
+  }, [selectedImages]);
 
   const propertyTypes = [
     "house",
@@ -170,15 +182,14 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
         },
         details: {
           ...formData.details,
-          bedrooms: parseInt(formData.details.bedrooms) || 0,
+          bedrooms: parseInt(formData.details.bedrooms, 10) || 0,
           bathrooms: parseFloat(formData.details.bathrooms) || 0,
-          floors: parseInt(formData.details.floors) || 1,
           buildYear:
-            parseInt(formData.details.buildYear) || new Date().getFullYear(),
-          parking: parseInt(formData.details.parking) || 0,
+            parseInt(formData.details.buildYear, 10) ||
+            new Date().getFullYear(),
           area: {
             ...formData.details.area,
-            value: parseFloat(formData.details.area.value) || 0,
+            value: parseFloat(formData.details.area.value) || 1,
           },
         },
         location: {
@@ -224,16 +235,11 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
         // Price fields
         submitData.append("price.amount", propertyData.price.amount);
         submitData.append("price.currency", propertyData.price.currency);
-        submitData.append("price.type", propertyData.price.type);
 
         // Location fields
         submitData.append("location.address", propertyData.location.address);
         submitData.append("location.city", propertyData.location.city);
         submitData.append("location.country", propertyData.location.country);
-        submitData.append(
-          "location.zipCode",
-          propertyData.location.zipCode || ""
-        );
         submitData.append(
           "location.coordinates.type",
           propertyData.location.coordinates.type
@@ -251,9 +257,7 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
           propertyData.details.area.value
         );
         submitData.append("details.area.unit", propertyData.details.area.unit);
-        submitData.append("details.floors", propertyData.details.floors);
         submitData.append("details.buildYear", propertyData.details.buildYear);
-        submitData.append("details.parking", propertyData.details.parking);
 
         // Features array
         propertyData.features.forEach((feature, index) => {
@@ -528,7 +532,7 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-secondary-dark mb-1">
                 Build Year
@@ -540,20 +544,6 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
                 onChange={handleInputChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold"
                 placeholder="YYYY"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-secondary-dark mb-1">
-                Parking Spots
-              </label>
-              <input
-                type="number"
-                name="details.parking"
-                value={formData.details.parking}
-                onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold"
-                placeholder="0"
               />
             </div>
 
@@ -709,14 +699,10 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
           {/* Selected new images preview */}
           {selectedImages.length > 0 && (
             <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
-              {selectedImages.map((image, index) => (
+              {selectedImages.map((_image, index) => (
                 <div key={index} className="relative">
                   <img
-                    src={
-                      typeof image === "string"
-                        ? image
-                        : URL.createObjectURL(image)
-                    }
+                    src={previewUrls[index]}
                     alt={`Preview ${index + 1}`}
                     className="w-full h-20 object-cover rounded-lg"
                   />
@@ -732,6 +718,12 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
             </div>
           )}
         </div>
+
+        {submitError && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-600">
+            {submitError}
+          </div>
+        )}
 
         {/* Actions */}
         <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">

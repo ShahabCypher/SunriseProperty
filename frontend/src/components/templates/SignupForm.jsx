@@ -39,7 +39,7 @@ const SignupForm = () => {
           };
         }
 
-        const result = await register(name, email, password);
+        await register(name, email, password);
 
         setTimeout(() => {
           navigate("/");
