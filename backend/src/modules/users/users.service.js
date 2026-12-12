@@ -1,5 +1,14 @@
 import User from "./users.model.js";
 import { AppError } from "../../middleware/errorHandler.js";
+import { escapeRegex } from "../../middleware/security.js";
+
+const ALLOWED_USER_SORT_FIELDS = new Set([
+  "createdAt",
+  "name",
+  "email",
+  "role",
+  "lastLogin",
+]);
 
 // Get all users with filtering, pagination, and search
 export const getAllUsers = async (queryParams) => {
@@ -21,23 +30,25 @@ export const getAllUsers = async (queryParams) => {
   }
 
   if (isActive !== undefined) {
-    filter.isActive = isActive === "true";
+    filter.isActive = isActive === true || isActive === "true";
   }
 
   // Build search query
   if (search) {
+    const safeSearch = escapeRegex(search);
     filter.$or = [
-      { name: { $regex: search, $options: "i" } },
-      { email: { $regex: search, $options: "i" } },
+      { name: { $regex: safeSearch, $options: "i" } },
+      { email: { $regex: safeSearch, $options: "i" } },
     ];
   }
 
-  // Calculate pagination
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 10));
+  const skip = (pageNum - 1) * limitNum;
 
   // Build sort object
-  const sort = {};
-  sort[sortBy] = sortOrder === "desc" ? -1 : 1;
+  const sortField = ALLOWED_USER_SORT_FIELDS.has(sortBy) ? sortBy : "createdAt";
+  const sort = { [sortField]: sortOrder === "desc" ? -1 : 1 };
 
   try {
     // Execute query with aggregation for better performance
@@ -45,23 +56,23 @@ export const getAllUsers = async (queryParams) => {
       User.find(filter)
         .sort(sort)
         .skip(skip)
-        .limit(parseInt(limit))
+        .limit(limitNum)
         .select("-refreshTokens -passwordResetToken"),
       User.countDocuments(filter),
     ]);
 
     // Calculate pagination info
-    const totalPages = Math.ceil(totalCount / parseInt(limit));
-    const hasNextPage = parseInt(page) < totalPages;
-    const hasPrevPage = parseInt(page) > 1;
+    const totalPages = Math.ceil(totalCount / limitNum);
+    const hasNextPage = pageNum < totalPages;
+    const hasPrevPage = pageNum > 1;
 
     return {
       users,
       pagination: {
-        currentPage: parseInt(page),
+        currentPage: pageNum,
         totalPages,
         totalCount,
-        limit: parseInt(limit),
+        limit: limitNum,
         hasNextPage,
         hasPrevPage,
       },
@@ -124,7 +135,7 @@ export const updateUserByAdmin = async (userId, updateData, adminId) => {
   }
 
   // Prevent admin from deactivating themselves
-  if (userId === adminId && isActive === false) {
+  if (String(userId) === String(adminId) && isActive === false) {
     throw new AppError("Cannot deactivate your own account", 400);
   }
 
@@ -155,7 +166,7 @@ export const deleteUser = async (userId, adminId) => {
   }
 
   // Prevent admin from deleting themselves
-  if (userId === adminId) {
+  if (String(userId) === String(adminId)) {
     throw new AppError("Cannot delete your own account", 400);
   }
 
@@ -170,7 +181,7 @@ export const deleteUser = async (userId, adminId) => {
 
 // Permanently delete user (only for super admin)
 export const permanentlyDeleteUser = async (userId, adminId) => {
-  if (userId === adminId) {
+  if (String(userId) === String(adminId)) {
     throw new AppError("Cannot delete your own account", 400);
   }
 
@@ -265,19 +276,22 @@ export const getUserStats = async () => {
 // Search users by multiple criteria
 export const searchUsers = async (searchTerm, filters = {}) => {
   const { role, isActive, limit = 20 } = filters;
+  const safeSearch = escapeRegex(searchTerm);
 
   const filter = {
     $or: [
-      { name: { $regex: searchTerm, $options: "i" } },
-      { email: { $regex: searchTerm, $options: "i" } },
+      { name: { $regex: safeSearch, $options: "i" } },
+      { email: { $regex: safeSearch, $options: "i" } },
     ],
   };
 
   if (role) filter.role = role;
-  if (isActive !== undefined) filter.isActive = isActive;
+  if (isActive !== undefined) {
+    filter.isActive = isActive === true || isActive === "true";
+  }
 
   const users = await User.find(filter)
-    .limit(parseInt(limit))
+    .limit(Math.min(100, Math.max(1, parseInt(limit, 10) || 20)))
     .select("name email role isActive createdAt")
     .sort({ name: 1 });
 
@@ -289,8 +303,18 @@ export const bulkUpdateUsers = async (userIds, updateData) => {
   const { role, isActive } = updateData;
 
   const updateFields = {};
-  if (role !== undefined) updateFields.role = role;
-  if (isActive !== undefined) updateFields.isActive = isActive;
+  if (role !== undefined) {
+    if (!["user", "agent", "admin"].includes(role)) {
+      throw new AppError("Invalid role specified", 400);
+    }
+    updateFields.role = role;
+  }
+  if (isActive !== undefined) {
+    if (typeof isActive !== "boolean") {
+      throw new AppError("isActive must be a boolean value", 400);
+    }
+    updateFields.isActive = isActive;
+  }
 
   if (Object.keys(updateFields).length === 0) {
     throw new AppError("No valid update fields provided", 400);

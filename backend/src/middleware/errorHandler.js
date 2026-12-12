@@ -22,8 +22,9 @@ const handleCastErrorDB = (err) => {
 };
 
 const handleDuplicateFieldsDB = (err) => {
-  const field = Object.keys(err.keyValue)[0];
-  const value = err.keyValue[field];
+  const keyValue = err.keyValue || {};
+  const field = Object.keys(keyValue)[0] || "field";
+  const value = keyValue[field] ?? "";
   const message = `${
     field.charAt(0).toUpperCase() + field.slice(1)
   } '${value}' already exists`;
@@ -79,16 +80,17 @@ export const globalErrorHandler = (err, req, res, next) => {
   if (process.env.NODE_ENV === "development") {
     sendErrorDev(err, res);
   } else {
-    let error = { ...err };
-    error.message = err.message;
+    let error = err;
 
-    // Handle specific types of errors
-    if (error.name === "CastError") error = handleCastErrorDB(error);
-    if (error.code === 11000) error = handleDuplicateFieldsDB(error);
-    if (error.name === "ValidationError")
-      error = handleValidationErrorDB(error);
-    if (error.name === "JsonWebTokenError") error = handleJWTError();
-    if (error.name === "TokenExpiredError") error = handleJWTExpiredError();
+    // Handle specific types of errors (read non-enumerable Error properties directly)
+    if (err.name === "CastError") error = handleCastErrorDB(err);
+    else if (err.code === 11000) error = handleDuplicateFieldsDB(err);
+    else if (err.name === "ValidationError") error = handleValidationErrorDB(err);
+    else if (err.name === "JsonWebTokenError") error = handleJWTError();
+    else if (err.name === "TokenExpiredError") error = handleJWTExpiredError();
+    else if (err.message === "Not allowed by CORS") {
+      error = new AppError("Not allowed by CORS", 403);
+    }
 
     sendErrorProd(error, res);
   }

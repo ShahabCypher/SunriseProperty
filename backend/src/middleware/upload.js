@@ -13,27 +13,36 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
+const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ALLOWED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
+
 // Configure disk storage
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, uploadsDir);
   },
   filename: function (req, file, cb) {
-    // Generate unique filename: timestamp-randomnumber-originalname
+    // Generate unique, sanitized filename: safeName-timestamp-random.ext
     const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname);
-    const name = path.basename(file.originalname, ext);
-    cb(null, `${name}-${uniqueSuffix}${ext}`);
+    const ext = path.extname(file.originalname).toLowerCase();
+    const safeExt = ALLOWED_EXTENSIONS.has(ext) ? ext : ".jpg";
+    const rawName = path.basename(file.originalname, ext);
+    const safeName =
+      rawName.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 40) || "image";
+    cb(null, `${safeName}-${uniqueSuffix}${safeExt}`);
   },
 });
 
-// File filter function
+// File filter function (raster images only; disallow SVG to prevent stored XSS)
 const fileFilter = (req, file, cb) => {
-  // Check if file is an image
-  if (file.mimetype.startsWith("image/")) {
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (ALLOWED_MIME_TYPES.has(file.mimetype) && ALLOWED_EXTENSIONS.has(ext)) {
     cb(null, true);
   } else {
-    cb(new AppError("Only image files are allowed", 400), false);
+    cb(
+      new AppError("Only JPG, JPEG, PNG, and WebP images are allowed", 400),
+      false
+    );
   }
 };
 
@@ -72,7 +81,8 @@ export const handleUploadError = (error, req, res, next) => {
 // Utility function to delete image from local storage
 export const deleteFromLocal = async (filename) => {
   try {
-    const filePath = path.join(uploadsDir, filename);
+    const safeFilename = path.basename(filename);
+    const filePath = path.join(uploadsDir, safeFilename);
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
     }

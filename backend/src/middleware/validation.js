@@ -1,10 +1,4 @@
-import {
-  body,
-  param,
-  query,
-  validationResult,
-  cookie,
-} from "express-validator";
+import { body, param, query, validationResult } from "express-validator";
 
 // Handle validation errors
 export const handleValidationErrors = (req, res, next) => {
@@ -23,35 +17,71 @@ export const handleValidationErrors = (req, res, next) => {
   next();
 };
 
-// Preprocess property data from FormData
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+const setNestedValue = (target, parts, value) => {
+  if (parts.some((p) => !p || p.startsWith("$") || FORBIDDEN_KEYS.has(p))) {
+    return;
+  }
+  let curr = target;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const key = parts[i];
+    if (!curr[key] || typeof curr[key] !== "object" || Array.isArray(curr[key])) {
+      curr[key] = {};
+    }
+    curr = curr[key];
+  }
+  curr[parts[parts.length - 1]] = value;
+};
+
+const stripDangerousKeys = (value) => {
+  if (Array.isArray(value)) return value.map(stripDangerousKeys);
+  if (value && typeof value === "object") {
+    const clean = {};
+    for (const key of Object.keys(value)) {
+      if (key.startsWith("$") || FORBIDDEN_KEYS.has(key)) continue;
+      clean[key] = stripDangerousKeys(value[key]);
+    }
+    return clean;
+  }
+  return value;
+};
+
+// Preprocess property data from FormData (expands dot-notation keys and parses coordinates)
 export const preprocessPropertyData = (req, res, next) => {
   try {
-    // Parse coordinates if they come as JSON string from FormData
-    if (req.body["location.coordinates.coordinates"]) {
-      const coordsString = req.body["location.coordinates.coordinates"];
-      if (typeof coordsString === "string") {
-        try {
-          const coords = JSON.parse(coordsString);
-          // Restructure the coordinates for validation and MongoDB
-          if (!req.body.location) req.body.location = {};
-          req.body.location.coordinates = {
-            type: req.body["location.coordinates.type"] || "Point",
-            coordinates: coords,
-          };
-
-          // Clean up the flat FormData fields
-          delete req.body["location.coordinates.coordinates"];
-          delete req.body["location.coordinates.type"];
-        } catch (error) {
-          return res.status(400).json({
-            success: false,
-            message: "Invalid coordinates format",
-            error: error.message,
-          });
-        }
+    const normalized = {};
+    for (const key of Object.keys(req.body || {})) {
+      if (key.startsWith("$") || FORBIDDEN_KEYS.has(key)) continue;
+      const val = stripDangerousKeys(req.body[key]);
+      if (key.includes(".")) {
+        setNestedValue(normalized, key.split("."), val);
+      } else {
+        normalized[key] = val;
       }
     }
 
+    const coords = normalized.location?.coordinates?.coordinates;
+    if (typeof coords === "string") {
+      try {
+        normalized.location.coordinates.coordinates = JSON.parse(coords);
+      } catch (error) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid coordinates format",
+          error: error.message,
+        });
+      }
+    }
+
+    if (Array.isArray(normalized.location?.coordinates?.coordinates)) {
+      normalized.location.coordinates.coordinates =
+        normalized.location.coordinates.coordinates.map((n) =>
+          typeof n === "string" && n.trim() !== "" ? Number(n) : n
+        );
+    }
+
+    req.body = normalized;
     next();
   } catch (error) {
     return res.status(400).json({
@@ -60,6 +90,49 @@ export const preprocessPropertyData = (req, res, next) => {
       error: error.message,
     });
   }
+};
+
+const validateCoordinates = (coords) => {
+  if (!Array.isArray(coords) || coords.length !== 2) {
+    throw new Error("Coordinates must be [longitude, latitude]");
+  }
+  const [longitude, latitude] = coords;
+  if (
+    typeof longitude !== "number" ||
+    !Number.isFinite(longitude) ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
+    throw new Error("Longitude must be between -180 and 180");
+  }
+  if (
+    typeof latitude !== "number" ||
+    !Number.isFinite(latitude) ||
+    latitude < -90 ||
+    latitude > 90
+  ) {
+    throw new Error("Latitude must be between -90 and 90");
+  }
+  return true;
+};
+
+const validateImageUrls = (value) => {
+  const urls = Array.isArray(value) ? value : [value];
+  for (const url of urls) {
+    if (typeof url !== "string") {
+      throw new Error("Each image URL must be a string");
+    }
+    let parsed;
+    try {
+      parsed = new URL(url);
+    } catch {
+      throw new Error("Invalid image URL format");
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      throw new Error("Image URLs must use http or https");
+    }
+  }
+  return true;
 };
 
 // User registration validation
@@ -83,11 +156,6 @@ export const validateUserRegistration = [
     .withMessage(
       "Password must contain at least one lowercase letter, one uppercase letter, and one number"
     ),
-
-  body("role")
-    .optional()
-    .isIn(["user", "agent", "admin"])
-    .withMessage("Invalid role specified"),
 
   handleValidationErrors,
 ];
@@ -173,23 +241,7 @@ export const validatePropertyCreation = [
   body("location.coordinates.coordinates")
     .isArray({ min: 2, max: 2 })
     .withMessage("Coordinates must be an array with exactly 2 elements")
-    .custom((coords) => {
-      if (!Array.isArray(coords) || coords.length !== 2) {
-        throw new Error("Coordinates must be [longitude, latitude]");
-      }
-      const [longitude, latitude] = coords;
-      if (
-        typeof longitude !== "number" ||
-        longitude < -180 ||
-        longitude > 180
-      ) {
-        throw new Error("Longitude must be between -180 and 180");
-      }
-      if (typeof latitude !== "number" || latitude < -90 || latitude > 90) {
-        throw new Error("Latitude must be between -90 and 90");
-      }
-      return true;
-    }),
+    .custom(validateCoordinates),
 
   body("location.coordinates.type")
     .optional()
@@ -269,6 +321,13 @@ export const validatePropertyCreation = [
 
   body("agent").optional().isMongoId().withMessage("Invalid agent ID"),
 
+  body("isFeatured")
+    .optional()
+    .isBoolean()
+    .withMessage("isFeatured must be a boolean"),
+
+  body("imageUrls").optional().custom(validateImageUrls),
+
   handleValidationErrors,
 ];
 
@@ -308,23 +367,7 @@ export const validatePropertyUpdate = [
     .optional()
     .isArray({ min: 2, max: 2 })
     .withMessage("Coordinates must be an array with exactly 2 elements")
-    .custom((coords) => {
-      if (!Array.isArray(coords) || coords.length !== 2) {
-        throw new Error("Coordinates must be [longitude, latitude]");
-      }
-      const [longitude, latitude] = coords;
-      if (
-        typeof longitude !== "number" ||
-        longitude < -180 ||
-        longitude > 180
-      ) {
-        throw new Error("Longitude must be between -180 and 180");
-      }
-      if (typeof latitude !== "number" || latitude < -90 || latitude > 90) {
-        throw new Error("Latitude must be between -90 and 90");
-      }
-      return true;
-    }),
+    .custom(validateCoordinates),
 
   body("location.coordinates.type")
     .optional()
@@ -578,6 +621,12 @@ export const validateQueryParams = [
     .isLength({ min: 1, max: 100 })
     .withMessage("Search term must be between 1 and 100 characters"),
 
+  query("q")
+    .optional()
+    .trim()
+    .isLength({ min: 1, max: 100 })
+    .withMessage("Search term must be between 1 and 100 characters"),
+
   query("role")
     .optional()
     .isIn(["user", "agent", "admin"])
@@ -591,9 +640,19 @@ export const validateQueryParams = [
   handleValidationErrors,
 ];
 
-// Token validation
-export const validateRefreshToken = [
-  cookie("refreshToken").notEmpty().withMessage("Refresh token is required"),
-
+export const validateAddImages = [
+  body("imageUrls").optional().custom(validateImageUrls),
   handleValidationErrors,
 ];
+
+// Token validation (accepts refreshToken in httpOnly cookie or request body)
+export const validateRefreshToken = (req, res, next) => {
+  const token = req.cookies?.refreshToken || req.body?.refreshToken;
+  if (!token || typeof token !== "string") {
+    return res.status(401).json({
+      success: false,
+      message: "Refresh token is required",
+    });
+  }
+  next();
+};

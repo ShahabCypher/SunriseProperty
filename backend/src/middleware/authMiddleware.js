@@ -4,13 +4,6 @@ import User from "../modules/users/users.model.js";
 // Verify JWT token
 export const authenticateToken = async (req, res, next) => {
   try {
-    if (
-      req.originalUrl === "/api/auth/register" ||
-      req.originalUrl === "/api/auth/login"
-    ) {
-      return next();
-    }
-
     const authHeader = req.headers.authorization;
     const token = authHeader && authHeader.split(" ")[1]; // Bearer TOKEN
 

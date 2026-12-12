@@ -10,6 +10,7 @@ import {
   validatePropertyUpdate,
   validatePropertyStatusUpdate,
   validatePropertyQuery,
+  validateAddImages,
   validateObjectId,
   preprocessPropertyData,
 } from "../../middleware/validation.js";
@@ -103,6 +104,7 @@ router.post(
   uploadMultiple,
   handleUploadError,
   preprocessPropertyData,
+  validateAddImages,
   propertyController.addPropertyImages
 );
 

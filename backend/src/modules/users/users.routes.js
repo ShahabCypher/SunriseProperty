@@ -64,7 +64,6 @@ router.patch("/bulk/update", userController.bulkUpdateUsers);
 router.delete(
   "/:id/permanent",
   validateObjectId("id"),
-  authorize("admin"), // You might want to add a super admin check here
   userController.permanentlyDeleteUser
 );
 

@@ -25,24 +25,45 @@ export const authLimiter = rateLimit({
   skipSuccessfulRequests: true, // Don't count successful requests
 });
 
-// Sanitize user input to prevent NoSQL injection
-export const sanitizeInput = (req, res, next) => {
-  // Remove any keys that start with '$' or contain '.'
-  const sanitize = (obj) => {
-    if (obj && typeof obj === "object") {
-      for (const key in obj) {
-        if (key.startsWith("$") || key.includes(".")) {
-          delete obj[key];
-        } else if (typeof obj[key] === "object") {
-          sanitize(obj[key]);
-        }
-      }
-    }
-  };
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
-  sanitize(req.body);
-  sanitize(req.query);
-  sanitize(req.params);
+export const escapeRegex = (str) =>
+  String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export const stripUnsafeKeys = (value) => {
+  if (Array.isArray(value)) {
+    return value.map(stripUnsafeKeys);
+  }
+  if (value && typeof value === "object") {
+    const clean = {};
+    for (const key of Object.keys(value)) {
+      if (key.startsWith("$") || key.includes(".") || FORBIDDEN_KEYS.has(key)) {
+        continue;
+      }
+      clean[key] = stripUnsafeKeys(value[key]);
+    }
+    return clean;
+  }
+  return value;
+};
+
+// Sanitize user input to prevent NoSQL injection and prototype pollution
+export const sanitizeInput = (req, res, next) => {
+  if (req.body && typeof req.body === "object") {
+    req.body = stripUnsafeKeys(req.body);
+  }
+  if (req.query && typeof req.query === "object") {
+    // Express 5 req.query is a getter returning a fresh object on each read
+    Object.defineProperty(req, "query", {
+      value: stripUnsafeKeys(req.query),
+      configurable: true,
+      writable: true,
+      enumerable: true,
+    });
+  }
+  if (req.params && typeof req.params === "object") {
+    req.params = stripUnsafeKeys(req.params);
+  }
 
   next();
 };
@@ -53,9 +74,12 @@ export const corsOptions = {
     // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
 
-    const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(",");
+    const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
+      .split(",")
+      .map((o) => o.trim())
+      .filter(Boolean);
 
-    if (allowedOrigins.indexOf(origin) !== -1) {
+    if (allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
       callback(new Error("Not allowed by CORS"));
@@ -78,4 +102,5 @@ export const helmetOptions = {
     },
   },
   crossOriginEmbedderPolicy: false,
+  crossOriginResourcePolicy: { policy: "cross-origin" },
 };

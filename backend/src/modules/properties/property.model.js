@@ -301,7 +301,7 @@ propertySchema.statics.findNearby = function (
 };
 
 // Pre-save middleware to ensure only one primary image
-propertySchema.pre("save", function (next) {
+propertySchema.pre("save", function () {
   if (this.images && this.images.length > 0) {
     const primaryImages = this.images.filter((img) => img.isPrimary);
 
@@ -315,7 +315,6 @@ propertySchema.pre("save", function (next) {
       });
     }
   }
-  next();
 });
 
 const Property = mongoose.model("Property", propertySchema);

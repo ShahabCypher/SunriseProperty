@@ -8,9 +8,9 @@ const createAdminUser = async () => {
   try {
     await connectDB();
 
-    const adminEmail = "admin@propertypulse.com";
-    const adminPassword = "admin123";
-    const adminName = "System Administrator";
+    const adminEmail = process.env.ADMIN_EMAIL || "admin@propertypulse.com";
+    const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
+    const adminName = process.env.ADMIN_NAME || "System Administrator";
 
     // Check if admin already exists
     const existingAdmin = await User.findOne({ email: adminEmail });

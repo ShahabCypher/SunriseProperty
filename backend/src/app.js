@@ -18,6 +18,7 @@ import { ensureUploadsDir } from "./middleware/upload.js";
 import appRoutes from "./modules/app.routes.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 // Get current directory
 const __filename = fileURLToPath(import.meta.url);
@@ -26,10 +27,14 @@ const __dirname = path.dirname(__filename);
 // Ensure uploads directory exists
 ensureUploadsDir();
 
+// Security middleware
+app.use(helmet(helmetOptions));
+app.use(cors(corsOptions));
+
 // Serve static files (uploaded images)
 app.use("/api/uploads", express.static(path.join(__dirname, "../uploads")));
 
-// Health check (outside CORS)
+// Health check
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
@@ -39,15 +44,11 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Security middleware
-app.use(helmet(helmetOptions));
-app.use(cors(corsOptions));
-app.use(sanitizeInput);
-
-// Body parsing middleware
+// Body parsing middleware (must run before sanitizeInput)
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieParser());
+app.use(sanitizeInput);
 
 // API routes
 app.use("/api", appRoutes);

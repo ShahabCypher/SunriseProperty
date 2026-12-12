@@ -1,6 +1,91 @@
 import Property from "./property.model.js";
 import { AppError } from "../../middleware/errorHandler.js";
+import { escapeRegex } from "../../middleware/security.js";
 import { deleteFromLocal, getImageUrl } from "../../middleware/upload.js";
+
+const ALLOWED_UPDATE_FIELDS = [
+  "name",
+  "description",
+  "location",
+  "price",
+  "details",
+  "propertyType",
+  "status",
+  "features",
+  "agent",
+];
+
+export const assertPropertyAccess = (
+  property,
+  userId,
+  userRole,
+  { allowAgent = true, message = "Not authorized to modify this property" } = {}
+) => {
+  const uid = String(userId);
+  const isOwner = String(property.owner) === uid;
+  const isAgent = allowAgent && property.agent && String(property.agent) === uid;
+  const isAdmin = userRole === "admin";
+
+  if (!isOwner && !isAgent && !isAdmin) {
+    throw new AppError(message, 403);
+  }
+};
+
+const isSafeHttpUrl = (url) => {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+const buildImageEntries = (files = [], imageUrls = [], propertyName = "") => {
+  const uploadedImages = files.map((file) => ({
+    url: getImageUrl(file.filename),
+    filename: file.filename,
+    originalName: file.originalname,
+    alt: `${propertyName} image`,
+    isPrimary: false,
+  }));
+
+  const urlImages = imageUrls.map((imageUrl) => {
+    if (!isSafeHttpUrl(imageUrl)) {
+      throw new AppError("Image URLs must use http or https", 400);
+    }
+    return {
+      url: imageUrl,
+      filename: "",
+      originalName: "",
+      alt: `${propertyName} image`,
+      isPrimary: false,
+    };
+  });
+
+  return [...uploadedImages, ...urlImages];
+};
+
+const cleanupFiles = async (files = []) => {
+  if (files.length > 0) {
+    await Promise.allSettled(files.map((file) => deleteFromLocal(file.filename)));
+  }
+};
+
+export const pickPropertyUpdates = (updateData, userRole) => {
+  const updates = {};
+  for (const field of ALLOWED_UPDATE_FIELDS) {
+    if (updateData[field] !== undefined) {
+      updates[field] = updateData[field];
+    }
+  }
+  if (updateData.isFeatured !== undefined) {
+    if (userRole !== "admin") {
+      throw new AppError("Only admins can change featured status", 403);
+    }
+    updates.isFeatured = updateData.isFeatured;
+  }
+  return updates;
+};
 
 // Get all properties with filtering, pagination, and search
 export const getAllProperties = async (queryParams) => {
@@ -36,11 +121,11 @@ export const getAllProperties = async (queryParams) => {
   }
 
   if (country) {
-    filter["location.country"] = new RegExp(country, "i");
+    filter["location.country"] = new RegExp(escapeRegex(country), "i");
   }
 
   if (city) {
-    filter["location.city"] = new RegExp(city, "i");
+    filter["location.city"] = new RegExp(escapeRegex(city), "i");
   }
 
   if (propertyType) {
@@ -56,7 +141,7 @@ export const getAllProperties = async (queryParams) => {
 
   // Property details filtering
   if (bedrooms) {
-    filter["details.bedrooms"] = parseInt(bedrooms);
+    filter["details.bedrooms"] = parseInt(bedrooms, 10);
   }
 
   if (bathrooms) {
@@ -70,7 +155,7 @@ export const getAllProperties = async (queryParams) => {
   }
 
   if (buildYear) {
-    filter["details.buildYear"] = parseInt(buildYear);
+    filter["details.buildYear"] = parseInt(buildYear, 10);
   }
 
   if (features && features.length > 0) {
@@ -79,7 +164,7 @@ export const getAllProperties = async (queryParams) => {
   }
 
   if (isFeatured !== undefined) {
-    filter.isFeatured = isFeatured === "true";
+    filter.isFeatured = isFeatured === true || isFeatured === "true";
   }
 
   // Text search
@@ -95,17 +180,18 @@ export const getAllProperties = async (queryParams) => {
           type: "Point",
           coordinates: [parseFloat(longitude), parseFloat(latitude)],
         },
-        $maxDistance: parseInt(radius),
+        $maxDistance: parseInt(radius, 10),
       },
     };
   }
 
-  // Calculate pagination
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 12));
+  const skip = (pageNum - 1) * limitNum;
 
   // Build sort object
   const sort = {};
-  if (search && !sortBy) {
+  if (search && !queryParams.sortBy) {
     sort.score = { $meta: "textScore" };
   } else {
     sort[sortBy] = sortOrder === "desc" ? -1 : 1;
@@ -119,20 +205,20 @@ export const getAllProperties = async (queryParams) => {
         .populate("agent", "name email")
         .sort(sort)
         .skip(skip)
-        .limit(parseInt(limit)),
+        .limit(limitNum),
       Property.countDocuments(filter),
     ]);
 
-    const totalPages = Math.ceil(totalCount / parseInt(limit));
+    const totalPages = Math.ceil(totalCount / limitNum);
 
     return {
       properties,
       pagination: {
-        currentPage: parseInt(page),
+        currentPage: pageNum,
         totalPages,
         totalCount,
-        hasNextPage: parseInt(page) < totalPages,
-        hasPrevPage: parseInt(page) > 1,
+        hasNextPage: pageNum < totalPages,
+        hasPrevPage: pageNum > 1,
       },
     };
   } catch (error) {
@@ -171,33 +257,24 @@ export const getPropertyById = async (propertyId, incrementView = false) => {
 // Create new property
 export const createProperty = async (propertyData, ownerId, files = [], imageUrls = []) => {
   try {
-    // Process uploaded images
-    const uploadedImages = files.map((file) => ({
-      url: getImageUrl(file.filename),
-      filename: file.filename,
-      originalName: file.originalname,
-      alt: `${propertyData.name} image`,
-      isPrimary: false,
-    }));
+    if (files.length + imageUrls.length > 10) {
+      throw new AppError("Maximum 10 images allowed per property", 400);
+    }
 
-    // Process URL-based images
-    const urlImages = imageUrls.map((imageUrl) => ({
-      url: imageUrl,
-      filename: "",
-      originalName: "",
-      alt: `${propertyData.name} image`,
-      isPrimary: false,
-    }));
-
-    const images = [...uploadedImages, ...urlImages];
+    const images = buildImageEntries(files, imageUrls, propertyData.name);
 
     // Set first image as primary
     if (images.length > 0) {
       images[0].isPrimary = true;
     }
 
+    const propertyFields = pickPropertyUpdates(propertyData, "user");
+    if (propertyData.isFeatured !== undefined) {
+      propertyFields.isFeatured = propertyData.isFeatured;
+    }
+
     const property = new Property({
-      ...propertyData,
+      ...propertyFields,
       owner: ownerId,
       images,
     });
@@ -212,12 +289,7 @@ export const createProperty = async (propertyData, ownerId, files = [], imageUrl
 
     return property;
   } catch (error) {
-    // Clean up uploaded images if property creation fails
-    if (files && files.length > 0) {
-      await Promise.allSettled(
-        files.map((file) => deleteFromLocal(file.filename))
-      );
-    }
+    await cleanupFiles(files);
     throw error;
   }
 };
@@ -239,17 +311,19 @@ export const updateProperty = async (
       throw new AppError("Property not found", 404);
     }
 
-    // Check authorization
-    const isOwner = property.owner.toString() === userId;
-    const isAgent = property.agent && property.agent.toString() === userId;
-    const isAdmin = userRole === "admin";
+    assertPropertyAccess(property, userId, userRole, {
+      message: "Not authorized to update this property",
+    });
 
-    if (!isOwner && !isAgent && !isAdmin) {
-      throw new AppError("Not authorized to update this property", 403);
+    const allowedUpdates = pickPropertyUpdates(updateData, userRole);
+    Object.assign(property, allowedUpdates);
+
+    if (allowedUpdates.status === "sold" && !property.soldAt) {
+      property.soldAt = new Date();
+    } else if (allowedUpdates.status && allowedUpdates.status !== "sold") {
+      property.soldAt = null;
     }
 
-    // Update property
-    Object.assign(property, updateData);
     await property.save();
 
     await property.populate("owner", "name email");
@@ -278,13 +352,10 @@ export const deleteProperty = async (propertyId, userId, userRole) => {
       throw new AppError("Property not found", 404);
     }
 
-    // Check authorization
-    const isOwner = property.owner.toString() === userId;
-    const isAdmin = userRole === "admin";
-
-    if (!isOwner && !isAdmin) {
-      throw new AppError("Not authorized to delete this property", 403);
-    }
+    assertPropertyAccess(property, userId, userRole, {
+      allowAgent: false,
+      message: "Not authorized to delete this property",
+    });
 
     property.isActive = false;
     await property.save();
@@ -357,49 +428,20 @@ export const addPropertyImages = async (
       throw new AppError("Property not found", 404);
     }
 
-    // Check authorization
-    const isOwner = property.owner.toString() === userId;
-    const isAgent = property.agent && property.agent.toString() === userId;
-    const isAdmin = userRole === "admin";
-
-    if (!isOwner && !isAgent && !isAdmin) {
-      throw new AppError("Not authorized to modify this property", 403);
-    }
+    assertPropertyAccess(property, userId, userRole);
 
     // Check image limit
     if (property.images.length + files.length + imageUrls.length > 10) {
       throw new AppError("Maximum 10 images allowed per property", 400);
     }
 
-    // Process uploaded images
-    const uploadedImages = files.map((file) => ({
-      url: getImageUrl(file.filename),
-      filename: file.filename,
-      originalName: file.originalname,
-      alt: `${property.name} image`,
-      isPrimary: false,
-    }));
-
-    // Process URL-based images
-    const urlImages = imageUrls.map((imageUrl) => ({
-      url: imageUrl,
-      filename: "",
-      originalName: "",
-      alt: `${property.name} image`,
-      isPrimary: false,
-    }));
-
-    property.images.push(...uploadedImages, ...urlImages);
+    const newImages = buildImageEntries(files, imageUrls, property.name);
+    property.images.push(...newImages);
     await property.save();
 
     return property;
   } catch (error) {
-    // Clean up uploaded images if adding fails
-    if (files && files.length > 0) {
-      await Promise.allSettled(
-        files.map((file) => deleteFromLocal(file.filename))
-      );
-    }
+    await cleanupFiles(files);
     throw error;
   }
 };
@@ -421,14 +463,7 @@ export const removePropertyImage = async (
       throw new AppError("Property not found", 404);
     }
 
-    // Check authorization
-    const isOwner = property.owner.toString() === userId;
-    const isAgent = property.agent && property.agent.toString() === userId;
-    const isAdmin = userRole === "admin";
-
-    if (!isOwner && !isAgent && !isAdmin) {
-      throw new AppError("Not authorized to modify this property", 403);
-    }
+    assertPropertyAccess(property, userId, userRole);
 
     const image = property.images.id(imageId);
     if (!image) {
@@ -476,14 +511,7 @@ export const setPrimaryImage = async (
       throw new AppError("Property not found", 404);
     }
 
-    // Check authorization
-    const isOwner = property.owner.toString() === userId;
-    const isAgent = property.agent && property.agent.toString() === userId;
-    const isAdmin = userRole === "admin";
-
-    if (!isOwner && !isAgent && !isAdmin) {
-      throw new AppError("Not authorized to modify this property", 403);
-    }
+    assertPropertyAccess(property, userId, userRole);
 
     await property.setPrimaryImage(imageId);
 
@@ -506,7 +534,9 @@ export const getPropertiesByOwner = async (ownerId, queryParams) => {
     filter.status = status;
   }
 
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 12));
+  const skip = (pageNum - 1) * limitNum;
 
   try {
     const [properties, totalCount] = await Promise.all([
@@ -514,20 +544,20 @@ export const getPropertiesByOwner = async (ownerId, queryParams) => {
         .populate("agent", "name email")
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(parseInt(limit)),
+        .limit(limitNum),
       Property.countDocuments(filter),
     ]);
 
-    const totalPages = Math.ceil(totalCount / parseInt(limit));
+    const totalPages = Math.ceil(totalCount / limitNum);
 
     return {
       properties,
       pagination: {
-        currentPage: parseInt(page),
+        currentPage: pageNum,
         totalPages,
         totalCount,
-        hasNextPage: parseInt(page) < totalPages,
-        hasPrevPage: parseInt(page) > 1,
+        hasNextPage: pageNum < totalPages,
+        hasPrevPage: pageNum > 1,
       },
     };
   } catch (error) {
@@ -642,14 +672,9 @@ export const updatePropertyStatus = async (
       throw new AppError("Property not found", 404);
     }
 
-    // Check authorization
-    const isOwner = property.owner.toString() === userId;
-    const isAgent = property.agent && property.agent.toString() === userId;
-    const isAdmin = userRole === "admin";
-
-    if (!isOwner && !isAgent && !isAdmin) {
-      throw new AppError("Not authorized to update this property", 403);
-    }
+    assertPropertyAccess(property, userId, userRole, {
+      message: "Not authorized to update this property",
+    });
 
     property.status = status;
 

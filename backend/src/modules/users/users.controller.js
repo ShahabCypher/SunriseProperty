@@ -117,7 +117,8 @@ export const getUserStats = asyncHandler(async (req, res) => {
 
 // Search users
 export const searchUsers = asyncHandler(async (req, res) => {
-  const { q: searchTerm, ...filters } = req.query;
+  const searchTerm = req.query.q || req.query.search;
+  const { q: _q, search: _search, ...filters } = req.query;
 
   if (!searchTerm) {
     return res.status(400).json({

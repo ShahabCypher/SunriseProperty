@@ -1,5 +1,4 @@
 import jwt from "jsonwebtoken";
-import crypto from "crypto";
 import User from "./users.model.js";
 import { AppError } from "../../middleware/errorHandler.js";
 
@@ -16,9 +15,9 @@ const generateTokens = (userId) => {
   return { accessToken, refreshToken };
 };
 
-// Register new user
+// Register new user (public signup always creates a standard "user" role)
 export const registerUser = async (userData) => {
-  const { name, email, password, role } = userData;
+  const { name, email, password } = userData;
 
   // Check if user already exists
   const existingUser = await User.findOne({ email });
@@ -31,7 +30,7 @@ export const registerUser = async (userData) => {
     name,
     email,
     password,
-    role: role || "user",
+    role: "user",
   });
 
   // Generate tokens
