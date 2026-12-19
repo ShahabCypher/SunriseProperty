@@ -17,10 +17,6 @@ export function HeroSection({ images }: { images: string[] }) {
               </span>{" "}
               Coastal Properties
             </h1>
-            <p className="mt-5 px-2 text-xl font-medium text-pure-white text-shadow-lg/60 md:w-4/5 md:px-0 md:text-2xl">
-              Experience the finest waterfront estates in Dubai, Los Angeles, and Miami with
-              unparalleled ocean views and sophisticated amenities
-            </p>
           </div>
 
           <div className="mt-10 w-[90%] md:mt-16">
