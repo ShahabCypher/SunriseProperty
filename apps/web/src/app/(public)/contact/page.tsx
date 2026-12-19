@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FiClock, FiGlobe, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
+import { FiClock, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 import { FaBuilding } from "react-icons/fa";
 import { OBJECT_ID } from "@sunrise/shared";
 import { CONTACT, STATS } from "@/lib/site";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -17,22 +16,21 @@ const CONTACT_INFO = [
   {
     Icon: FiPhone,
     title: "Phone",
-    details: CONTACT.phones.map((p) => p.label),
+    links: CONTACT.phones.map(({ label, tel }) => ({ label, href: `tel:${tel}` })),
     description: "Available 24/7 for urgent inquiries",
   },
   {
     Icon: FiMail,
     title: "Email",
-    details: [CONTACT.email, CONTACT.salesEmail],
+    links: [CONTACT.email, CONTACT.salesEmail].map((email) => ({
+      label: email,
+      href: `mailto:${email}`,
+    })),
     description: `We respond ${CONTACT.replyTime}`,
   },
-  {
-    Icon: FiGlobe,
-    title: "Website",
-    details: ["www.sunriseproperty.com"],
-    description: "Explore our full portfolio online",
-  },
 ];
+
+const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
 const OFFICES = [
   {
@@ -83,7 +81,7 @@ export default async function ContactPage({ searchParams }: Props) {
 
   return (
     <div className="min-h-screen animate-fade-in bg-off-white">
-      <div className="relative overflow-hidden bg-primary-dark py-16 text-pure-white sm:py-20 lg:py-24">
+      <div className="relative overflow-hidden bg-primary-dark py-12 text-pure-white sm:py-16">
         <div className="absolute inset-0 bg-black/10" />
         <div className="relative z-10 container mx-auto px-4 text-center sm:px-6 lg:px-8">
           <h1 className="mb-4 font-display text-3xl font-bold sm:mb-6 sm:text-4xl md:text-5xl lg:text-6xl">
@@ -93,98 +91,114 @@ export default async function ContactPage({ searchParams }: Props) {
             Connect with our luxury property experts. We&apos;re here to help you find your perfect
             coastal investment.
           </p>
-          <a href="#contact-form" className={cn(buttonVariants({ size: "xl" }), "mt-8")}>
-            Start Conversation
-          </a>
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-        <div className="mb-16 grid grid-cols-1 gap-6 sm:mb-20 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3 lg:gap-10">
-          {CONTACT_INFO.map(({ Icon, title, details, description }) => (
-            <div
-              key={title}
-              className="rounded-2xl bg-pure-white p-6 text-center shadow-[0_0_10px_rgba(0,0,0,0.1)] sm:p-8 lg:p-10"
-            >
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-main-gold sm:mb-6 sm:h-16 sm:w-16 lg:h-20 lg:w-20">
-                <Icon className="h-6 w-6 text-primary-dark sm:h-8 sm:w-8 lg:h-10 lg:w-10" />
-              </div>
-              <h3 className="mb-3 text-lg font-semibold text-primary-dark sm:mb-4 sm:text-xl lg:text-2xl">
-                {title}
-              </h3>
-              <div className="space-y-2">
-                {details.map((detail) => (
-                  <p
-                    key={detail}
-                    className="text-sm font-medium break-words text-gold-text sm:text-base lg:text-lg"
-                  >
-                    {detail}
-                  </p>
-                ))}
-              </div>
-              <p className="mt-3 text-sm text-medium-gray sm:mt-4 sm:text-base">{description}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 gap-8 sm:gap-12 lg:gap-16">
-          <ContactForm
-            subject={typeof subject === "string" ? subject : undefined}
-            property={property}
-          />
-
-          <div className="order-1">
-            <h2 className="mb-6 font-display text-2xl font-bold text-primary-dark sm:mb-8 sm:text-3xl lg:text-4xl">
-              Our Offices
-            </h2>
-            <div className="space-y-6 sm:space-y-8">
-              {OFFICES.map((office) => (
-                <div
-                  key={office.city}
-                  className="rounded-2xl border border-gray-100 bg-pure-white p-6 shadow-[0_0_10px_rgba(0,0,0,0.1)] sm:p-8"
-                >
-                  <div className="mb-4 sm:mb-6">
-                    <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-primary-dark sm:text-xl lg:text-2xl">
-                      <FaBuilding className="h-5 w-5 flex-shrink-0 text-main-gold sm:h-6 sm:w-6" />
-                      <span>{office.city}</span>
-                      {office.isHeadquarters && (
-                        <span className="rounded-full bg-main-gold px-3 py-1 text-xs font-medium text-primary-dark sm:text-sm">
-                          Headquarters
-                        </span>
-                      )}
-                    </h3>
-                    <p className="mt-1 text-sm text-medium-gray sm:text-base lg:text-lg">
-                      {office.country}
-                    </p>
-                  </div>
-
-                  <div className="space-y-3 text-sm text-medium-gray sm:space-y-4 sm:text-base">
-                    <div className="flex items-start">
-                      <FiMapPin className="mt-1 mr-3 h-4 w-4 flex-shrink-0 text-main-gold sm:mr-4 sm:h-5 sm:w-5" />
-                      <span className="leading-relaxed break-words">{office.address}</span>
-                    </div>
-                    <div className="flex items-center">
-                      <FiPhone className="mr-3 h-4 w-4 flex-shrink-0 text-main-gold sm:mr-4 sm:h-5 sm:w-5" />
-                      <span className="font-medium">{office.phone}</span>
-                    </div>
-                    <div className="flex items-center">
-                      <FiMail className="mr-3 h-4 w-4 flex-shrink-0 text-main-gold sm:mr-4 sm:h-5 sm:w-5" />
-                      <span className="font-medium break-all">{office.email}</span>
-                    </div>
-                    <div className="flex items-center">
-                      <FiClock className="mr-3 h-4 w-4 flex-shrink-0 text-main-gold sm:mr-4 sm:h-5 sm:w-5" />
-                      <span>{office.hours}</span>
-                    </div>
-                  </div>
-
-                  <p className="mt-4 rounded-lg bg-light-section-background p-3 text-sm leading-relaxed text-medium-gray italic sm:mt-6 sm:p-4 sm:text-base">
-                    {office.description}
-                  </p>
-                </div>
-              ))}
-            </div>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <ContactForm
+              subject={typeof subject === "string" ? subject : undefined}
+              property={property}
+            />
           </div>
+
+          <aside className="space-y-6">
+            {CONTACT_INFO.map(({ Icon, title, links, description }) => (
+              <div
+                key={title}
+                className="rounded-2xl bg-pure-white p-6 shadow-[0_0_10px_rgba(0,0,0,0.1)]"
+              >
+                <h2 className="mb-3 flex items-center gap-3 text-lg font-semibold text-primary-dark">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-main-gold">
+                    <Icon className="h-5 w-5 text-primary-dark" aria-hidden="true" />
+                  </span>
+                  {title}
+                </h2>
+                <ul className="space-y-1">
+                  {links.map(({ label, href }) => (
+                    <li key={href}>
+                      <a
+                        href={href}
+                        className="font-medium break-all text-gold-text hover:underline"
+                      >
+                        {label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-sm text-medium-gray">{description}</p>
+              </div>
+            ))}
+          </aside>
         </div>
+
+        <section className="mt-16 sm:mt-20">
+          <h2 className="mb-6 font-display text-2xl font-bold text-primary-dark sm:mb-8 sm:text-3xl lg:text-4xl">
+            Our Offices
+          </h2>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {OFFICES.map((office) => (
+              <div
+                key={office.city}
+                className="rounded-2xl border border-gray-100 bg-pure-white p-6 shadow-[0_0_10px_rgba(0,0,0,0.1)]"
+              >
+                <h3 className="flex flex-wrap items-center gap-2 text-xl font-semibold text-primary-dark">
+                  <FaBuilding className="h-5 w-5 flex-shrink-0 text-main-gold" aria-hidden="true" />
+                  {office.city}
+                  {office.isHeadquarters && (
+                    <span className="rounded-full bg-main-gold px-3 py-1 text-xs font-medium text-primary-dark">
+                      Headquarters
+                    </span>
+                  )}
+                </h3>
+                <p className="mt-1 mb-4 text-medium-gray">{office.country}</p>
+
+                <ul className="space-y-3 text-sm text-medium-gray">
+                  <li className="flex items-start">
+                    <FiMapPin
+                      className="mt-0.5 mr-3 h-4 w-4 flex-shrink-0 text-main-gold"
+                      aria-hidden="true"
+                    />
+                    {office.address}
+                  </li>
+                  <li className="flex items-center">
+                    <FiPhone
+                      className="mr-3 h-4 w-4 flex-shrink-0 text-main-gold"
+                      aria-hidden="true"
+                    />
+                    <a href={telHref(office.phone)} className="font-medium hover:underline">
+                      {office.phone}
+                    </a>
+                  </li>
+                  <li className="flex items-center">
+                    <FiMail
+                      className="mr-3 h-4 w-4 flex-shrink-0 text-main-gold"
+                      aria-hidden="true"
+                    />
+                    <a
+                      href={`mailto:${office.email}`}
+                      className="font-medium break-all hover:underline"
+                    >
+                      {office.email}
+                    </a>
+                  </li>
+                  <li className="flex items-center">
+                    <FiClock
+                      className="mr-3 h-4 w-4 flex-shrink-0 text-main-gold"
+                      aria-hidden="true"
+                    />
+                    {office.hours}
+                  </li>
+                </ul>
+
+                <p className="mt-4 rounded-lg bg-light-section-background p-3 text-sm leading-relaxed text-medium-gray italic">
+                  {office.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         <div className="mt-16 rounded-2xl bg-pure-white p-8 shadow-[0_0_10px_rgba(0,0,0,0.1)] sm:mt-20 sm:p-10 lg:mt-24 lg:p-12">
           <h2 className="mb-8 text-center font-display text-2xl font-bold text-primary-dark sm:mb-10 sm:text-3xl lg:mb-12 lg:text-4xl">
@@ -216,22 +230,14 @@ export default async function ContactPage({ searchParams }: Props) {
           <div className="absolute inset-0 bg-black/10" />
           <div className="relative z-10">
             <h2 className="mb-4 font-display text-2xl font-bold sm:mb-6 sm:text-3xl lg:text-4xl">
-              Ready to Start Your Journey?
+              Prefer to Look Around First?
             </h2>
             <p className="mx-auto mb-6 max-w-3xl text-base leading-relaxed sm:mb-8 sm:text-lg lg:mb-10 lg:text-xl">
-              Schedule a consultation with our experts or browse our exclusive property portfolio.
+              Browse the full portfolio, then message us about any listing that catches your eye.
             </p>
-            <div className="mx-auto flex max-w-md flex-col justify-center gap-4 sm:flex-row sm:gap-6">
-              <Link href="/properties" className={buttonVariants({ size: "xl" })}>
-                Browse Properties
-              </Link>
-              <a
-                href="#contact-form"
-                className={buttonVariants({ variant: "secondary", size: "xl" })}
-              >
-                Schedule Consultation
-              </a>
-            </div>
+            <Link href="/properties" className={buttonVariants({ size: "xl" })}>
+              Browse Properties
+            </Link>
           </div>
         </div>
       </div>
