@@ -40,15 +40,18 @@ const PropertyModal = ({ property, onClose }) => {
     });
   };
 
-  const handleScheduleViewing = () => {
+  const contactAbout = (subjectPrefix) => {
     onClose();
-    navigate("/contact");
+    navigate("/contact", {
+      state: {
+        subject: `${subjectPrefix}: ${property.name}`,
+        property: { id: property._id, name: property.name },
+      },
+    });
   };
 
-  const handleRequestInfo = () => {
-    onClose();
-    navigate("/contact");
-  };
+  const handleScheduleViewing = () => contactAbout("Viewing request");
+  const handleRequestInfo = () => contactAbout("Information request");
 
   return (
     <motion.div

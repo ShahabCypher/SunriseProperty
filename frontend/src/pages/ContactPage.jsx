@@ -1,30 +1,46 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   FiPhone,
   FiMail,
   FiMapPin,
   FiClock,
-  FiUser,
-  FiMessageSquare,
   FiSend,
   FiGlobe,
 } from "react-icons/fi";
 import { FaBuilding } from "react-icons/fa";
 import { motion } from "motion/react";
 
+import inquiryService from "services/inquiryService";
+import { getErrorMessage } from "utils/errors";
+
+const EMPTY_FORM = {
+  name: "",
+  email: "",
+  phone: "",
+  subject: "",
+  message: "",
+  propertyInterest: "",
+};
+
 const ContactPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  // Set when arriving from a property's "Schedule Viewing" / "Request Info"
+  const fromProperty = location.state?.property;
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    subject: "",
-    message: "",
-    propertyInterest: "",
+    ...EMPTY_FORM,
+    subject: location.state?.subject || "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
+  const [submitError, setSubmitError] = useState(null);
+
+  useEffect(() => {
+    if (location.state?.subject) {
+      document.getElementById("contact-form")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [location.state]);
 
   const handleInputChange = (e) => {
     setFormData({
@@ -36,25 +52,20 @@ const ContactPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitStatus(null);
+    setSubmitError(null);
 
-    // Simulate form submission
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await inquiryService.submit({ ...formData, property: fromProperty?.id });
       setSubmitStatus("success");
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        subject: "",
-        message: "",
-        propertyInterest: "",
-      });
-
-      // Clear success message after 5 seconds
-      setTimeout(() => {
-        setSubmitStatus(null);
-      }, 5000);
-    }, 2000);
+      setFormData(EMPTY_FORM);
+    } catch (error) {
+      setSubmitError(
+        getErrorMessage(error, "We couldn't send your message. Please try again.")
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const scrollToForm = () => {
@@ -189,8 +200,20 @@ const ContactPage = () => {
               Send us a Message
             </h2>
 
+            {fromProperty && (
+              <p className="mb-6 text-sm sm:text-base text-medium-gray">
+                About:{" "}
+                <span className="font-semibold text-primary-dark">
+                  {fromProperty.name}
+                </span>
+              </p>
+            )}
+
             {submitStatus === "success" && (
-              <div className="bg-green-50 border border-green-200 rounded-xl p-4 sm:p-6 mb-6 sm:mb-8 animate-slide-down">
+              <div
+                role="status"
+                className="bg-green-50 border border-green-200 rounded-xl p-4 sm:p-6 mb-6 sm:mb-8 animate-slide-down"
+              >
                 <p className="text-green-800 font-medium text-sm sm:text-base">
                   Thank you! Your message has been sent successfully.
                 </p>
@@ -200,28 +223,48 @@ const ContactPage = () => {
               </div>
             )}
 
+            {submitError && (
+              <div
+                role="alert"
+                className="bg-red-50 border border-red-200 rounded-xl p-4 sm:p-6 mb-6 sm:mb-8 text-red-700 text-sm sm:text-base"
+              >
+                {submitError}
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div>
-                  <label className="block text-medium-gray font-medium mb-2 sm:mb-3 text-sm sm:text-base">
+                  <label
+                    htmlFor="contact-name"
+                    className="block text-medium-gray font-medium mb-2 sm:mb-3 text-sm sm:text-base"
+                  >
                     Full Name *
                   </label>
                   <input
                     type="text"
+                    id="contact-name"
                     name="name"
                     value={formData.name}
                     onChange={handleInputChange}
                     required
+                    minLength={2}
+                    maxLength={80}
+                    autoComplete="name"
                     className="w-full px-4 sm:px-5 py-3 sm:py-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-main-gold/20 focus:border-main-gold text-sm sm:text-base transition-all duration-300"
                     placeholder="Your full name"
                   />
                 </div>
                 <div>
-                  <label className="block text-medium-gray font-medium mb-2 sm:mb-3 text-sm sm:text-base">
+                  <label
+                    htmlFor="contact-email"
+                    className="block text-medium-gray font-medium mb-2 sm:mb-3 text-sm sm:text-base"
+                  >
                     Email *
                   </label>
                   <input
                     type="email"
+                    id="contact-email"
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
@@ -234,11 +277,15 @@ const ContactPage = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div>
-                  <label className="block text-medium-gray font-medium mb-2 sm:mb-3 text-sm sm:text-base">
+                  <label
+                    htmlFor="contact-phone"
+                    className="block text-medium-gray font-medium mb-2 sm:mb-3 text-sm sm:text-base"
+                  >
                     Phone
                   </label>
                   <input
                     type="tel"
+                    id="contact-phone"
                     name="phone"
                     value={formData.phone}
                     onChange={handleInputChange}
@@ -247,10 +294,14 @@ const ContactPage = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-medium-gray font-medium mb-2 sm:mb-3 text-sm sm:text-base">
+                  <label
+                    htmlFor="contact-propertyInterest"
+                    className="block text-medium-gray font-medium mb-2 sm:mb-3 text-sm sm:text-base"
+                  >
                     Property Interest
                   </label>
                   <select
+                    id="contact-propertyInterest"
                     name="propertyInterest"
                     value={formData.propertyInterest}
                     onChange={handleInputChange}
@@ -267,11 +318,15 @@ const ContactPage = () => {
               </div>
 
               <div>
-                <label className="block text-medium-gray font-medium mb-2 sm:mb-3 text-sm sm:text-base">
+                <label
+                  htmlFor="contact-subject"
+                  className="block text-medium-gray font-medium mb-2 sm:mb-3 text-sm sm:text-base"
+                >
                   Subject *
                 </label>
                 <input
                   type="text"
+                  id="contact-subject"
                   name="subject"
                   value={formData.subject}
                   onChange={handleInputChange}
@@ -282,14 +337,20 @@ const ContactPage = () => {
               </div>
 
               <div>
-                <label className="block text-medium-gray font-medium mb-2 sm:mb-3 text-sm sm:text-base">
+                <label
+                  htmlFor="contact-message"
+                  className="block text-medium-gray font-medium mb-2 sm:mb-3 text-sm sm:text-base"
+                >
                   Message *
                 </label>
                 <textarea
+                  id="contact-message"
                   name="message"
                   value={formData.message}
                   onChange={handleInputChange}
                   required
+                  minLength={10}
+                  maxLength={5000}
                   rows={5}
                   className="w-full px-4 sm:px-5 py-3 sm:py-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-main-gold/20 focus:border-main-gold text-sm sm:text-base transition-all duration-300 resize-vertical"
                   placeholder="Tell us about your property requirements..."
@@ -313,10 +374,6 @@ const ContactPage = () => {
                   </>
                 )}
               </button>
-              <p className="text-xs text-gray-400">
-                This is a mock form and we will not actually receive any
-                message*
-              </p>
             </form>
           </div>
 

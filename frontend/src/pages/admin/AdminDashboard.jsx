@@ -1,11 +1,14 @@
 import { useState, useEffect } from "react";
-import { FiHome, FiDollarSign, FiEye, FiStar } from "react-icons/fi";
+import { Link } from "react-router-dom";
+import { FiHome, FiDollarSign, FiEye, FiStar, FiMail } from "react-icons/fi";
 import { useAdmin } from "hooks/useAdmin";
+import inquiryService from "services/inquiryService";
 import { formatPrice } from "utils/format";
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
   const [recentProperties, setRecentProperties] = useState([]);
+  const [newInquiries, setNewInquiries] = useState(0);
   const { getPropertyStats, getAllProperties, loading } = useAdmin();
 
   useEffect(() => {
@@ -13,6 +16,11 @@ const AdminDashboard = () => {
   }, []);
 
   const loadDashboardData = async () => {
+    inquiryService
+      .getInquiries({ status: "new", limit: 1 })
+      .then((res) => setNewInquiries(res.data.newCount))
+      .catch(() => {});
+
     try {
       const [statsResponse, propertiesResponse] = await Promise.all([
         getPropertyStats(),
@@ -68,6 +76,20 @@ const AdminDashboard = () => {
           Overview of your property management system
         </p>
       </div>
+
+      {newInquiries > 0 && (
+        <Link
+          to="/admin/inquiries"
+          className="flex items-center justify-between gap-3 bg-main-gold/10 border border-main-gold/40 rounded-xl p-4 text-primary-dark hover:bg-main-gold/20 transition-colors"
+        >
+          <span className="flex items-center gap-3 font-medium">
+            <FiMail className="w-5 h-5 text-dark-gold" />
+            {newInquiries} new{" "}
+            {newInquiries === 1 ? "inquiry" : "inquiries"} waiting for a reply
+          </span>
+          <span className="text-dark-gold text-sm font-semibold">Open inbox →</span>
+        </Link>
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { FiHome, FiGrid, FiPlus } from "react-icons/fi";
+import { FiHome, FiGrid, FiPlus, FiMail } from "react-icons/fi";
 
 const AdminSidebar = ({ isOpen, onClose }) => {
   const location = useLocation();
@@ -19,6 +19,11 @@ const AdminSidebar = ({ isOpen, onClose }) => {
       name: "Add Property",
       path: "/admin/properties/create",
       icon: FiPlus,
+    },
+    {
+      name: "Inquiries",
+      path: "/admin/inquiries",
+      icon: FiMail,
     },
   ];
 

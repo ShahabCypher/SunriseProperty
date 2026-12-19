@@ -37,6 +37,18 @@ export const refreshLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Contact form: a few messages per visitor, stops inbox spam
+export const inquiryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: {
+    success: false,
+    message: "You've sent several messages already. Please try again later.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 export const escapeRegex = (str) =>

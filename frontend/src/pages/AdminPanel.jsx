@@ -9,6 +9,7 @@ import AdminProperties from "pages/admin/AdminProperties";
 import AdminPropertyCreate from "pages/admin/AdminPropertyCreate";
 import AdminPropertyView from "pages/admin/AdminPropertyView";
 import AdminPropertyEdit from "pages/admin/AdminPropertyEdit";
+import AdminInquiries from "pages/admin/AdminInquiries";
 
 const AdminPanel = () => {
   const user = useAppSelector(selectUser);
@@ -54,6 +55,7 @@ const AdminPanel = () => {
             <Route path="properties/create" element={<AdminPropertyCreate />} />
             <Route path="properties/:id/view" element={<AdminPropertyView />} />
             <Route path="properties/:id/edit" element={<AdminPropertyEdit />} />
+            <Route path="inquiries" element={<AdminInquiries />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </main>

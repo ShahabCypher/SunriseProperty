@@ -652,6 +652,56 @@ export const validateAddImages = [
   handleValidationErrors,
 ];
 
+// Contact form submission
+export const validateInquiry = [
+  body("name")
+    .trim()
+    .isLength({ min: 2, max: 80 })
+    .withMessage("Name must be between 2 and 80 characters"),
+  body("email").trim().isEmail().withMessage("Please provide a valid email"),
+  body("phone")
+    .optional({ values: "falsy" })
+    .trim()
+    .matches(/^[+\d\s().-]{5,30}$/)
+    .withMessage("Please provide a valid phone number"),
+  body("subject")
+    .trim()
+    .isLength({ min: 2, max: 150 })
+    .withMessage("Subject must be between 2 and 150 characters"),
+  body("message")
+    .trim()
+    .isLength({ min: 10, max: 5000 })
+    .withMessage("Message must be between 10 and 5000 characters"),
+  body("propertyInterest")
+    .optional({ values: "falsy" })
+    .trim()
+    .isLength({ max: 50 })
+    .withMessage("Property interest is too long"),
+  body("property")
+    .optional({ values: "falsy" })
+    .isMongoId()
+    .withMessage("Invalid property"),
+  handleValidationErrors,
+];
+
+export const validateInquiryQuery = [
+  query("page").optional().isInt({ min: 1 }).withMessage("Page must be a positive integer"),
+  query("limit")
+    .optional()
+    .isInt({ min: 1, max: 100 })
+    .withMessage("Limit must be between 1 and 100"),
+  query("status")
+    .optional()
+    .isIn(["new", "handled", "all"])
+    .withMessage("Invalid status"),
+  handleValidationErrors,
+];
+
+export const validateInquiryStatus = [
+  body("status").isIn(["new", "handled"]).withMessage("Invalid status"),
+  handleValidationErrors,
+];
+
 // Token validation (accepts refreshToken in httpOnly cookie or request body)
 export const validateRefreshToken = (req, res, next) => {
   const token = req.cookies?.refreshToken || req.body?.refreshToken;
