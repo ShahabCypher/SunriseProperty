@@ -17,7 +17,7 @@ import {
 // Radix Select has no empty value, so "any" stands for "no filter"
 const ANY = "any";
 const triggerClass = "h-12! w-full bg-white text-base";
-const labelClass = "block text-sm font-medium text-secondary-dark sm:text-base";
+const labelClass = "block text-sm font-medium text-pure-white text-shadow-sm/30 sm:text-base";
 
 export function SearchForm() {
   const [city, setCity] = useState(ANY);
@@ -41,7 +41,7 @@ export function SearchForm() {
       <form
         onSubmit={handleSubmit}
         role="search"
-        className="rounded-2xl border border-white/20 bg-pure-white/90 p-4 shadow-2xl backdrop-blur-md sm:bg-off-white/75 sm:p-6 lg:rounded-3xl lg:p-8"
+        className="rounded-2xl border border-white/25 bg-black/25 p-4 shadow-2xl backdrop-blur-sm sm:p-6 lg:rounded-3xl lg:p-8"
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
           <div className="space-y-2">
