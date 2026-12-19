@@ -1,16 +1,8 @@
-import * as motion from "motion/react-client";
-
 import { CityCard } from "./CityCard";
 
 export function LocationsSection() {
   return (
-    <motion.section
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeIn" }}
-      viewport={{ once: true }}
-      className="w-full bg-primary-dark py-12 sm:py-16 lg:py-20 xl:py-24"
-    >
+    <section className="w-full bg-primary-dark py-12 sm:py-16 lg:py-20 xl:py-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
           <div className="text-sm font-medium tracking-wider text-light-gray uppercase sm:text-base sm:tracking-widest lg:text-lg">
@@ -53,6 +45,6 @@ export function LocationsSection() {
           </div>
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FiClock, FiGlobe, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 import { FaBuilding } from "react-icons/fa";
-import * as motion from "motion/react-client";
 import { OBJECT_ID } from "@sunrise/shared";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { cn } from "cn";
@@ -82,16 +81,11 @@ export default async function ContactPage({ searchParams }: Props) {
       : undefined;
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeIn" }}
-      className="min-h-screen bg-off-white"
-    >
+    <div className="min-h-screen animate-fade-in bg-off-white">
       <div className="relative overflow-hidden bg-primary-dark py-16 text-pure-white sm:py-20 lg:py-24">
         <div className="absolute inset-0 bg-black/10" />
         <div className="relative z-10 container mx-auto px-4 text-center sm:px-6 lg:px-8">
-          <h1 className="mb-4 animate-fade-in font-display text-3xl font-bold sm:mb-6 sm:text-4xl md:text-5xl lg:text-6xl">
+          <h1 className="mb-4 font-display text-3xl font-bold sm:mb-6 sm:text-4xl md:text-5xl lg:text-6xl">
             Get in Touch
           </h1>
           <p className="mx-auto max-w-3xl text-base leading-relaxed text-gray-100 sm:text-lg lg:text-xl">
@@ -240,6 +234,6 @@ export default async function ContactPage({ searchParams }: Props) {
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

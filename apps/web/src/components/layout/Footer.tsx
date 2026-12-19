@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { MdOutlineMail, MdOutlineSmartphone } from "react-icons/md";
 import { CiGlobe } from "react-icons/ci";
-import * as motion from "motion/react-client";
 
 const MARKETS = [
   { city: "Dubai", label: "🏝️ Dubai Properties" },
@@ -13,13 +12,7 @@ const headingClass = "text-main-gold text-2xl font-display font-medium";
 
 export function Footer() {
   return (
-    <motion.footer
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeIn" }}
-      viewport={{ once: true }}
-      className="bg-primary-dark pt-16 pb-10"
-    >
+    <footer className="bg-primary-dark pt-16 pb-10">
       <div className="container mx-auto grid gap-12 px-6 sm:px-8 md:grid-cols-3">
         <div>
           <h2 className={headingClass}>Sunrise Property</h2>
@@ -87,6 +80,6 @@ export function Footer() {
       <p className="container mx-auto mt-12 border-t border-white/10 px-6 pt-6 text-sm text-gray-400 sm:px-8">
         © {new Date().getFullYear()} Sunrise Property. All rights reserved.
       </p>
-    </motion.footer>
+    </footer>
   );
 }

@@ -4,7 +4,6 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { FiChevronDown, FiLogOut, FiMenu, FiSettings } from "react-icons/fi";
-import { motion } from "motion/react";
 
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
@@ -65,10 +64,7 @@ function HeaderView({ search }: { search: string }) {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <motion.header
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeIn" }}
+    <header
       className={cn(
         "fixed top-0 right-0 left-0 z-50 w-full transition-all duration-300",
         isScrolled ? "bg-pure-white/95 shadow-lg backdrop-blur-md" : "bg-off-white",
@@ -224,6 +220,6 @@ function HeaderView({ search }: { search: string }) {
           </Sheet>
         </div>
       </div>
-    </motion.header>
+    </header>
   );
 }

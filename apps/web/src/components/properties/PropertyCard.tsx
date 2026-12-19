@@ -2,7 +2,6 @@
 
 import { FiHome, FiMapPin, FiSquare, FiStar } from "react-icons/fi";
 import { FaBath, FaBed } from "react-icons/fa";
-import { motion } from "motion/react";
 import type { Property } from "@sunrise/shared";
 import { getImageSrc } from "@/lib/image";
 import { formatPrice, primaryImage } from "@/lib/format";
@@ -92,11 +91,7 @@ export function PropertyCard({ property, viewMode = "grid", onClick }: Props) {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeIn" }}
-      viewport={{ once: true }}
+    <div
       className="transform cursor-pointer rounded-2xl bg-white shadow-[0_0_10px_rgba(0,0,0,0.1)] transition-all duration-300 ease-in-out hover:-translate-y-2 hover:shadow-[0_0_30px_5px_rgba(0,0,0,0.2)] focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:ring-offset-2 focus-visible:outline-none"
       aria-label={`View ${property.name}`}
       {...clickableProps(onClick)}
@@ -158,6 +153,6 @@ export function PropertyCard({ property, viewMode = "grid", onClick }: Props) {
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

@@ -1,17 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "motion/react";
 import { clickableProps } from "@/lib/a11y";
 import type { Location } from "./data";
 
 export function LocationCard({ location, onClick }: { location: Location; onClick: () => void }) {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeIn" }}
-      viewport={{ once: true }}
+    <div
       className="group relative transform cursor-pointer overflow-hidden rounded-xl transition-all duration-300 hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:ring-offset-2 focus-visible:outline-none"
       aria-label={`About ${location.name}`}
       {...clickableProps(onClick)}
@@ -48,6 +43,6 @@ export function LocationCard({ location, onClick }: { location: Location; onClic
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

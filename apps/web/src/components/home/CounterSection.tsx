@@ -1,9 +1,11 @@
 "use client";
 
 import CountUp from "react-countup";
-import { motion } from "motion/react";
 
 export function CounterSection() {
+  // Jump straight to the final numbers when the OS asks for reduced motion (only timing changes, so SSR markup matches)
+  const reduceMotion =
+    typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stats = [
     {
       end: 2.8,
@@ -30,13 +32,7 @@ export function CounterSection() {
   ];
 
   return (
-    <motion.section
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeIn" }}
-      viewport={{ once: true }}
-      className="bg-gradient-to-r from-light-gold/5 to-main-gold/5 py-12 sm:py-16 lg:py-20 xl:py-24"
-    >
+    <section className="bg-gradient-to-r from-light-gold/5 to-main-gold/5 py-12 sm:py-16 lg:py-20 xl:py-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:gap-12">
           {stats.map((stat) => (
@@ -47,7 +43,7 @@ export function CounterSection() {
               <div className="mb-4 sm:mb-6 lg:mb-8">
                 <CountUp
                   end={stat.end}
-                  duration={3.5}
+                  duration={reduceMotion ? 0 : 2}
                   decimals={stat.decimals || 0}
                   decimal="."
                   prefix={stat.prefix || ""}
@@ -64,6 +60,6 @@ export function CounterSection() {
           ))}
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

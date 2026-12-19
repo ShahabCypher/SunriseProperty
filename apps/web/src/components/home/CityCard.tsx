@@ -1,17 +1,10 @@
 import Link from "next/link";
-import * as motion from "motion/react-client";
 
 type Props = { city: string; emoji: string; description: string };
 
 export function CityCard({ city, emoji, description }: Props) {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeIn" }}
-      viewport={{ once: true }}
-      className="mx-auto w-full max-w-sm"
-    >
+    <div className="mx-auto w-full max-w-sm">
       <Link
         href={`/properties?city=${encodeURIComponent(city)}`}
         className="city-card select-none hover:shadow-[0_0_40px_#d4af3760] focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none"
@@ -31,6 +24,6 @@ export function CityCard({ city, emoji, description }: Props) {
 
         <span className="mt-6 text-sm font-semibold text-main-gold">View properties →</span>
       </Link>
-    </motion.div>
+    </div>
   );
 }

@@ -1,15 +1,8 @@
-import * as motion from "motion/react-client";
-
 import { SearchForm } from "./SearchForm";
 
 export function HeroSection() {
   return (
-    <motion.section
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeIn" }}
-      className="w-full"
-    >
+    <section className="w-full animate-fade-in">
       <div className="min-h-screen bg-[url('/images/hero-bg.webp')] bg-cover bg-center pb-5 md:h-fit md:py-15">
         <div className="container mx-auto flex h-full flex-col items-center md:justify-center">
           {/* Card */}
@@ -32,6 +25,6 @@ export function HeroSection() {
           </div>
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

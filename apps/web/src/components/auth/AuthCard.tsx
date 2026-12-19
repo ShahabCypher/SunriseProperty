@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
 import { safeRedirect } from "@/lib/redirect";
 import { isStaff, useAuth } from "@/stores/auth";
 import { SigninForm } from "./SigninForm";
@@ -27,12 +26,7 @@ export function AuthCard({ type, from }: Props) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-off-white to-light-blue-tint px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3, ease: "easeIn" }}
-        className="-mt-24 w-full max-w-md rounded-2xl border border-white/50 bg-pure-white p-6 shadow-2xl sm:p-8 md:mt-0 lg:p-10"
-      >
+      <div className="-mt-24 w-full max-w-md animate-fade-in rounded-2xl border border-white/50 bg-pure-white p-6 shadow-2xl sm:p-8 md:mt-0 lg:p-10">
         <div className="mb-6 text-center sm:mb-8">
           <h1 className="font-display text-2xl font-bold text-primary-dark sm:text-3xl lg:text-4xl">
             {isSignin ? "Welcome Back" : "Join Us"}
@@ -53,7 +47,7 @@ export function AuthCard({ type, from }: Props) {
             {isSignin ? "Sign Up" : "Sign In"}
           </Link>
         </p>
-      </motion.div>
+      </div>
     </div>
   );
 }

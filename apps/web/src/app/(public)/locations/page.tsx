@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FiAward, FiShield, FiStar, FiSun, FiTrendingUp, FiWifi } from "react-icons/fi";
-import * as motion from "motion/react-client";
 import { LocationsGrid } from "@/components/locations/LocationsGrid";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -59,12 +58,7 @@ const WHY_US = [
 
 export default function LocationsPage() {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeIn" }}
-      className="min-h-screen bg-off-white"
-    >
+    <div className="min-h-screen animate-fade-in bg-off-white">
       <div className="bg-primary-dark py-12 text-pure-white sm:py-16 lg:py-20">
         <div className="container mx-auto px-4 text-center sm:px-6">
           <h1 className="mb-3 font-display text-3xl font-bold sm:mb-4 sm:text-4xl lg:text-5xl">
@@ -152,6 +146,6 @@ export default function LocationsPage() {
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

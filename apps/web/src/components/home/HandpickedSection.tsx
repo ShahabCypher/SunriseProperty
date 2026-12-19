@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "motion/react";
 import type { Property } from "@sunrise/shared";
 import { cn } from "cn";
 import { PropertyCard } from "@/components/properties/PropertyCard";
@@ -14,13 +13,7 @@ export function HandpickedSection({ properties }: { properties: Property[] }) {
   const [selected, setSelected] = useState<Property | null>(null);
 
   return (
-    <motion.section
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeIn" }}
-      viewport={{ once: true }}
-      className="w-full bg-light-blue-tint py-12 sm:py-16 lg:py-20 xl:py-24"
-    >
+    <section className="w-full bg-light-blue-tint py-12 sm:py-16 lg:py-20 xl:py-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
           <div className="text-sm font-medium tracking-wider text-medium-gray uppercase sm:text-base sm:tracking-widest lg:text-lg">
@@ -65,6 +58,6 @@ export function HandpickedSection({ properties }: { properties: Property[] }) {
       </div>
 
       <PropertyDialog property={selected} onClose={() => setSelected(null)} />
-    </motion.section>
+    </section>
   );
 }
