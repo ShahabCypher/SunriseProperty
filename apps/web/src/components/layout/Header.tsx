@@ -70,7 +70,7 @@ function HeaderView({ search }: { search: string }) {
           <div className="flex-shrink-0 md:flex-1">
             <Link
               href="/"
-              className="inline-block bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text font-display text-xl font-extrabold text-transparent drop-shadow-[0_0_5px_rgba(0,0,0,0.1)] sm:text-2xl lg:text-3xl xl:text-4xl"
+              className="inline-block bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text font-display text-xl leading-normal font-extrabold text-transparent drop-shadow-[0_0_5px_rgba(0,0,0,0.1)] sm:text-2xl lg:text-3xl xl:text-4xl"
             >
               <span className="hidden sm:inline">Sunrise Property</span>
               <span className="sm:hidden">Sunrise</span>
