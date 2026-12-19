@@ -8,6 +8,8 @@ import { useAuth } from "@/stores/auth";
 import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormError } from "./FormError";
+import { PasswordInput } from "./PasswordInput";
 
 // Same schema the API validates with, so users see problems before submitting
 export function SignupForm() {
@@ -15,6 +17,7 @@ export function SignupForm() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(registerSchema),
@@ -26,12 +29,16 @@ export function SignupForm() {
       await registerUser(name, email, password);
       toast.success("Welcome aboard!");
     } catch (error) {
-      toast.error((error as Error).message || "Registration failed. Please try again.");
+      const message = (error as Error).message || "Registration failed. Please try again.";
+      setError("root", { message });
+      toast.error(message);
     }
   });
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <FormError message={errors.root?.message} />
+
       <FormField id="name" label="Full Name" error={errors.name}>
         <Input
           id="name"
@@ -59,9 +66,8 @@ export function SignupForm() {
         error={errors.password}
         description="At least 6 characters with an uppercase letter, a lowercase letter and a number."
       >
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="new-password"
           placeholder="Enter your password"
           aria-invalid={!!errors.password}

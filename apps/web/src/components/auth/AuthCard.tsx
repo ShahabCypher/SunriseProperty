@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { FiLoader } from "react-icons/fi";
 import { safeRedirect } from "@/lib/redirect";
 import { isStaff, useAuth } from "@/stores/auth";
 import { SigninForm } from "./SigninForm";
@@ -13,20 +14,20 @@ type Props = { type: "signin" | "signup"; from?: string };
 export function AuthCard({ type, from }: Props) {
   const router = useRouter();
   const user = useAuth((s) => s.user);
+  const initialized = useAuth((s) => s.initialized);
   const isSignin = type === "signin";
 
-  // Staff go to the panel; everyone else back to where they came from
+  // Everyone goes back to where they came from; staff who came straight here land in the panel
   useEffect(() => {
     if (!user) return;
-    const back = safeRedirect(from);
-    router.replace(isStaff(user) ? (back.startsWith("/admin") ? back : "/admin") : back);
+    router.replace(safeRedirect(from, isStaff(user) ? "/admin" : "/"));
   }, [user, from, router]);
 
   const otherHref = `/auth/${isSignin ? "signup" : "signin"}${from ? `?from=${encodeURIComponent(from)}` : ""}`;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-off-white to-light-blue-tint px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <div className="-mt-24 w-full max-w-md animate-fade-in rounded-2xl border border-white/50 bg-pure-white p-6 shadow-2xl sm:p-8 md:mt-0 lg:p-10">
+    <div className="flex min-h-[calc(100svh-5rem)] items-center justify-center bg-gradient-to-br from-off-white to-light-blue-tint px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="w-full max-w-md animate-fade-in rounded-2xl border border-white/50 bg-pure-white p-6 shadow-2xl sm:p-8 lg:p-10">
         <div className="mb-6 text-center sm:mb-8">
           <h1 className="font-display text-2xl font-bold text-primary-dark sm:text-3xl lg:text-4xl">
             {isSignin ? "Welcome Back" : "Join Us"}
@@ -36,7 +37,16 @@ export function AuthCard({ type, from }: Props) {
           </p>
         </div>
 
-        {isSignin ? <SigninForm /> : <SignupForm />}
+        {/* Signed-in visitors are on their way out; don't flash a form at them */}
+        {!initialized || user ? (
+          <div className="flex h-48 items-center justify-center" aria-busy="true">
+            <FiLoader className="h-8 w-8 animate-spin text-main-gold" aria-label="Loading" />
+          </div>
+        ) : isSignin ? (
+          <SigninForm />
+        ) : (
+          <SignupForm />
+        )}
 
         <p className="mt-6 text-center text-sm text-medium-gray sm:mt-8 sm:text-base">
           {isSignin ? "Don't have an account? " : "Already have an account? "}

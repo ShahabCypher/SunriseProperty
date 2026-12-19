@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -8,6 +9,8 @@ import { useAuth } from "@/stores/auth";
 import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormError } from "./FormError";
+import { PasswordInput } from "./PasswordInput";
 
 // AuthCard redirects once the user is authenticated
 export function SigninForm() {
@@ -15,6 +18,7 @@ export function SigninForm() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
 
@@ -23,13 +27,17 @@ export function SigninForm() {
       const user = await login(email, password);
       toast.success(`Welcome back, ${user.name}`);
     } catch (error) {
-      toast.error((error as Error).message || "Login failed. Please try again.");
+      const message = (error as Error).message || "Login failed. Please try again.";
+      setError("root", { message });
+      toast.error(message);
     }
   });
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <FormField id="email" label="Email Address" error={errors.email}>
+      <FormError message={errors.root?.message} />
+
+      <FormField id="email" label="Email" error={errors.email}>
         <Input
           id="email"
           type="email"
@@ -41,15 +49,22 @@ export function SigninForm() {
       </FormField>
 
       <FormField id="password" label="Password" error={errors.password}>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="current-password"
           placeholder="Enter your password"
           aria-invalid={!!errors.password}
           {...register("password")}
         />
       </FormField>
+      <p className="-mt-2 text-right text-sm">
+        <Link
+          href={`/contact?${new URLSearchParams({ subject: "Password reset" })}`}
+          className="text-gold-text hover:underline"
+        >
+          Forgot password?
+        </Link>
+      </p>
 
       <Button type="submit" disabled={isSubmitting} className="h-11 w-full text-base">
         {isSubmitting ? "Signing In..." : "Sign In"}
