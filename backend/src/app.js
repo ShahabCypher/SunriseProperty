@@ -18,7 +18,8 @@ import { ensureUploadsDir } from "./middleware/upload.js";
 import appRoutes from "./modules/app.routes.js";
 
 const app = express();
-app.set("trust proxy", 1);
+// Proxies in front of the app: 1 for the host's own, 2 when the frontend also proxies /api (Vercel rewrite)
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS) || 1);
 
 // Get current directory
 const __filename = fileURLToPath(import.meta.url);
