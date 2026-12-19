@@ -1,0 +1,48 @@
+"use client";
+
+import { FiTrash2 } from "react-icons/fi";
+import { useDeleteProperty } from "@/queries/properties";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+
+export function DeletePropertyButton({ id, name }: { id: string; name: string }) {
+  const remove = useDeleteProperty();
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger
+        title="Delete Property"
+        aria-label={`Delete ${name}`}
+        className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors"
+      >
+        <FiTrash2 className="w-4 h-4" />
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete this property?</AlertDialogTitle>
+          <AlertDialogDescription>
+            &ldquo;{name}&rdquo; will be removed from the listings. This can&apos;t be undone here.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() => remove.mutate(id)}
+            className="bg-destructive text-white hover:bg-destructive/90"
+          >
+            Delete
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

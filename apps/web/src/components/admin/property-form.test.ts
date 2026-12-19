@@ -1,0 +1,61 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { propertyCreateSchema } from "@sunrise/shared";
+import { formPath, toFormValues, toPayload } from "./property-form.ts";
+
+const filled = () => ({
+  ...toFormValues(),
+  name: "Ocean Villa",
+  description: "A villa right on the beach.",
+  price: { amount: "2500000", currency: "USD" as const },
+  location: { address: "1 Beach Rd", city: "Miami", country: "USA", latitude: "25.76", longitude: "-80.19" },
+  details: { bedrooms: "", bathrooms: "2.5", area: { value: "300", unit: "sqm" as const }, buildYear: "" },
+  features: [{ value: " Pool " }, { value: "" }],
+});
+
+test("a filled form becomes a payload the API schema accepts", () => {
+  const payload = toPayload(filled(), false);
+  assert.deepEqual(payload.location.coordinates.coordinates, [-80.19, 25.76]);
+  assert.equal(payload.details.bedrooms, 0);
+  assert.equal(payload.details.buildYear, new Date().getFullYear());
+  assert.deepEqual(payload.features, ["Pool"]);
+  assert.equal("isFeatured" in payload, false);
+  assert.equal(propertyCreateSchema.safeParse(payload).success, true);
+});
+
+test("schema issues land on the form fields that caused them", () => {
+  const values = { ...filled(), location: { ...filled().location, latitude: "" } };
+  const result = propertyCreateSchema.safeParse(toPayload(values, true));
+  assert.equal(result.success, false);
+  const paths = result.error!.issues.map((issue) => formPath(issue.path));
+  assert.deepEqual(paths, ["location.latitude"]);
+  assert.equal(formPath(["features", 2]), "features.2.value");
+  assert.equal(formPath(["location", "coordinates", "coordinates", 0]), "location.longitude");
+});
+
+test("an existing property round-trips through the form unchanged", () => {
+  const property = {
+    name: "Loft",
+    description: "Downtown loft with a view.",
+    propertyType: "apartment",
+    status: "sold",
+    price: { amount: 900000, currency: "EUR" },
+    location: { address: "2 Main St", city: "Dubai", country: "UAE", coordinates: { type: "Point", coordinates: [55.27, 25.2] } },
+    details: { bedrooms: 2, bathrooms: 1, area: { value: 120, unit: "sqm" }, buildYear: 2015 },
+    features: ["Gym"],
+    isFeatured: true,
+  } as unknown as Parameters<typeof toFormValues>[0];
+  const { imageUrls, ...payload } = toPayload(toFormValues(property), true);
+  assert.deepEqual(imageUrls, []);
+  assert.deepEqual(payload, {
+    name: "Loft",
+    description: "Downtown loft with a view.",
+    propertyType: "apartment",
+    status: "sold",
+    price: { amount: 900000, currency: "EUR" },
+    location: { address: "2 Main St", city: "Dubai", country: "UAE", coordinates: { type: "Point", coordinates: [55.27, 25.2] } },
+    details: { bedrooms: 2, bathrooms: 1, area: { value: 120, unit: "sqm" }, buildYear: 2015 },
+    features: ["Gym"],
+    isFeatured: true,
+  });
+});

@@ -1,0 +1,78 @@
+"use client";
+
+import Link from "next/link";
+import { FiEdit, FiEye, FiStar } from "react-icons/fi";
+import { PROPERTY_STATUSES, type Property, type PropertyStatus } from "@sunrise/shared";
+import { cn } from "cn";
+import { capitalize } from "@/lib/format";
+import { useAuth } from "@/stores/auth";
+import { useToggleFeatured, useUpdatePropertyStatus } from "@/queries/properties";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DeletePropertyButton } from "./DeletePropertyButton";
+
+const iconButton = "p-2 rounded-lg transition-colors";
+
+// Status picker plus feature/view/edit/delete, shared by the card and the table row
+export function PropertyActions({ property }: { property: Property }) {
+  const isAdmin = useAuth((s) => s.user?.role === "admin");
+  const updateStatus = useUpdatePropertyStatus();
+  const toggleFeatured = useToggleFeatured();
+  const busy = updateStatus.isPending || toggleFeatured.isPending;
+
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <Select
+        value={property.status}
+        disabled={busy}
+        onValueChange={(status) => updateStatus.mutate({ id: property._id, status: status as PropertyStatus })}
+      >
+        <SelectTrigger size="sm" aria-label="Status" className="text-xs w-32">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {PROPERTY_STATUSES.map((status) => (
+            <SelectItem key={status} value={status}>
+              {capitalize(status.replace("-", " "))}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <div className="flex gap-2">
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => toggleFeatured.mutate(property._id)}
+            disabled={busy}
+            title={property.isFeatured ? "Remove from featured" : "Mark as featured"}
+            aria-label={property.isFeatured ? "Remove from featured" : "Mark as featured"}
+            aria-pressed={property.isFeatured}
+            className={cn(
+              iconButton,
+              property.isFeatured ? "bg-main-gold text-pure-white" : "bg-gray-100 text-medium-gray hover:bg-gray-200"
+            )}
+          >
+            <FiStar className="w-4 h-4" />
+          </button>
+        )}
+        <Link
+          href={`/admin/properties/${property._id}/view`}
+          title="View Details"
+          aria-label={`View ${property.name}`}
+          className={cn(iconButton, "bg-gray-100 text-medium-gray hover:bg-gray-200")}
+        >
+          <FiEye className="w-4 h-4" />
+        </Link>
+        <Link
+          href={`/admin/properties/${property._id}/edit`}
+          title="Edit Property"
+          aria-label={`Edit ${property.name}`}
+          className={cn(iconButton, "bg-blue-100 text-blue-600 hover:bg-blue-200")}
+        >
+          <FiEdit className="w-4 h-4" />
+        </Link>
+        <DeletePropertyButton id={property._id} name={property.name} />
+      </div>
+    </div>
+  );
+}
