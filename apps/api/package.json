@@ -8,7 +8,8 @@
     "start": "node --env-file-if-exists=.env src/server.ts",
     "test": "node --test \"tests/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "create-admin": "node --env-file-if-exists=.env src/scripts/createAdmin.ts"
+    "create-admin": "node --env-file-if-exists=.env src/scripts/createAdmin.ts",
+    "lint": "eslint ."
   },
   "keywords": [],
   "author": "",

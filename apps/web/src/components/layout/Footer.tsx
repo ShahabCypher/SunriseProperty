@@ -27,7 +27,7 @@ export function Footer() {
           <p className="text-gray-300 mt-5 max-w-sm">
             Your gateway to the world&apos;s most exclusive coastal properties. We
             specialize in luxury real estate across Dubai, Los Angeles, and
-            Miami's most prestigious waterfront communities.
+            Miami&apos;s most prestigious waterfront communities.
           </p>
           <p className="text-main-gold font-display text-lg mt-5">
             🏆 Luxury Real Estate Excellence Award 2024

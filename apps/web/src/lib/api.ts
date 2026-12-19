@@ -54,6 +54,8 @@ const redirectToLogin = () => {
   const { pathname, search } = window.location;
   if (!pathname.startsWith("/admin")) return;
   isRedirecting = true;
+  // A full reload on purpose: this runs inside an axios interceptor, outside React's router
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.href = `/auth/signin?from=${encodeURIComponent(pathname + search)}`;
 };
 

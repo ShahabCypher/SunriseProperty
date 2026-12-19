@@ -76,8 +76,11 @@ describe("Access control & query fixes", () => {
   });
 
   it("uses a count-safe geo filter for lat/lng searches", async () => {
-    let usedFilter: Record<string, any> = {};
-    mock.method(Property, "find", (filter: Record<string, any>) => {
+    type GeoFilter = {
+      "location.coordinates"?: { $geoWithin?: { $centerSphere: [number[], number] }; $near?: unknown };
+    };
+    let usedFilter: GeoFilter = {};
+    mock.method(Property, "find", (filter: GeoFilter) => {
       usedFilter = filter;
       return chainable([]);
     });
@@ -86,7 +89,7 @@ describe("Access control & query fixes", () => {
     await getAllProperties({ latitude: "25.76", longitude: "-80.19", radius: "5000" });
 
     const geo = usedFilter["location.coordinates"];
-    assert.ok(geo.$geoWithin, "expected $geoWithin");
+    assert.ok(geo?.$geoWithin, "expected $geoWithin");
     assert.equal(geo.$near, undefined);
     assert.deepEqual(geo.$geoWithin.$centerSphere[0], [-80.19, 25.76]);
   });

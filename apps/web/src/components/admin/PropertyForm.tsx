@@ -2,7 +2,7 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Controller, useFieldArray, useForm, type FieldErrors, type Resolver } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch, type FieldErrors, type Resolver } from "react-hook-form";
 import { toNestErrors } from "@hookform/resolvers";
 import { toast } from "sonner";
 import { FiX } from "react-icons/fi";
@@ -43,7 +43,6 @@ export function PropertyForm({ property }: { property?: Property }) {
     register,
     control,
     handleSubmit,
-    watch,
     formState: { errors, isSubmitting, submitCount },
   } = useForm<PropertyFormValues>({ resolver, defaultValues: toFormValues(property) });
   const features = useFieldArray({ control, name: "features" });
@@ -108,7 +107,7 @@ export function PropertyForm({ property }: { property?: Property }) {
     router.push("/admin/properties");
   });
 
-  const areaUnit = watch("details.area.unit");
+  const [areaUnit, currency] = useWatch({ control, name: ["details.area.unit", "price.currency"] });
   const featureError = errors.features?.find?.((f) => f?.value)?.value;
   const hasErrors = submitCount > 0 && Object.keys(errors).length > 0;
 
@@ -159,7 +158,7 @@ export function PropertyForm({ property }: { property?: Property }) {
             id="property-price"
             label="Price *"
             error={errors.price?.amount}
-            description={`Price is in ${watch("price.currency")}`}
+            description={`Price is in ${currency}`}
           >
             <Input
               id="property-price"

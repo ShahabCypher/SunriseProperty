@@ -63,15 +63,14 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
     window.history.pushState(null, "", search ? `?${search}` : window.location.pathname);
   };
 
-  // Keep the inputs in step when the URL changes from outside (links, reset, back)
+  // Keep the inputs in step when the URL changes from outside (links, reset, back).
+  // Adjusted during render, React's pattern for state that follows a changing input
   const urlTypedKey = TYPED_FIELDS.map((k) => urlTyped[k]).join("\u0000");
-  useEffect(() => {
-    const [search, minPrice, maxPrice] = urlTypedKey.split("\u0000");
-    setTyped((prev) => {
-      const fromUrl = { search, minPrice, maxPrice };
-      return TYPED_FIELDS.every((k) => prev[k].trim() === fromUrl[k]) ? prev : fromUrl;
-    });
-  }, [urlTypedKey]);
+  const [syncedKey, setSyncedKey] = useState(urlTypedKey);
+  if (syncedKey !== urlTypedKey) {
+    setSyncedKey(urlTypedKey);
+    if (!TYPED_FIELDS.every((k) => typed[k].trim() === urlTyped[k])) setTyped(urlTyped);
+  }
 
   // Push typed values to the URL after a short pause
   const typedKey = TYPED_FIELDS.map((k) => typed[k].trim()).join("\u0000");
