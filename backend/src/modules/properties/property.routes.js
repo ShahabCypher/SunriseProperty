@@ -3,6 +3,7 @@ import * as propertyController from "./property.controller.js";
 import {
   authenticateToken,
   authorize,
+  optionalAuth,
 } from "../../middleware/authMiddleware.js";
 import { limiter } from "../../middleware/security.js";
 import {
@@ -53,7 +54,12 @@ router.get(
   validatePropertyQuery,
   propertyController.getPropertiesByLocation
 );
-router.get("/:id", validateObjectId("id"), propertyController.getPropertyById);
+router.get(
+  "/:id",
+  validateObjectId("id"),
+  optionalAuth,
+  propertyController.getPropertyById
+);
 
 // Protected routes (authentication required)
 router.use(authenticateToken);
@@ -68,6 +74,7 @@ router.get(
 // Property creation with image upload
 router.post(
   "/",
+  authorize("admin", "agent"),
   uploadMultiple,
   handleUploadError,
   preprocessPropertyData,

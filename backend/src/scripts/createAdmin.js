@@ -6,11 +6,16 @@ import User from "../modules/users/users.model.js";
 
 const createAdminUser = async () => {
   try {
-    await connectDB();
-
-    const adminEmail = process.env.ADMIN_EMAIL || "admin@propertypulse.com";
-    const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminPassword = process.env.ADMIN_PASSWORD;
     const adminName = process.env.ADMIN_NAME || "System Administrator";
+
+    if (!adminEmail || !adminPassword) {
+      console.error("Set ADMIN_EMAIL and ADMIN_PASSWORD before running this script.");
+      process.exit(1);
+    }
+
+    await connectDB();
 
     // Check if admin already exists
     const existingAdmin = await User.findOne({ email: adminEmail });
@@ -32,11 +37,8 @@ const createAdminUser = async () => {
 
     console.log("✅ Admin user created successfully!");
     console.log(`Email: ${adminEmail}`);
-    console.log(`Password: ${adminPassword}`);
     console.log(`Role: ${adminUser.role}`);
-    console.log(
-      "\n🚀 You can now access the admin panel at: http://localhost:5173/admin"
-    );
+    console.log("\nSign in and open /admin to manage the site.");
 
     process.exit(0);
   } catch (error) {

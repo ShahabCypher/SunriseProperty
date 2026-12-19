@@ -19,6 +19,9 @@ export const handleValidationErrors = (req, res, next) => {
 
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
+// Unicode letters so names like "José O'Brien" or "Anne-Marie" are accepted
+const NAME_PATTERN = /^[\p{L}\s'.-]+$/u;
+
 const setNestedValue = (target, parts, value) => {
   if (parts.some((p) => !p || p.startsWith("$") || FORBIDDEN_KEYS.has(p))) {
     return;
@@ -141,8 +144,8 @@ export const validateUserRegistration = [
     .trim()
     .isLength({ min: 2, max: 50 })
     .withMessage("Name must be between 2 and 50 characters")
-    .matches(/^[a-zA-Z\s]+$/)
-    .withMessage("Name can only contain letters and spaces"),
+    .matches(NAME_PATTERN)
+    .withMessage("Name can only contain letters, spaces, apostrophes, dots and hyphens"),
 
   body("email")
     .isEmail()
@@ -179,8 +182,8 @@ export const validateUserUpdate = [
     .trim()
     .isLength({ min: 2, max: 50 })
     .withMessage("Name must be between 2 and 50 characters")
-    .matches(/^[a-zA-Z\s]+$/)
-    .withMessage("Name can only contain letters and spaces"),
+    .matches(NAME_PATTERN)
+    .withMessage("Name can only contain letters, spaces, apostrophes, dots and hyphens"),
 
   body("email")
     .optional()
@@ -581,6 +584,7 @@ export const validatePropertyQuery = [
     .optional()
     .isIn([
       "createdAt",
+      "name",
       "price.amount",
       "views",
       "details.area.value",

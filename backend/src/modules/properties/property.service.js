@@ -3,6 +3,8 @@ import { AppError } from "../../middleware/errorHandler.js";
 import { escapeRegex } from "../../middleware/security.js";
 import { deleteFromLocal, getImageUrl } from "../../middleware/upload.js";
 
+const EARTH_RADIUS_METERS = 6378100;
+
 const ALLOWED_UPDATE_FIELDS = [
   "name",
   "description",
@@ -172,15 +174,14 @@ export const getAllProperties = async (queryParams) => {
     filter.$text = { $search: search };
   }
 
-  // Geospatial search
+  // Geospatial search ($geoWithin, unlike $near, works with countDocuments)
   if (latitude && longitude) {
     filter["location.coordinates"] = {
-      $near: {
-        $geometry: {
-          type: "Point",
-          coordinates: [parseFloat(longitude), parseFloat(latitude)],
-        },
-        $maxDistance: parseInt(radius, 10),
+      $geoWithin: {
+        $centerSphere: [
+          [parseFloat(longitude), parseFloat(latitude)],
+          parseInt(radius, 10) / EARTH_RADIUS_METERS,
+        ],
       },
     };
   }
@@ -226,8 +227,11 @@ export const getAllProperties = async (queryParams) => {
   }
 };
 
-// Get property by ID
-export const getPropertyById = async (propertyId, incrementView = false) => {
+// Get property by ID; countView skips admins and the owner so staff browsing doesn't inflate views
+export const getPropertyById = async (
+  propertyId,
+  { countView = false, viewer = null } = {}
+) => {
   try {
     const property = await Property.findOne({
       _id: propertyId,
@@ -240,9 +244,13 @@ export const getPropertyById = async (propertyId, incrementView = false) => {
       throw new AppError("Property not found", 404);
     }
 
-    // Increment views if requested
-    if (incrementView) {
-      await property.incrementViews();
+    const isStaffView =
+      viewer &&
+      (viewer.role === "admin" ||
+        String(property.owner?._id ?? property.owner) === String(viewer._id));
+    if (countView && !isStaffView) {
+      await Property.updateOne({ _id: property._id }, { $inc: { views: 1 } });
+      property.views += 1;
     }
 
     return property;
@@ -255,7 +263,13 @@ export const getPropertyById = async (propertyId, incrementView = false) => {
 };
 
 // Create new property
-export const createProperty = async (propertyData, ownerId, files = [], imageUrls = []) => {
+export const createProperty = async (
+  propertyData,
+  ownerId,
+  userRole,
+  files = [],
+  imageUrls = []
+) => {
   try {
     if (files.length + imageUrls.length > 10) {
       throw new AppError("Maximum 10 images allowed per property", 400);
@@ -268,10 +282,7 @@ export const createProperty = async (propertyData, ownerId, files = [], imageUrl
       images[0].isPrimary = true;
     }
 
-    const propertyFields = pickPropertyUpdates(propertyData, "user");
-    if (propertyData.isFeatured !== undefined) {
-      propertyFields.isFeatured = propertyData.isFeatured;
-    }
+    const propertyFields = pickPropertyUpdates(propertyData, userRole);
 
     const property = new Property({
       ...propertyFields,

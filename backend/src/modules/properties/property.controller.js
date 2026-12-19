@@ -14,7 +14,10 @@ export const getAllProperties = asyncHandler(async (req, res) => {
 
 // Get property by ID
 export const getPropertyById = asyncHandler(async (req, res) => {
-  const property = await propertyService.getPropertyById(req.params.id, true);
+  const property = await propertyService.getPropertyById(req.params.id, {
+    countView: true,
+    viewer: req.user,
+  });
 
   res.status(200).json({
     success: true,
@@ -38,6 +41,7 @@ export const createProperty = asyncHandler(async (req, res) => {
   const property = await propertyService.createProperty(
     propertyData,
     req.user._id,
+    req.user.role,
     req.files || [],
     imageUrls
   );

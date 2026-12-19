@@ -1,7 +1,7 @@
 import express from "express";
 import * as authController from "./auth.controller.js";
 import { authenticateToken } from "../../middleware/authMiddleware.js";
-import { authLimiter } from "../../middleware/security.js";
+import { authLimiter, refreshLimiter } from "../../middleware/security.js";
 import {
   validateUserRegistration,
   validateUserLogin,
@@ -21,6 +21,7 @@ router.post(
 router.post("/login", authLimiter, validateUserLogin, authController.login);
 router.post(
   "/refresh-token",
+  refreshLimiter,
   validateRefreshToken,
   authController.refreshToken
 );

@@ -253,12 +253,6 @@ propertySchema.virtual("areaInSqm").get(function () {
   return this.details.area.value;
 });
 
-// Method to increment views
-propertySchema.methods.incrementViews = function () {
-  this.views += 1;
-  return this.save();
-};
-
 // Method to set primary image
 propertySchema.methods.setPrimaryImage = function (imageId) {
   // Reset all images to not primary
