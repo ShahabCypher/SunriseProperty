@@ -17,7 +17,11 @@ export const viewport: Viewport = { themeColor: "#2c3e50" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${playfair.variable}`}
+    >
       <body>
         <Providers>{children}</Providers>
       </body>
