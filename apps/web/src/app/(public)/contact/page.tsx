@@ -63,6 +63,12 @@ const OFFICES = [
   },
 ];
 
+const NEXT_STEPS = [
+  { title: "We read your message", text: `An advisor replies ${CONTACT.replyTime}, day or night.` },
+  { title: "We build your shortlist", text: "Listings matched to your city, budget and timeline." },
+  { title: "You view on your terms", text: "Tour in person or by private video call." },
+];
+
 const ABOUT_STATS = [
   { value: `${STATS.years}+`, label: "Years of Excellence" },
   { value: `$${STATS.soldBillions}B+`, label: "Properties Sold" },
@@ -103,7 +109,7 @@ export default async function ContactPage({ searchParams }: Props) {
             />
           </div>
 
-          <aside className="space-y-6">
+          <aside className="flex flex-col gap-6">
             {CONTACT_INFO.map(({ Icon, title, links, description }) => (
               <div
                 key={title}
@@ -130,6 +136,30 @@ export default async function ContactPage({ searchParams }: Props) {
                 <p className="mt-3 text-sm text-medium-gray">{description}</p>
               </div>
             ))}
+
+            {/* flex-1 stretches this card to the form's height so the column has no empty tail */}
+            <div className="flex flex-1 flex-col rounded-2xl bg-primary-dark p-6 text-pure-white">
+              <h2 className="mb-5 font-display text-xl font-bold">What happens next</h2>
+              <ol className="space-y-5">
+                {NEXT_STEPS.map(({ title, text }, i) => (
+                  <li key={title} className="flex gap-4">
+                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-main-gold text-sm font-semibold text-main-gold">
+                      {i + 1}
+                    </span>
+                    <div>
+                      <p className="font-semibold">{title}</p>
+                      <p className="mt-1 text-sm text-gray-300">{text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-auto border-t border-white/15 pt-5 text-sm text-gray-300">
+                <span className="font-semibold text-main-gold">
+                  {STATS.clients.toLocaleString("en-US")}+
+                </span>{" "}
+                clients helped since 2009
+              </p>
+            </div>
           </aside>
         </div>
 
