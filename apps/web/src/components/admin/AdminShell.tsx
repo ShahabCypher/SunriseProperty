@@ -85,6 +85,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-light-section-background">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-pure-white focus:px-4 focus:py-2 focus:text-primary-dark focus:shadow-lg"
+      >
+        Skip to content
+      </a>
       <aside className="fixed top-0 left-0 z-30 hidden h-full w-64 border-r border-gray-200 bg-pure-white lg:block">
         <div className="border-b border-gray-200 p-6">
           <h2 className="text-xl font-bold text-primary-dark">Admin Panel</h2>
@@ -145,7 +151,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </DropdownMenu>
         </header>
 
-        <main className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">{children}</main>
+        <main id="main" tabIndex={-1} className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );
