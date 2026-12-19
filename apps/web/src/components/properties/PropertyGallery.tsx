@@ -41,7 +41,7 @@ export function PropertyGallery({ name, images }: { name: string; images: Proper
   return (
     <section aria-roledescription="carousel" aria-label={`Photos of ${name}`}>
       <div
-        className="relative touch-pan-y overflow-hidden rounded-2xl bg-light-section-background focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none"
+        className="group relative touch-pan-y overflow-hidden rounded-2xl bg-light-section-background focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none"
         tabIndex={count > 1 ? 0 : undefined}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
@@ -58,7 +58,8 @@ export function PropertyGallery({ name, images }: { name: string; images: Proper
         />
 
         {count > 1 && (
-          <>
+          // shown on load and while hovered/focused; fades out 2s after the pointer leaves
+          <div className="opacity-0 transition-opacity delay-2000 duration-300 group-focus-within:opacity-100 group-focus-within:delay-0 group-hover:opacity-100 group-hover:delay-0 starting:opacity-100">
             <button
               type="button"
               onClick={() => step(-1)}
@@ -81,7 +82,7 @@ export function PropertyGallery({ name, images }: { name: string; images: Proper
             >
               {index + 1} / {count}
             </p>
-          </>
+          </div>
         )}
       </div>
 
