@@ -1,17 +1,11 @@
-"use client";
-
-import { useState } from "react";
 import type { Property } from "@sunrise/shared";
 import { cn } from "cn";
 import { PropertyCard } from "@/components/properties/PropertyCard";
-import { PropertyDialog } from "@/components/properties/PropertyDialog";
 
 // The third card spans both columns on medium screens so the row stays balanced
 const cellClass = ["", "", "md:col-span-2 xl:col-span-1 flex justify-center"];
 
 export function HandpickedSection({ properties }: { properties: Property[] }) {
-  const [selected, setSelected] = useState<Property | null>(null);
-
   return (
     <section className="w-full bg-light-blue-tint py-12 sm:py-16 lg:py-20 xl:py-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -43,7 +37,7 @@ export function HandpickedSection({ properties }: { properties: Property[] }) {
                   className={cn("animate-slide-up *:min-h-[100%] *:min-w-[100%]", cellClass[index])}
                   style={{ animationDelay: `${index * 0.1}s` }}
                 >
-                  <PropertyCard property={property} onClick={() => setSelected(property)} />
+                  <PropertyCard property={property} />
                 </div>
               ))}
             </div>
@@ -56,8 +50,6 @@ export function HandpickedSection({ properties }: { properties: Property[] }) {
           )}
         </div>
       </div>
-
-      <PropertyDialog property={selected} onClose={() => setSelected(null)} />
     </section>
   );
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { FiGrid, FiHome, FiList, FiMapPin, FiSearch } from "react-icons/fi";
-import { PROPERTY_TYPES, type Property } from "@sunrise/shared";
+import { PROPERTY_TYPES } from "@sunrise/shared";
 import { cn } from "cn";
 import { capitalize } from "@/lib/format";
 import { CITIES } from "@/lib/site";
@@ -18,9 +18,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PropertyCard } from "./PropertyCard";
-import { PropertyDialog } from "./PropertyDialog";
 import { PAGE_SIZE, SORT_DEFAULTS } from "./query";
 import { buttonVariants } from "@/components/ui/button";
+import { rememberListQuery } from "@/components/BackLink";
 
 // Radix Select has no empty value, so "any" stands for "no filter"
 const ANY = "any";
@@ -59,9 +59,11 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
     placeholderData: keepPreviousData,
   });
   const properties = data?.properties ?? [];
+
+  // Lets a property page's back link return to these exact filters
+  useEffect(() => rememberListQuery("properties-list", queryString), [queryString]);
   const pagination = data?.pagination;
 
-  const [selected, setSelected] = useState<Property | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -317,12 +319,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
                 }
               >
                 {properties.map((property) => (
-                  <PropertyCard
-                    key={property._id}
-                    property={property}
-                    viewMode={viewMode}
-                    onClick={() => setSelected(property)}
-                  />
+                  <PropertyCard key={property._id} property={property} viewMode={viewMode} />
                 ))}
               </div>
               {pagination && <Pager pagination={pagination} onPage={goToPage} />}
@@ -354,8 +351,6 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
           )}
         </div>
       </div>
-
-      <PropertyDialog property={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }
