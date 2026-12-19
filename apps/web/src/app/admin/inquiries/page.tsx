@@ -53,7 +53,7 @@ export default function AdminInquiries() {
               className={cn(
                 "px-4 py-2 text-sm font-medium transition-colors",
                 status === f.value
-                  ? "bg-main-gold text-pure-white"
+                  ? "bg-main-gold text-primary-dark"
                   : "bg-pure-white text-medium-gray hover:bg-gray-50",
               )}
             >
@@ -127,14 +127,14 @@ export default function AdminInquiries() {
               <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
                 <a
                   href={`mailto:${inq.email}?subject=${encodeURIComponent(`Re: ${inq.subject}`)}`}
-                  className="flex items-center gap-1 break-all text-main-gold hover:text-dark-gold"
+                  className="flex items-center gap-1 break-all text-gold-text hover:text-primary-dark"
                 >
                   <FiMail className="h-4 w-4 flex-shrink-0" /> {inq.email}
                 </a>
                 {inq.phone && (
                   <a
                     href={`tel:${inq.phone}`}
-                    className="flex items-center gap-1 text-main-gold hover:text-dark-gold"
+                    className="flex items-center gap-1 text-gold-text hover:text-primary-dark"
                   >
                     <FiPhone className="h-4 w-4" /> {inq.phone}
                   </a>

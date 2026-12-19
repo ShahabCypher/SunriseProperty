@@ -26,9 +26,9 @@ const NAV_LINKS = [
 ];
 
 const outlineButton =
-  "text-xs lg:text-sm text-dark-gold border-2 border-light-gold px-3 lg:px-4 py-2 lg:py-2.5 rounded-full hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white transform hover:-translate-y-0.5 transition-all duration-300 ease-in-out";
+  "text-xs lg:text-sm text-gold-text border-2 border-light-gold px-3 lg:px-4 py-2 lg:py-2.5 rounded-full hover:bg-gradient-to-r hover:from-light-gold hover:to-main-gold hover:text-primary-dark transform hover:-translate-y-0.5 transition-all duration-300 ease-in-out";
 const goldButton =
-  "text-xs lg:text-sm bg-gradient-to-r from-light-gold to-dark-gold text-white px-3 lg:px-4 py-2 lg:py-2.5 rounded-full transform hover:-translate-y-0.5 transition-all duration-300 ease-in-out hover:shadow-lg";
+  "text-xs lg:text-sm bg-gradient-to-r from-light-gold to-main-gold text-primary-dark px-3 lg:px-4 py-2 lg:py-2.5 rounded-full transform hover:-translate-y-0.5 transition-all duration-300 ease-in-out hover:shadow-lg";
 
 // Static pages render the header without the query string; the client fills it in
 export function Header() {
@@ -78,7 +78,7 @@ function HeaderView({ search }: { search: string }) {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between sm:h-20">
           {/* Logo */}
-          <div className="flex-shrink-0 bg-gradient-to-r from-light-gold to-dark-gold bg-clip-text font-display text-xl font-extrabold text-transparent drop-shadow-[0_0_5px_rgba(0,0,0,0.1)] sm:text-2xl lg:text-3xl xl:text-4xl">
+          <div className="flex-shrink-0 bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text font-display text-xl font-extrabold text-transparent drop-shadow-[0_0_5px_rgba(0,0,0,0.1)] sm:text-2xl lg:text-3xl xl:text-4xl">
             <Link href="/" className="block">
               <span className="hidden sm:inline">Sunrise Property</span>
               <span className="sm:hidden">Sunrise</span>
@@ -93,9 +93,9 @@ function HeaderView({ search }: { search: string }) {
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
                 className={cn(
-                  "border-b-2 py-1 text-sm font-medium transition-all duration-300 hover:text-light-gold lg:text-base",
+                  "border-b-2 py-1 text-sm font-medium transition-all duration-300 hover:text-primary-dark lg:text-base",
                   isActive(link.href)
-                    ? "border-main-gold text-dark-gold"
+                    ? "border-main-gold text-gold-text"
                     : "border-transparent text-secondary-dark",
                 )}
               >
@@ -156,7 +156,7 @@ function HeaderView({ search }: { search: string }) {
             </SheetTrigger>
             <SheetContent side="right" className="w-72 bg-off-white">
               <SheetHeader>
-                <SheetTitle className="bg-gradient-to-r from-light-gold to-dark-gold bg-clip-text font-display text-2xl text-transparent">
+                <SheetTitle className="bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text font-display text-2xl text-transparent">
                   Sunrise Property
                 </SheetTitle>
               </SheetHeader>
@@ -168,8 +168,8 @@ function HeaderView({ search }: { search: string }) {
                     onClick={() => setIsMenuOpen(false)}
                     aria-current={isActive(link.href) ? "page" : undefined}
                     className={cn(
-                      "block rounded-lg px-4 py-3 text-base transition-all duration-200 hover:bg-light-section-background hover:text-light-gold",
-                      isActive(link.href) ? "font-semibold text-dark-gold" : "text-secondary-dark",
+                      "block rounded-lg px-4 py-3 text-base transition-all duration-200 hover:bg-light-section-background hover:text-primary-dark",
+                      isActive(link.href) ? "font-semibold text-gold-text" : "text-secondary-dark",
                     )}
                   >
                     {link.label}
@@ -189,7 +189,7 @@ function HeaderView({ search }: { search: string }) {
                       <Link
                         href="/admin"
                         onClick={() => setIsMenuOpen(false)}
-                        className="flex items-center justify-center rounded-lg border-2 border-light-gold px-4 py-3 text-dark-gold transition-all duration-300 hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white"
+                        className="flex items-center justify-center rounded-lg border-2 border-light-gold px-4 py-3 text-gold-text transition-all duration-300 hover:bg-gradient-to-r hover:from-light-gold hover:to-main-gold hover:text-primary-dark"
                       >
                         <FiSettings className="mr-2 h-4 w-4" />
                         Admin Panel
@@ -198,7 +198,7 @@ function HeaderView({ search }: { search: string }) {
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="w-full rounded-lg border-2 border-light-gold px-4 py-3 text-dark-gold transition-all duration-300 hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white"
+                      className="w-full rounded-lg border-2 border-light-gold px-4 py-3 text-gold-text transition-all duration-300 hover:bg-gradient-to-r hover:from-light-gold hover:to-main-gold hover:text-primary-dark"
                     >
                       Logout
                     </button>
@@ -208,14 +208,14 @@ function HeaderView({ search }: { search: string }) {
                     <Link
                       href={`/auth/signin?from=${from}`}
                       onClick={() => setIsMenuOpen(false)}
-                      className="block rounded-lg border-2 border-light-gold px-4 py-3 text-center text-dark-gold transition-all duration-300 hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white"
+                      className="block rounded-lg border-2 border-light-gold px-4 py-3 text-center text-gold-text transition-all duration-300 hover:bg-gradient-to-r hover:from-light-gold hover:to-main-gold hover:text-primary-dark"
                     >
                       Sign In
                     </Link>
                     <Link
                       href={`/auth/signup?from=${from}`}
                       onClick={() => setIsMenuOpen(false)}
-                      className="block rounded-lg bg-gradient-to-r from-light-gold to-dark-gold px-4 py-3 text-center text-white transition-all duration-300 hover:shadow-lg"
+                      className="block rounded-lg bg-gradient-to-r from-light-gold to-main-gold px-4 py-3 text-center text-primary-dark transition-all duration-300 hover:shadow-lg"
                     >
                       Sign Up
                     </Link>

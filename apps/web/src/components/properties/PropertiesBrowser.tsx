@@ -244,14 +244,14 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
               {isFetching
                 ? "Searching..."
                 : `${count} ${count === 1 ? "property" : "properties"} found`}
-              {filters.city && <span className="ml-2 text-main-gold">in {filters.city}</span>}
+              {filters.city && <span className="ml-2 text-gold-text">in {filters.city}</span>}
             </p>
             <div className="flex items-center gap-3">
               {hasActiveFilters && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="text-sm font-medium text-main-gold underline underline-offset-2 hover:text-dark-gold sm:text-base"
+                  className="text-sm font-medium text-gold-text underline underline-offset-2 hover:text-primary-dark sm:text-base"
                 >
                   Clear filters
                 </button>
@@ -276,7 +276,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
                     className={cn(
                       "p-2.5",
                       viewMode === mode
-                        ? "bg-main-gold text-pure-white"
+                        ? "bg-main-gold text-primary-dark"
                         : "bg-pure-white text-medium-gray hover:bg-gray-50",
                     )}
                   >
@@ -301,7 +301,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
               <button
                 type="button"
                 onClick={() => refetch()}
-                className="rounded-lg bg-main-gold px-6 py-3 font-medium text-pure-white transition-colors hover:bg-dark-gold"
+                className="rounded-lg bg-main-gold px-6 py-3 font-medium text-primary-dark transition-colors hover:bg-light-gold"
               >
                 Try again
               </button>
@@ -340,14 +340,14 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="rounded-lg bg-main-gold px-6 py-3 text-sm font-medium text-pure-white transition-colors hover:bg-dark-gold sm:text-base"
+                    className="rounded-lg bg-main-gold px-6 py-3 text-sm font-medium text-primary-dark transition-colors hover:bg-light-gold sm:text-base"
                   >
                     Clear Filters
                   </button>
                 )}
                 <Link
                   href="/contact"
-                  className="rounded-lg border border-main-gold bg-pure-white px-6 py-3 text-sm font-medium text-main-gold transition-colors hover:bg-main-gold hover:text-pure-white sm:text-base"
+                  className="rounded-lg border border-main-gold bg-pure-white px-6 py-3 text-sm font-medium text-gold-text transition-colors hover:bg-main-gold hover:text-primary-dark sm:text-base"
                 >
                   Contact Us
                 </Link>
@@ -399,7 +399,7 @@ function Pager({ pagination, onPage }: PagerProps) {
           aria-label={`Page ${page}`}
           className={
             page === currentPage
-              ? cn(plain, "bg-main-gold text-pure-white hover:bg-main-gold")
+              ? cn(plain, "bg-main-gold text-primary-dark hover:bg-main-gold")
               : plain
           }
         >

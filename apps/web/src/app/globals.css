@@ -7,6 +7,7 @@
   --color-main-gold: #d4af37; /* Primary buttons, logo, luxury text highlights */
   --color-dark-gold: #b8860b; /* Button hover states, secondary accents */
   --color-light-gold: #daa520; /* Interactive hover effects, loading states*/
+  --color-gold-text: #8b6914; /* Gold for text on light backgrounds (5.1:1 on white) */
 
   /* text colors */
   --color-primary-dark: #2c3e50; /* Primary Dark Text - Main headings, hero titles */
@@ -244,7 +245,7 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* shadcn/ui variables on the Sunrise palette: gold for actions, dark slate for text */
+/* shadcn/ui variables on the Sunrise palette: gold for actions with navy text on it (white on gold fails contrast) */
 :root {
   --radius: 0.625rem;
   --background: #fefefe;
@@ -254,7 +255,7 @@
   --popover: #ffffff;
   --popover-foreground: #2c3e50;
   --primary: #d4af37;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #2c3e50;
   --secondary: #f9fafb;
   --secondary-foreground: #2c3e50;
   --muted: #f9fafb;

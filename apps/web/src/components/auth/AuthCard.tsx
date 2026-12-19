@@ -48,7 +48,7 @@ export function AuthCard({ type, from }: Props) {
           {isSignin ? "Don't have an account? " : "Already have an account? "}
           <Link
             href={otherHref}
-            className="font-medium text-main-gold underline underline-offset-2 transition-colors duration-200 hover:text-dark-gold"
+            className="font-medium text-gold-text underline underline-offset-2 transition-colors duration-200 hover:text-primary-dark"
           >
             {isSignin ? "Sign Up" : "Sign In"}
           </Link>

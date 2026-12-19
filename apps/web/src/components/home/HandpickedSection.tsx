@@ -29,7 +29,7 @@ export function HandpickedSection({ properties }: { properties: Property[] }) {
 
           <h2 className="mt-4 font-display text-3xl font-semibold text-primary-dark sm:mt-6 sm:text-4xl md:text-5xl lg:mt-8 lg:text-6xl">
             Featured{" "}
-            <span className="bg-gradient-to-r from-light-gold to-dark-gold bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text text-transparent">
               Luxury
             </span>{" "}
             Properties

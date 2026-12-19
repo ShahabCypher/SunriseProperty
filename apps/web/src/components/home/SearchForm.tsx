@@ -97,7 +97,7 @@ export function SearchForm() {
         <div className="mt-6 flex justify-center sm:mt-8">
           <button
             type="submit"
-            className="w-full min-w-[200px] transform rounded-lg bg-gradient-to-r from-light-gold to-dark-gold px-6 py-3 text-sm font-bold text-white transition-all duration-300 ease-in-out hover:-translate-y-[3px] hover:shadow-xl sm:w-auto sm:px-8 sm:py-4 sm:text-base lg:px-12 lg:text-lg"
+            className="w-full min-w-[200px] transform rounded-lg bg-gradient-to-r from-light-gold to-main-gold px-6 py-3 text-sm font-bold text-primary-dark transition-all duration-300 ease-in-out hover:-translate-y-[3px] hover:shadow-xl sm:w-auto sm:px-8 sm:py-4 sm:text-base lg:px-12 lg:text-lg"
           >
             Explore Properties
           </button>

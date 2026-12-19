@@ -128,7 +128,7 @@ function PropertyDetails({ property }: { property: Property }) {
 
           {property.isFeatured && (
             <div className="absolute top-3 right-3 sm:top-4 sm:right-4">
-              <span className="flex items-center rounded-full bg-main-gold px-2 py-1 text-xs font-medium text-pure-white sm:px-3 sm:text-sm">
+              <span className="flex items-center rounded-full bg-main-gold px-2 py-1 text-xs font-medium text-primary-dark sm:px-3 sm:text-sm">
                 <FiStar className="mr-1 h-3 w-3 sm:h-4 sm:w-4" />
                 Featured
               </span>
@@ -140,7 +140,7 @@ function PropertyDetails({ property }: { property: Property }) {
       <div className="p-4 sm:p-6">
         <div className="mb-4 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex-1">
-            <div className="mb-2 text-2xl font-bold text-main-gold sm:text-3xl">
+            <div className="mb-2 text-2xl font-bold text-gold-text sm:text-3xl">
               {formatPrice(property.price)}
             </div>
             <p className="flex items-start text-sm text-medium-gray sm:text-base">
@@ -224,7 +224,7 @@ function PropertyDetails({ property }: { property: Property }) {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href={contactHref(property, "Viewing request")}
-              className="rounded-lg bg-main-gold px-4 py-2 text-center text-sm font-medium text-pure-white transition-colors hover:bg-dark-gold sm:px-6 sm:py-3 sm:text-base"
+              className="rounded-lg bg-main-gold px-4 py-2 text-center text-sm font-medium text-primary-dark transition-colors hover:bg-light-gold sm:px-6 sm:py-3 sm:text-base"
             >
               Schedule Viewing
             </Link>

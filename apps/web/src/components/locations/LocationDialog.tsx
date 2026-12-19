@@ -78,7 +78,7 @@ function LocationDetails({ location }: { location: Location }) {
               key={label}
               className="rounded-lg bg-light-section-background p-3 text-center sm:p-4"
             >
-              <div className="text-lg font-bold text-main-gold sm:text-2xl">{value}</div>
+              <div className="text-lg font-bold text-gold-text sm:text-2xl">{value}</div>
               <div className="text-xs text-medium-gray sm:text-sm">{label}</div>
             </div>
           ))}
@@ -110,7 +110,7 @@ function LocationDetails({ location }: { location: Location }) {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href={`/properties?city=${encodeURIComponent(location.name)}`}
-              className="rounded-lg bg-main-gold px-4 py-2 text-center text-sm font-medium text-pure-white transition-colors hover:bg-dark-gold sm:px-6 sm:py-3 sm:text-base"
+              className="rounded-lg bg-main-gold px-4 py-2 text-center text-sm font-medium text-primary-dark transition-colors hover:bg-light-gold sm:px-6 sm:py-3 sm:text-base"
             >
               View Properties
             </Link>

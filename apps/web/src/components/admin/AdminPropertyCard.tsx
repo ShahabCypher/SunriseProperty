@@ -27,7 +27,7 @@ export function AdminPropertyCard({ property }: { property: Property }) {
         <div className="absolute top-3 left-3 flex gap-2">
           <StatusBadge status={property.status} />
           {property.isFeatured && (
-            <span className="flex items-center rounded-full bg-main-gold px-2 py-0.5 text-xs font-medium text-pure-white">
+            <span className="flex items-center rounded-full bg-main-gold px-2 py-0.5 text-xs font-medium text-primary-dark">
               <FiStar className="mr-1 h-3 w-3" />
               Featured
             </span>
@@ -43,7 +43,7 @@ export function AdminPropertyCard({ property }: { property: Property }) {
         </p>
 
         <div className="mb-4 flex items-center justify-between">
-          <span className="text-xl font-bold text-main-gold">{formatPrice(property.price)}</span>
+          <span className="text-xl font-bold text-gold-text">{formatPrice(property.price)}</span>
           <span className="text-sm text-medium-gray capitalize">{property.propertyType}</span>
         </div>
 

@@ -16,7 +16,7 @@ export function HeroSection() {
           <div className="mx-5 mt-10 flex flex-col items-center rounded-2xl bg-off-white/65 p-4 text-center shadow-[0_0_10px_rgba(0,0,0,0.2)] backdrop-blur-sm md:m-0 md:w-3/5 md:p-10">
             <h1 className="font-display text-4xl font-extrabold text-primary-dark md:text-5xl">
               Discover{" "}
-              <span className="bg-gradient-to-r from-light-gold to-dark-gold bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text text-transparent">
                 Luxury
               </span>{" "}
               Coastal Properties

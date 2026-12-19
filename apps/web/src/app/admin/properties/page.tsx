@@ -42,7 +42,7 @@ const DEFAULT_FILTERS = {
 };
 
 const goldButton =
-  "flex items-center px-4 py-2 bg-main-gold text-pure-white rounded-lg hover:bg-dark-gold transition-colors";
+  "flex items-center px-4 py-2 bg-main-gold text-primary-dark rounded-lg hover:bg-light-gold transition-colors";
 
 export default function AdminProperties() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
@@ -198,7 +198,7 @@ export default function AdminProperties() {
                 className={cn(
                   "p-2",
                   viewMode === mode
-                    ? "bg-main-gold text-pure-white"
+                    ? "bg-main-gold text-primary-dark"
                     : "bg-pure-white text-medium-gray hover:bg-gray-50",
                 )}
               >
@@ -276,7 +276,7 @@ export default function AdminProperties() {
                   <TableCell className="text-medium-gray capitalize">
                     {property.propertyType}
                   </TableCell>
-                  <TableCell className="font-semibold text-main-gold">
+                  <TableCell className="font-semibold text-gold-text">
                     {formatPrice(property.price)}
                   </TableCell>
                   <TableCell>

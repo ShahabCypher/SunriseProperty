@@ -81,7 +81,7 @@ export default function AdminDashboard() {
             <FiMail className="h-5 w-5 text-dark-gold" />
             {newInquiries} new {newInquiries === 1 ? "inquiry" : "inquiries"} waiting for a reply
           </span>
-          <span className="text-sm font-semibold text-dark-gold">Open inbox →</span>
+          <span className="text-sm font-semibold text-gold-text">Open inbox →</span>
         </Link>
       )}
 
@@ -180,7 +180,7 @@ export default function AdminDashboard() {
                   <TableRow key={property._id}>
                     <TableCell>
                       <Link href={`/admin/properties/${property._id}/view`} className="group block">
-                        <p className="line-clamp-1 font-semibold text-primary-dark group-hover:text-dark-gold">
+                        <p className="line-clamp-1 font-semibold text-primary-dark group-hover:underline">
                           {property.name}
                         </p>
                         <p className="text-xs text-medium-gray sm:text-sm">

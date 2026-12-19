@@ -93,7 +93,7 @@ export default function LocationsPage() {
             {WHY_COASTAL.map(({ Icon, title, text }) => (
               <div key={title} className="text-center">
                 <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-main-gold sm:mb-4 sm:h-16 sm:w-16">
-                  <Icon className="h-6 w-6 text-white sm:h-8 sm:w-8" />
+                  <Icon className="h-6 w-6 text-primary-dark sm:h-8 sm:w-8" />
                 </div>
                 <h3 className="mb-2 text-lg font-semibold text-primary-dark sm:text-xl">{title}</h3>
                 <p className="text-sm text-medium-gray sm:text-base">{text}</p>
@@ -117,7 +117,7 @@ export default function LocationsPage() {
             {WHY_US.map(({ Icon, title, text }) => (
               <div key={title} className="text-center">
                 <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-main-gold sm:h-12 sm:w-12">
-                  <Icon className="h-5 w-5 text-white sm:h-6 sm:w-6" />
+                  <Icon className="h-5 w-5 text-primary-dark sm:h-6 sm:w-6" />
                 </div>
                 <h3 className="mb-2 text-sm font-semibold text-primary-dark sm:text-base">
                   {title}
@@ -140,7 +140,7 @@ export default function LocationsPage() {
             <div className="mx-auto flex max-w-lg flex-col justify-center gap-3 sm:flex-row sm:gap-4">
               <Link
                 href="/properties"
-                className="rounded-lg bg-main-gold px-6 py-3 text-base font-medium text-pure-white transition-colors hover:bg-dark-gold sm:px-8 sm:py-4 sm:text-lg"
+                className="rounded-lg bg-main-gold px-6 py-3 text-base font-medium text-primary-dark transition-colors hover:bg-light-gold sm:px-8 sm:py-4 sm:text-lg"
               >
                 Browse All Properties
               </Link>

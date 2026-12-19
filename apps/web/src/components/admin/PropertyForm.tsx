@@ -391,7 +391,7 @@ export function PropertyForm({ property }: { property?: Property }) {
                     className="h-20 w-full rounded-lg object-cover"
                   />
                   {image.isPrimary && (
-                    <span className="absolute bottom-0 left-0 rounded-tr bg-main-gold px-1 text-xs text-white">
+                    <span className="absolute bottom-0 left-0 rounded-tr bg-main-gold px-1 text-xs text-primary-dark">
                       Primary
                     </span>
                   )}

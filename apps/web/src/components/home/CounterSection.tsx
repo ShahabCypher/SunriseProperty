@@ -54,7 +54,7 @@ export function CounterSection() {
                   suffix={stat.suffix}
                   enableScrollSpy={true}
                   scrollSpyOnce={true}
-                  className="inline-block text-3xl font-bold text-main-gold transition-transform duration-300 group-hover:scale-110 sm:text-4xl lg:text-5xl xl:text-6xl"
+                  className="inline-block text-3xl font-bold text-gold-text transition-transform duration-300 group-hover:scale-110 sm:text-4xl lg:text-5xl xl:text-6xl"
                 />
               </div>
               <p className="text-sm leading-relaxed font-medium text-medium-gray sm:text-base lg:text-lg xl:text-xl">

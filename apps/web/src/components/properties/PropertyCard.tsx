@@ -48,7 +48,7 @@ export function PropertyCard({ property, viewMode = "grid", onClick }: Props) {
               </p>
             </div>
             {property.isFeatured && (
-              <span className="mt-2 flex items-center self-start rounded-full bg-main-gold px-2 py-1 text-xs font-medium text-pure-white sm:mt-0 sm:px-3 sm:text-sm">
+              <span className="mt-2 flex items-center self-start rounded-full bg-main-gold px-2 py-1 text-xs font-medium text-primary-dark sm:mt-0 sm:px-3 sm:text-sm">
                 <FiStar className="mr-1 h-3 w-3 sm:h-4 sm:w-4" />
                 Featured
               </span>
@@ -73,7 +73,7 @@ export function PropertyCard({ property, viewMode = "grid", onClick }: Props) {
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-lg font-bold text-main-gold sm:text-2xl">
+            <span className="text-lg font-bold text-gold-text sm:text-2xl">
               {formatPrice(property.price)}
             </span>
             <span className="self-start rounded-full bg-light-section-background px-2 py-1 text-xs text-medium-gray capitalize sm:px-3 sm:text-sm">
@@ -118,7 +118,7 @@ export function PropertyCard({ property, viewMode = "grid", onClick }: Props) {
 
         {property.isFeatured && (
           <div className="absolute top-3 right-3">
-            <span className="flex items-center rounded-full bg-main-gold px-2 py-1 text-xs font-medium text-pure-white">
+            <span className="flex items-center rounded-full bg-main-gold px-2 py-1 text-xs font-medium text-primary-dark">
               <FiStar className="mr-1 h-3 w-3" />
               Featured
             </span>
@@ -127,7 +127,7 @@ export function PropertyCard({ property, viewMode = "grid", onClick }: Props) {
       </div>
 
       <div className="p-4 sm:p-6 lg:p-8">
-        <div className="bg-gradient-to-r from-light-gold to-dark-gold bg-clip-text text-xl font-bold tracking-wide text-transparent sm:text-2xl lg:text-3xl">
+        <div className="bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text text-xl font-bold tracking-wide text-transparent sm:text-2xl lg:text-3xl">
           {formatPrice(property.price)}
         </div>
         <div className="mt-3 line-clamp-1 font-display text-lg font-semibold tracking-wider text-primary-dark sm:mt-4 sm:text-xl">

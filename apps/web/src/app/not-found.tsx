@@ -9,7 +9,7 @@ export default function NotFound() {
       </h1>
       <Link
         href="/"
-        className="mt-2 rounded-full bg-gradient-to-r from-light-gold to-dark-gold px-6 py-3 font-medium text-white transition-shadow hover:shadow-lg"
+        className="mt-2 rounded-full bg-gradient-to-r from-light-gold to-main-gold px-6 py-3 font-medium text-primary-dark transition-shadow hover:shadow-lg"
       >
         Back to home
       </Link>

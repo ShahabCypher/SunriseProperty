@@ -46,7 +46,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 className={cn(
                   "flex items-center rounded-lg px-4 py-3 font-medium transition-all duration-200",
                   isActive
-                    ? "bg-main-gold text-pure-white shadow-md"
+                    ? "bg-main-gold text-primary-dark shadow-md"
                     : "text-medium-gray hover:bg-light-section-background hover:text-primary-dark",
                 )}
               >
@@ -116,7 +116,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </button>
             <Link
               href="/"
-              className="text-base font-semibold text-primary-dark hover:text-dark-gold sm:text-lg"
+              className="text-base font-semibold text-primary-dark hover:underline sm:text-lg"
             >
               Property Management
             </Link>
@@ -125,7 +125,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center space-x-2 rounded-lg p-2 transition-colors hover:bg-light-section-background sm:space-x-3">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-main-gold">
-                <FiUser className="h-4 w-4 text-pure-white" />
+                <FiUser className="h-4 w-4 text-primary-dark" />
               </span>
               <span className="hidden text-left sm:block">
                 <span className="block text-sm font-medium text-primary-dark">{user?.name}</span>

@@ -58,7 +58,7 @@ export function PropertyActions({ property }: { property: Property }) {
             className={cn(
               iconButton,
               property.isFeatured
-                ? "bg-main-gold text-pure-white"
+                ? "bg-main-gold text-primary-dark"
                 : "bg-gray-100 text-medium-gray hover:bg-gray-200",
             )}
           >

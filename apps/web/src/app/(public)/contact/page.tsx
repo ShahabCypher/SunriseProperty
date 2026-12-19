@@ -98,7 +98,7 @@ export default async function ContactPage({ searchParams }: Props) {
           </p>
           <a
             href="#contact-form"
-            className="mt-8 inline-block transform rounded-full bg-main-gold px-6 py-3 font-semibold text-white shadow-[0_0_10px_rgba(0,0,0,0.1)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-dark-gold hover:shadow-xl sm:mt-10 sm:px-8 sm:py-4"
+            className="mt-8 inline-block transform rounded-full bg-main-gold px-6 py-3 font-semibold text-primary-dark shadow-[0_0_10px_rgba(0,0,0,0.1)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-light-gold hover:shadow-xl sm:mt-10 sm:px-8 sm:py-4"
           >
             Start Conversation
           </a>
@@ -112,8 +112,8 @@ export default async function ContactPage({ searchParams }: Props) {
               key={title}
               className="group rounded-2xl bg-pure-white p-6 text-center shadow-[0_0_10px_rgba(0,0,0,0.1)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-8 lg:p-10"
             >
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-main-gold to-dark-gold transition-transform duration-300 group-hover:scale-110 sm:mb-6 sm:h-16 sm:w-16 lg:h-20 lg:w-20">
-                <Icon className="h-6 w-6 text-white sm:h-8 sm:w-8 lg:h-10 lg:w-10" />
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-main-gold transition-transform duration-300 group-hover:scale-110 sm:mb-6 sm:h-16 sm:w-16 lg:h-20 lg:w-20">
+                <Icon className="h-6 w-6 text-primary-dark sm:h-8 sm:w-8 lg:h-10 lg:w-10" />
               </div>
               <h3 className="mb-3 text-lg font-semibold text-primary-dark sm:mb-4 sm:text-xl lg:text-2xl">
                 {title}
@@ -122,7 +122,7 @@ export default async function ContactPage({ searchParams }: Props) {
                 {details.map((detail) => (
                   <p
                     key={detail}
-                    className="text-sm font-medium break-words text-main-gold sm:text-base lg:text-lg"
+                    className="text-sm font-medium break-words text-gold-text sm:text-base lg:text-lg"
                   >
                     {detail}
                   </p>
@@ -154,7 +154,7 @@ export default async function ContactPage({ searchParams }: Props) {
                       <FaBuilding className="h-5 w-5 flex-shrink-0 text-main-gold sm:h-6 sm:w-6" />
                       <span>{office.city}</span>
                       {office.isHeadquarters && (
-                        <span className="rounded-full bg-gradient-to-r from-main-gold to-dark-gold px-3 py-1 text-xs font-medium text-white sm:text-sm">
+                        <span className="rounded-full bg-main-gold px-3 py-1 text-xs font-medium text-primary-dark sm:text-sm">
                           Headquarters
                         </span>
                       )}
@@ -199,7 +199,7 @@ export default async function ContactPage({ searchParams }: Props) {
           <div className="mb-8 grid grid-cols-1 gap-8 text-center sm:mb-10 sm:grid-cols-3 sm:gap-10 lg:mb-12 lg:gap-12">
             {ABOUT_STATS.map(({ value, label }) => (
               <div key={label} className="group">
-                <div className="mb-3 text-4xl font-bold text-main-gold transition-transform duration-300 group-hover:scale-110 sm:mb-4 sm:text-5xl lg:text-6xl">
+                <div className="mb-3 text-4xl font-bold text-gold-text transition-transform duration-300 group-hover:scale-110 sm:mb-4 sm:text-5xl lg:text-6xl">
                   {value}
                 </div>
                 <div className="text-sm font-medium text-medium-gray sm:text-base lg:text-lg">
@@ -230,7 +230,7 @@ export default async function ContactPage({ searchParams }: Props) {
             <div className="mx-auto flex max-w-md flex-col justify-center gap-4 sm:flex-row sm:gap-6">
               <Link
                 href="/properties"
-                className="rounded-xl bg-main-gold px-6 py-3 text-sm font-semibold text-pure-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-dark-gold hover:shadow-xl sm:px-8 sm:py-4 sm:text-base lg:text-lg"
+                className="rounded-xl bg-main-gold px-6 py-3 text-sm font-semibold text-primary-dark transition-all duration-300 hover:-translate-y-0.5 hover:bg-light-gold hover:shadow-xl sm:px-8 sm:py-4 sm:text-base lg:text-lg"
               >
                 Browse Properties
               </Link>

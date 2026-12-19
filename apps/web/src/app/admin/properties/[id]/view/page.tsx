@@ -39,7 +39,7 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
       <PageHeading title={property.name} subtitle="Property Details">
         <Link
           href={`/admin/properties/${id}/edit`}
-          className="flex shrink-0 items-center rounded-lg bg-main-gold px-4 py-2 text-pure-white transition-colors hover:bg-dark-gold"
+          className="flex shrink-0 items-center rounded-lg bg-main-gold px-4 py-2 text-primary-dark transition-colors hover:bg-light-gold"
         >
           <FiEdit className="mr-2 h-4 w-4" />
           Edit Property
@@ -61,7 +61,7 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
                       className="h-32 w-full rounded-lg object-cover"
                     />
                     {image.isPrimary && (
-                      <span className="absolute top-2 left-2 rounded bg-main-gold px-2 py-1 text-xs text-pure-white">
+                      <span className="absolute top-2 left-2 rounded bg-main-gold px-2 py-1 text-xs text-primary-dark">
                         Primary
                       </span>
                     )}
@@ -109,7 +109,7 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
               <div className="flex gap-2">
                 <StatusBadge status={property.status} />
                 {property.isFeatured && (
-                  <span className="flex items-center rounded-full bg-main-gold px-2 py-0.5 text-xs font-medium text-pure-white">
+                  <span className="flex items-center rounded-full bg-main-gold px-2 py-0.5 text-xs font-medium text-primary-dark">
                     <FiStar className="mr-1 h-3 w-3" />
                     Featured
                   </span>
@@ -118,7 +118,7 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
             </div>
             <div className="space-y-3">
               <Row label="Price">
-                <span className="text-lg font-bold text-main-gold">
+                <span className="text-lg font-bold text-gold-text">
                   {formatPrice(property.price)}
                 </span>
               </Row>
