@@ -1,4 +1,4 @@
-import { Navigate, Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { useAppSelector } from "store/hooks";
 import { selectUser } from "store/slices/authSlice";
@@ -13,10 +13,13 @@ import AdminInquiries from "pages/admin/AdminInquiries";
 
 const AdminPanel = () => {
   const user = useAppSelector(selectUser);
+  const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   if (!user) {
-    return <Navigate to="/auth/signin" replace />;
+    return (
+      <Navigate to="/auth/signin" replace state={{ from: location.pathname }} />
+    );
   }
 
   if (user.role !== "admin" && user.role !== "agent") {

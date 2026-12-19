@@ -1,4 +1,5 @@
 import api, { TokenManager } from "config/api";
+import { getErrorMessage } from "utils/errors";
 
 class AuthService {
   async login(email, password) {
@@ -18,9 +19,7 @@ class AuthService {
       return response.data;
     } catch (error) {
       // Handle Axios errors
-      const message =
-        error.response?.data?.message || error.message || "Login failed";
-      throw new Error(message);
+      throw new Error(getErrorMessage(error, "Login failed"));
     }
   }
 
@@ -42,9 +41,7 @@ class AuthService {
       return response.data;
     } catch (error) {
       // Handle Axios errors
-      const message =
-        error.response?.data?.message || error.message || "Registration failed";
-      throw new Error(message);
+      throw new Error(getErrorMessage(error, "Registration failed"));
     }
   }
 
@@ -65,11 +62,7 @@ class AuthService {
       const response = await api.get("/auth/me");
       return response.data;
     } catch (error) {
-      const message =
-        error.response?.data?.message ||
-        error.message ||
-        "Failed to get user info";
-      throw new Error(message);
+      throw new Error(getErrorMessage(error, "Failed to get user info"));
     }
   }
 
@@ -87,11 +80,7 @@ class AuthService {
     } catch (error) {
       // If refresh fails, clear all tokens
       TokenManager.clearTokens();
-      const message =
-        error.response?.data?.message ||
-        error.message ||
-        "Token refresh failed";
-      throw new Error(message);
+      throw new Error(getErrorMessage(error, "Token refresh failed"));
     }
   }
 

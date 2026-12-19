@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FiSettings, FiMenu, FiX } from "react-icons/fi";
 import { motion } from "motion/react";
 
@@ -9,6 +9,9 @@ const Header = () => {
   const { isAuthenticated, user, logout, loading } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const location = useLocation();
+  // Lets the sign-in page send the user back here afterwards
+  const authState = { from: location.pathname + location.search };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -111,12 +114,14 @@ const Header = () => {
                 <div className="flex items-center space-x-2 lg:space-x-3">
                   <Link
                     to="/auth/signin"
+                    state={authState}
                     className="text-xs lg:text-sm text-dark-gold border-2 border-light-gold px-3 lg:px-4 py-2 lg:py-2.5 rounded-full hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white transform hover:translate-y-[-2px] transition-all duration-300 ease-in-out"
                   >
                     Sign In
                   </Link>
                   <Link
                     to="/auth/signup"
+                    state={authState}
                     className="text-xs lg:text-sm bg-gradient-to-r from-light-gold to-dark-gold text-white px-3 lg:px-4 py-2 lg:py-2.5 rounded-full transform hover:translate-y-[-2px] transition-all duration-300 ease-in-out hover:shadow-lg"
                   >
                     Sign Up
@@ -202,6 +207,7 @@ const Header = () => {
                 <div className="space-y-3">
                   <Link
                     to="/auth/signin"
+                    state={authState}
                     onClick={closeMobileMenu}
                     className="block text-center text-dark-gold border-2 border-light-gold px-4 py-3 rounded-lg hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white transition-all duration-300 ease-in-out"
                   >
@@ -209,6 +215,7 @@ const Header = () => {
                   </Link>
                   <Link
                     to="/auth/signup"
+                    state={authState}
                     onClick={closeMobileMenu}
                     className="block text-center bg-gradient-to-r from-light-gold to-dark-gold text-white px-4 py-3 rounded-lg transition-all duration-300 ease-in-out hover:shadow-lg"
                   >

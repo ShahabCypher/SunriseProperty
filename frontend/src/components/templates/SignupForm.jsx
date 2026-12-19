@@ -1,10 +1,13 @@
 import { useActionState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "hooks/useAuth";
 
+// Mirrors the server rules so users see problems before submitting
+const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$/;
+const NAME_RULE = /^[\p{L}\s'.-]+$/u;
+
+// AuthPage redirects once the user is authenticated
 const SignupForm = () => {
-  const navigate = useNavigate();
-  const { register, loading, error, clearError } = useAuth();
+  const { register, loading, clearError } = useAuth();
 
   const [state, formAction, isPending] = useActionState(
     async (prevState, formData) => {
@@ -23,47 +26,28 @@ const SignupForm = () => {
           };
         }
 
-        if (name.length < 2) {
-          return {
-            success: false,
-            message: null,
-            error: "Name must be at least 2 characters long.",
-          };
+        const fail = (message) => ({ success: false, message: null, error: message });
+
+        if (name.trim().length < 2) {
+          return fail("Name must be at least 2 characters long.");
+        }
+        if (!NAME_RULE.test(name.trim())) {
+          return fail("Name can only contain letters, spaces, apostrophes, dots and hyphens.");
+        }
+        if (!PASSWORD_RULE.test(password)) {
+          return fail(
+            "Password needs at least 6 characters, including an uppercase letter, a lowercase letter and a number."
+          );
         }
 
-        if (password.length < 6) {
-          return {
-            success: false,
-            message: null,
-            error: "Password must be at least 6 characters long.",
-          };
-        }
+        await register(name.trim(), email, password);
 
-        await register(name, email, password);
-
-        setTimeout(() => {
-          navigate("/");
-        }, 1500);
-
-        return {
-          success: true,
-          message: "Registration successful! Welcome aboard! Redirecting...",
-          error: null,
-        };
+        return { success: true, message: "Welcome aboard! Redirecting...", error: null };
       } catch (error) {
-        let errorMessage = "Registration failed. Please try again.";
-
-        if (error.message.includes("fetch")) {
-          errorMessage =
-            "Network error. Please check your connection and try again.";
-        } else if (error.message) {
-          errorMessage = error.message;
-        }
-
         return {
           success: false,
           message: null,
-          error: errorMessage,
+          error: error.message || "Registration failed. Please try again.",
         };
       }
     },
@@ -81,13 +65,6 @@ const SignupForm = () => {
         </div>
       )}
 
-      {/* Show Redux auth error if present */}
-      {error && !isPending && (
-        <div className="text-center text-red-600 mb-4 p-3 bg-red-50 rounded-lg">
-          {error}
-        </div>
-      )}
-
       <form action={formAction} className="space-y-4">
         <div className="space-y-2">
           <label
@@ -100,6 +77,7 @@ const SignupForm = () => {
             type="text"
             id="name"
             name="name"
+            autoComplete="name"
             required
             minLength={2}
             maxLength={50}
@@ -120,6 +98,7 @@ const SignupForm = () => {
             type="email"
             id="email"
             name="email"
+            autoComplete="email"
             required
             className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold transition-colors"
             placeholder="Enter your email"
@@ -138,6 +117,7 @@ const SignupForm = () => {
             type="password"
             id="password"
             name="password"
+            autoComplete="new-password"
             required
             minLength={6}
             className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold transition-colors"
@@ -150,8 +130,11 @@ const SignupForm = () => {
           </p>
         </div>
 
-        {state.error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm">
+        {state.error && !isPending && (
+          <div
+            role="alert"
+            className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm"
+          >
             {state.error}
           </div>
         )}

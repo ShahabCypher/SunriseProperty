@@ -58,6 +58,11 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
+    // A wrong password is not an expired session: never refresh for these
+    if (/\/auth\/(login|register)/.test(originalRequest?.url || "")) {
+      return Promise.reject(error);
+    }
+
     if (
       error.response?.status === 401 &&
       originalRequest.url.includes("/auth/refresh-token")
@@ -130,8 +135,10 @@ api.interceptors.response.use(
 // token management functions
 export const TokenManager = {
   setTokens: (accessToken) => {
+    // Lives as long as the refresh token: an expired access token still tells the
+    // interceptor a session exists, so it refreshes instead of logging the user out
     Cookies.set("accessToken", accessToken, {
-      expires: 1,
+      expires: 7,
       secure: window.location.protocol === "https:",
       sameSite: "lax",
     });

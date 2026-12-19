@@ -1,21 +1,26 @@
-import { useParams, Navigate, Link } from "react-router-dom";
+import { useParams, Navigate, Link, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
 
 import SigninForm from "components/templates/SigninForm";
 import SignupForm from "components/templates/SignupForm";
 import { useAppSelector } from "store/hooks";
-import { selectIsAuthenticated } from "store/slices/authSlice";
+import { selectIsAuthenticated, selectUser } from "store/slices/authSlice";
 
 const AuthPage = () => {
   const { type } = useParams();
+  const location = useLocation();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const user = useAppSelector(selectUser);
 
   if (type !== "signin" && type !== "signup") {
-    return <Navigate to="/" />;
+    return <Navigate to="/" replace />;
   }
 
+  // Staff go to the panel; everyone else back to where they came from
   if (isAuthenticated) {
-    return <Navigate to="/" />;
+    const isStaff = user?.role === "admin" || user?.role === "agent";
+    const destination = isStaff ? "/admin" : location.state?.from || "/";
+    return <Navigate to={destination} replace />;
   }
 
   return (
@@ -58,6 +63,7 @@ const AuthPage = () => {
                 : "Already have an account? "}
               <Link
                 to={`/auth/${type === "signin" ? "signup" : "signin"}`}
+                state={location.state}
                 className="text-main-gold hover:text-dark-gold font-medium transition-colors duration-200 underline underline-offset-2"
               >
                 {type === "signin" ? "Sign Up" : "Sign In"}

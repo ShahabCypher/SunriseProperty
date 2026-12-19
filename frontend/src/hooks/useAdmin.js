@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAppSelector } from "store/hooks";
 import { selectUser } from "store/slices/authSlice";
 import propertyService from "services/propertyService";
+import { getErrorMessage } from "utils/errors";
 
 export const useAdmin = () => {
   const user = useAppSelector(selectUser);
@@ -21,9 +22,7 @@ export const useAdmin = () => {
       const result = await operation();
       return result;
     } catch (err) {
-      const errorMessage =
-        err.response?.data?.message || err.message || "An error occurred";
-      setError(errorMessage);
+      setError(getErrorMessage(err, "An error occurred"));
       throw err;
     } finally {
       setLoading(false);
