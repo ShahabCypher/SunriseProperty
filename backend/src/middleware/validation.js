@@ -645,7 +645,10 @@ export const validateQueryParams = [
 ];
 
 export const validateAddImages = [
-  body("imageUrls").optional().custom(validateImageUrls),
+  body("imageUrls")
+    .exists({ values: "falsy" })
+    .withMessage("At least one image URL is required")
+    .custom(validateImageUrls),
   handleValidationErrors,
 ];
 

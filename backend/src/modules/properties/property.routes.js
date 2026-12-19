@@ -15,7 +15,6 @@ import {
   validateObjectId,
   preprocessPropertyData,
 } from "../../middleware/validation.js";
-import { uploadMultiple, handleUploadError } from "../../middleware/upload.js";
 
 const router = express.Router();
 
@@ -71,12 +70,10 @@ router.get(
   propertyController.getMyProperties
 );
 
-// Property creation with image upload
+// Property creation (images are URLs in the JSON body)
 router.post(
   "/",
   authorize("admin", "agent"),
-  uploadMultiple,
-  handleUploadError,
   preprocessPropertyData,
   validatePropertyCreation,
   propertyController.createProperty
@@ -108,9 +105,6 @@ router.delete(
 router.post(
   "/:id/images",
   validateObjectId("id"),
-  uploadMultiple,
-  handleUploadError,
-  preprocessPropertyData,
   validateAddImages,
   propertyController.addPropertyImages
 );

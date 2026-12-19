@@ -11,12 +11,8 @@ class PropertyService {
     return response.data;
   }
 
-  async createProperty(formData) {
-    const response = await api.post("/properties", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
+  async createProperty(data) {
+    const response = await api.post("/properties", data);
     return response.data;
   }
 
@@ -58,31 +54,8 @@ class PropertyService {
     return response.data;
   }
 
-  async addPropertyImages(id, images) {
-    const formData = new FormData();
-    images.forEach((image) => {
-      formData.append("images", image);
-    });
-
-    const response = await api.post(`/properties/${id}/images`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-    return response.data;
-  }
-
-  async addPropertyImagesUrls(id, imageUrls) {
-    const formData = new FormData();
-    imageUrls.forEach((url) => {
-      formData.append("imageUrls", url);
-    });
-
-    const response = await api.post(`/properties/${id}/images`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
+  async addPropertyImages(id, imageUrls) {
+    const response = await api.post(`/properties/${id}/images`, { imageUrls });
     return response.data;
   }
 

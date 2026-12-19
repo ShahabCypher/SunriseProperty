@@ -62,11 +62,8 @@ export const useAdmin = () => {
   const getPropertyStats = () =>
     executeWithLoading(() => propertyService.getPropertyStats());
 
-  const addPropertyImages = (id, images) =>
-    executeWithLoading(() => propertyService.addPropertyImages(id, images));
-
-  const addPropertyImagesUrls = (id, imageUrls) =>
-    executeWithLoading(() => propertyService.addPropertyImagesUrls(id, imageUrls));
+  const addPropertyImages = (id, imageUrls) =>
+    executeWithLoading(() => propertyService.addPropertyImages(id, imageUrls));
 
   const removePropertyImage = (id, imageId) =>
     executeWithLoading(() => propertyService.removePropertyImage(id, imageId));
@@ -92,7 +89,6 @@ export const useAdmin = () => {
     bulkUpdateProperties,
     getPropertyStats,
     addPropertyImages,
-    addPropertyImagesUrls,
     removePropertyImage,
     setPrimaryImage,
   };

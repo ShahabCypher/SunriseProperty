@@ -42,7 +42,6 @@ export const createProperty = asyncHandler(async (req, res) => {
     propertyData,
     req.user._id,
     req.user.role,
-    req.files || [],
     imageUrls
   );
 
@@ -113,7 +112,6 @@ export const addPropertyImages = asyncHandler(async (req, res) => {
     req.params.id,
     req.user._id,
     req.user.role,
-    req.files || [],
     imageUrls
   );
 

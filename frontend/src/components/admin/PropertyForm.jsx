@@ -1,15 +1,15 @@
-import { useState, useRef, useEffect } from "react";
-import { FiUpload, FiX, FiLink } from "react-icons/fi";
+import { useState } from "react";
+import { FiX } from "react-icons/fi";
 import { useAdmin } from "hooks/useAdmin";
 import { getImageSrc } from "utils/imageUrl";
 
+const MAX_IMAGES = 10;
+
 const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
-  const fileInputRef = useRef(null);
   const {
     createProperty,
     updateProperty,
     addPropertyImages,
-    addPropertyImagesUrls,
     removePropertyImage,
     loading,
     error: submitError,
@@ -50,27 +50,12 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
     isFeatured: property?.isFeatured || false,
   });
 
-  const [selectedImages, setSelectedImages] = useState([]);
-  const [previewUrls, setPreviewUrls] = useState([]);
+  const [newImageUrls, setNewImageUrls] = useState([]);
   const [imageUrlInput, setImageUrlInput] = useState("");
-  const [imageInputMode, setImageInputMode] = useState("file");
+  const [imageUrlError, setImageUrlError] = useState("");
   const [existingImages, setExistingImages] = useState(property?.images || []);
   const [removedImageIds, setRemovedImageIds] = useState([]);
   const [errors, setErrors] = useState({});
-
-  useEffect(() => {
-    const urls = selectedImages.map((img) =>
-      typeof img === "string" ? img : URL.createObjectURL(img)
-    );
-    setPreviewUrls(urls);
-    return () => {
-      urls.forEach((url, i) => {
-        if (typeof selectedImages[i] !== "string") {
-          URL.revokeObjectURL(url);
-        }
-      });
-    };
-  }, [selectedImages]);
 
   const propertyTypes = [
     "house",
@@ -118,25 +103,30 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
     }
   };
 
-  const handleImageSelect = (e) => {
-    const files = Array.from(e.target.files);
-    setSelectedImages((prev) => [...prev, ...files]);
-  };
-
   const removeImage = (index) => {
-    setSelectedImages((prev) => prev.filter((_, i) => i !== index));
+    setNewImageUrls((prev) => prev.filter((_, i) => i !== index));
   };
 
   const addImageUrl = () => {
     const url = imageUrlInput.trim();
     if (!url) return;
+    let parsed;
     try {
-      new URL(url);
+      parsed = new URL(url);
     } catch {
+      parsed = null;
+    }
+    if (!parsed || !["http:", "https:"].includes(parsed.protocol)) {
+      setImageUrlError("Enter a full image URL starting with https://");
       return;
     }
-    setSelectedImages((prev) => [...prev, url]);
+    if (existingImages.length + newImageUrls.length >= MAX_IMAGES) {
+      setImageUrlError(`A property can have at most ${MAX_IMAGES} images`);
+      return;
+    }
+    setNewImageUrls((prev) => [...prev, url]);
     setImageUrlInput("");
+    setImageUrlError("");
   };
 
   const removeExistingImage = (imageId) => {
@@ -212,70 +202,11 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
           await removePropertyImage(property._id, imageId);
         }
 
-        // Add new images if any were selected in edit mode
-        const files = selectedImages.filter((img) => img instanceof File);
-        const urls = selectedImages.filter((img) => typeof img === "string");
-
-        if (files.length > 0) {
-          await addPropertyImages(property._id, files);
-        }
-        if (urls.length > 0) {
-          await addPropertyImagesUrls(property._id, urls);
+        if (newImageUrls.length > 0) {
+          await addPropertyImages(property._id, newImageUrls);
         }
       } else {
-        const submitData = new FormData();
-
-        // Handle nested objects properly for FormData
-        submitData.append("name", propertyData.name);
-        submitData.append("description", propertyData.description);
-        submitData.append("propertyType", propertyData.propertyType);
-        submitData.append("status", propertyData.status);
-        submitData.append("isFeatured", propertyData.isFeatured);
-
-        // Price fields
-        submitData.append("price.amount", propertyData.price.amount);
-        submitData.append("price.currency", propertyData.price.currency);
-
-        // Location fields
-        submitData.append("location.address", propertyData.location.address);
-        submitData.append("location.city", propertyData.location.city);
-        submitData.append("location.country", propertyData.location.country);
-        submitData.append(
-          "location.coordinates.type",
-          propertyData.location.coordinates.type
-        );
-        submitData.append(
-          "location.coordinates.coordinates",
-          JSON.stringify(propertyData.location.coordinates.coordinates)
-        );
-
-        // Details fields
-        submitData.append("details.bedrooms", propertyData.details.bedrooms);
-        submitData.append("details.bathrooms", propertyData.details.bathrooms);
-        submitData.append(
-          "details.area.value",
-          propertyData.details.area.value
-        );
-        submitData.append("details.area.unit", propertyData.details.area.unit);
-        submitData.append("details.buildYear", propertyData.details.buildYear);
-
-        // Features array
-        propertyData.features.forEach((feature, index) => {
-          submitData.append(`features[${index}]`, feature);
-        });
-
-        // Separate files and URLs
-        const files = selectedImages.filter((img) => img instanceof File);
-        const urls = selectedImages.filter((img) => typeof img === "string");
-
-        files.forEach((image) => {
-          submitData.append("images", image);
-        });
-        urls.forEach((url) => {
-          submitData.append("imageUrls", url);
-        });
-
-        await createProperty(submitData);
+        await createProperty({ ...propertyData, imageUrls: newImageUrls });
       }
 
       onSuccess();
@@ -625,65 +556,15 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
             </div>
           )}
 
-          {/* Input mode toggle */}
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setImageInputMode("file")}
-              className={`flex items-center gap-1 px-3 py-1.5 text-sm rounded-md border transition-colors ${
-                imageInputMode === "file"
-                  ? "border-main-gold bg-main-gold/10 text-main-gold"
-                  : "border-gray-300 text-medium-gray hover:border-gray-400"
-              }`}
-            >
-              <FiUpload className="h-4 w-4" /> Upload File
-            </button>
-            <button
-              type="button"
-              onClick={() => setImageInputMode("url")}
-              className={`flex items-center gap-1 px-3 py-1.5 text-sm rounded-md border transition-colors ${
-                imageInputMode === "url"
-                  ? "border-main-gold bg-main-gold/10 text-main-gold"
-                  : "border-gray-300 text-medium-gray hover:border-gray-400"
-              }`}
-            >
-              <FiLink className="h-4 w-4" /> Add URL
-            </button>
-          </div>
-
-          {/* File upload */}
-          {imageInputMode === "file" && (
-            <div>
-              <input
-                type="file"
-                ref={fileInputRef}
-                multiple
-                accept="image/*"
-                onChange={handleImageSelect}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="flex items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg hover:border-main-gold transition-colors"
-              >
-                <div className="text-center">
-                  <FiUpload className="h-8 w-8 text-medium-gray mx-auto mb-2" />
-                  <p className="text-medium-gray">Click to upload images</p>
-                </div>
-              </button>
-            </div>
-          )}
-
-          {/* URL input */}
-          {imageInputMode === "url" && (
+          <div>
             <div className="flex gap-2">
               <input
                 type="url"
                 value={imageUrlInput}
                 onChange={(e) => setImageUrlInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addImageUrl())}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold"
+                aria-label="Image URL"
+                className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold"
                 placeholder="https://example.com/image.jpg"
               />
               <button
@@ -694,15 +575,23 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
                 Add
               </button>
             </div>
-          )}
+            {imageUrlError ? (
+              <p className="text-red-500 text-xs mt-1">{imageUrlError}</p>
+            ) : (
+              <p className="text-light-gray text-xs mt-1">
+                Paste a link to a hosted image (up to {MAX_IMAGES}). The first
+                one is the cover photo.
+              </p>
+            )}
+          </div>
 
           {/* Selected new images preview */}
-          {selectedImages.length > 0 && (
+          {newImageUrls.length > 0 && (
             <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
-              {selectedImages.map((_image, index) => (
-                <div key={index} className="relative">
+              {newImageUrls.map((url, index) => (
+                <div key={url + index} className="relative">
                   <img
-                    src={previewUrls[index]}
+                    src={url}
                     alt={`Preview ${index + 1}`}
                     className="w-full h-20 object-cover rounded-lg"
                   />

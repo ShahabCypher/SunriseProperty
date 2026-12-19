@@ -6,6 +6,7 @@ import { globalErrorHandler } from "../src/middleware/errorHandler.js";
 import {
   preprocessPropertyData,
   validatePropertyCreation,
+  validateAddImages,
 } from "../src/middleware/validation.js";
 import {
   assertPropertyAccess,
@@ -41,26 +42,28 @@ const runMiddlewares = async (middlewares, req) => {
 };
 
 describe("Property validation, ownership & Express 5 security", () => {
-  it("preprocessPropertyData + validatePropertyCreation accepts FormData dot-notation fields", async () => {
+  it("preprocessPropertyData + validatePropertyCreation accepts the JSON body the admin form sends", async () => {
     const req = {
       body: {
         name: "Oceanfront Villa",
         description: "A spacious luxury coastal villa with ocean views.",
         propertyType: "villa",
         status: "available",
-        isFeatured: "true",
-        "price.amount": "4500000",
-        "price.currency": "USD",
-        "location.address": "100 Ocean Dr",
-        "location.city": "Miami",
-        "location.country": "USA",
-        "location.coordinates.type": "Point",
-        "location.coordinates.coordinates": "[-80.1918, 25.7617]",
-        "details.bedrooms": "5",
-        "details.bathrooms": "4.5",
-        "details.area.value": "4200",
-        "details.area.unit": "sqft",
-        "details.buildYear": "2022",
+        price: { amount: 4500000, currency: "USD" },
+        location: {
+          address: "100 Ocean Dr",
+          city: "Miami",
+          country: "USA",
+          coordinates: { type: "Point", coordinates: [-80.1918, 25.7617] },
+        },
+        details: {
+          bedrooms: 5,
+          bathrooms: 4.5,
+          area: { value: 4200, unit: "sqft" },
+          buildYear: 2022,
+        },
+        features: ["Pool", "Dock"],
+        imageUrls: ["https://images.example.com/villa.jpg"],
       },
     };
 
@@ -69,8 +72,13 @@ describe("Property validation, ownership & Express 5 security", () => {
       req
     );
     assert.equal(res.passed, true, JSON.stringify(res.body));
-    assert.equal(req.body.price.amount, "4500000");
     assert.deepEqual(req.body.location.coordinates.coordinates, [-80.1918, 25.7617]);
+  });
+
+  it("requires at least one image URL when adding images", async () => {
+    const res = await runMiddlewares(validateAddImages, { body: {} });
+    assert.equal(res.passed, false);
+    assert.equal(res.status, 400);
   });
 
   it("rejects javascript: URLs in imageUrls", async () => {

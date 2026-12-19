@@ -1,7 +1,7 @@
 import Property from "./property.model.js";
 import { AppError } from "../../middleware/errorHandler.js";
 import { escapeRegex } from "../../middleware/security.js";
-import { deleteFromLocal, getImageUrl } from "../../middleware/upload.js";
+import { deleteFromLocal } from "../../middleware/upload.js";
 
 const EARTH_RADIUS_METERS = 6378100;
 
@@ -42,16 +42,8 @@ const isSafeHttpUrl = (url) => {
   }
 };
 
-const buildImageEntries = (files = [], imageUrls = [], propertyName = "") => {
-  const uploadedImages = files.map((file) => ({
-    url: getImageUrl(file.filename),
-    filename: file.filename,
-    originalName: file.originalname,
-    alt: `${propertyName} image`,
-    isPrimary: false,
-  }));
-
-  const urlImages = imageUrls.map((imageUrl) => {
+const buildImageEntries = (imageUrls = [], propertyName = "") =>
+  imageUrls.map((imageUrl) => {
     if (!isSafeHttpUrl(imageUrl)) {
       throw new AppError("Image URLs must use http or https", 400);
     }
@@ -63,15 +55,6 @@ const buildImageEntries = (files = [], imageUrls = [], propertyName = "") => {
       isPrimary: false,
     };
   });
-
-  return [...uploadedImages, ...urlImages];
-};
-
-const cleanupFiles = async (files = []) => {
-  if (files.length > 0) {
-    await Promise.allSettled(files.map((file) => deleteFromLocal(file.filename)));
-  }
-};
 
 export const pickPropertyUpdates = (updateData, userRole) => {
   const updates = {};
@@ -267,42 +250,31 @@ export const createProperty = async (
   propertyData,
   ownerId,
   userRole,
-  files = [],
   imageUrls = []
 ) => {
-  try {
-    if (files.length + imageUrls.length > 10) {
-      throw new AppError("Maximum 10 images allowed per property", 400);
-    }
-
-    const images = buildImageEntries(files, imageUrls, propertyData.name);
-
-    // Set first image as primary
-    if (images.length > 0) {
-      images[0].isPrimary = true;
-    }
-
-    const propertyFields = pickPropertyUpdates(propertyData, userRole);
-
-    const property = new Property({
-      ...propertyFields,
-      owner: ownerId,
-      images,
-    });
-
-    await property.save();
-
-    // Populate owner and agent data
-    await property.populate("owner", "name email");
-    if (property.agent) {
-      await property.populate("agent", "name email");
-    }
-
-    return property;
-  } catch (error) {
-    await cleanupFiles(files);
-    throw error;
+  if (imageUrls.length > 10) {
+    throw new AppError("Maximum 10 images allowed per property", 400);
   }
+
+  const images = buildImageEntries(imageUrls, propertyData.name);
+  if (images.length > 0) {
+    images[0].isPrimary = true;
+  }
+
+  const property = new Property({
+    ...pickPropertyUpdates(propertyData, userRole),
+    owner: ownerId,
+    images,
+  });
+
+  await property.save();
+
+  await property.populate("owner", "name email");
+  if (property.agent) {
+    await property.populate("agent", "name email");
+  }
+
+  return property;
 };
 
 // Update property
@@ -421,40 +393,32 @@ export const permanentlyDeleteProperty = async (
   }
 };
 
-// Add images to property
+// Add images (by URL) to property
 export const addPropertyImages = async (
   propertyId,
   userId,
   userRole,
-  files = [],
   imageUrls = []
 ) => {
-  try {
-    const property = await Property.findOne({
-      _id: propertyId,
-      isActive: true,
-    });
+  const property = await Property.findOne({
+    _id: propertyId,
+    isActive: true,
+  });
 
-    if (!property) {
-      throw new AppError("Property not found", 404);
-    }
-
-    assertPropertyAccess(property, userId, userRole);
-
-    // Check image limit
-    if (property.images.length + files.length + imageUrls.length > 10) {
-      throw new AppError("Maximum 10 images allowed per property", 400);
-    }
-
-    const newImages = buildImageEntries(files, imageUrls, property.name);
-    property.images.push(...newImages);
-    await property.save();
-
-    return property;
-  } catch (error) {
-    await cleanupFiles(files);
-    throw error;
+  if (!property) {
+    throw new AppError("Property not found", 404);
   }
+
+  assertPropertyAccess(property, userId, userRole);
+
+  if (property.images.length + imageUrls.length > 10) {
+    throw new AppError("Maximum 10 images allowed per property", 400);
+  }
+
+  property.images.push(...buildImageEntries(imageUrls, property.name));
+  await property.save();
+
+  return property;
 };
 
 // Remove image from property
