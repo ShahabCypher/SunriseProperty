@@ -1,5 +1,7 @@
 import type { Property } from "@sunrise/shared";
 import { serverGet } from "@/lib/server-api";
+import { primaryImage } from "@/lib/format";
+import { getImageSrc } from "@/lib/image";
 import type { PropertyList } from "@/services/properties";
 import { HeroSection } from "@/components/home/HeroSection";
 import { HandpickedSection } from "@/components/home/HandpickedSection";
@@ -25,12 +27,18 @@ async function getHandpicked(): Promise<Property[]> {
   return [...featured, ...rest].slice(0, 3);
 }
 
+// Main image of every listing for the hero slideshow (the API caps a page at 100)
+async function getHeroImages(): Promise<string[]> {
+  const list = await serverGet<PropertyList>("/properties", { limit: 100 });
+  return (list?.properties ?? []).map((p) => getImageSrc(primaryImage(p)?.url)).filter(Boolean);
+}
+
 export default async function HomePage() {
-  const properties = await getHandpicked();
+  const [properties, heroImages] = await Promise.all([getHandpicked(), getHeroImages()]);
 
   return (
     <>
-      <HeroSection />
+      <HeroSection images={heroImages} />
       <HandpickedSection properties={properties} />
       <LocationsSection />
       <CounterSection />
