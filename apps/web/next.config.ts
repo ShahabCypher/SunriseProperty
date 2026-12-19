@@ -4,6 +4,13 @@ import type { NextConfig } from "next";
 // which keeps the auth cookies first-party
 const API_ORIGIN = process.env.API_ORIGIN ?? "http://localhost:3402";
 
+// Vercel cannot proxy to localhost, so a missing API_ORIGIN there would only show up as 404s at runtime
+if (process.env.VERCEL && !process.env.API_ORIGIN) {
+  throw new Error(
+    "API_ORIGIN is not set for this Vercel build; add it in Project Settings → Environment Variables",
+  );
+}
+
 const nextConfig: NextConfig = {
   reactCompiler: true,
   transpilePackages: ["@sunrise/shared"],
