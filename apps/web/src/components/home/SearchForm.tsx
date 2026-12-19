@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { PROPERTY_TYPES } from "@sunrise/shared";
 import { capitalize } from "@/lib/format";
@@ -24,13 +24,15 @@ export function SearchForm() {
   const [propertyType, setPropertyType] = useState(ANY);
   const [minPrice, setMinPrice] = useState(ANY);
   const router = useRouter();
+  // Keeps the button busy while the results page loads on the server
+  const [isPending, startTransition] = useTransition();
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const params = new URLSearchParams(
       Object.entries({ city, propertyType, minPrice }).filter(([, v]) => v !== ANY),
     );
-    router.push(`/properties?${params}`);
+    startTransition(() => router.push(`/properties?${params}`));
   };
 
   return (
@@ -99,8 +101,13 @@ export function SearchForm() {
         </div>
 
         <div className="mt-6 flex justify-center sm:mt-8">
-          <Button type="submit" size="xl" className="w-full sm:w-auto sm:min-w-60">
-            Explore Properties
+          <Button
+            type="submit"
+            size="xl"
+            disabled={isPending}
+            className="w-full sm:w-auto sm:min-w-60"
+          >
+            {isPending ? "Searching..." : "Explore Properties"}
           </Button>
         </div>
       </form>
