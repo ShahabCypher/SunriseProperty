@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { IconType } from "react-icons";
-import { FiDollarSign, FiEye, FiHome, FiMail, FiStar } from "react-icons/fi";
+import { FiEye, FiHome, FiKey, FiMail, FiTag } from "react-icons/fi";
 import { formatDate, formatPrice } from "@/lib/format";
 import { useAdminProperties, usePropertyStats } from "@/queries/properties";
 import { useInquiries } from "@/queries/inquiries";
@@ -20,19 +20,20 @@ import {
 const panel = "bg-pure-white rounded-xl shadow-md border border-gray-200 p-4 sm:p-6";
 const RECENT = { limit: 5, status: "all", sortBy: "createdAt", sortOrder: "desc" };
 
+// A count on the dashboard; with href it opens the property list filtered to match
 function StatCard({
   title,
   value,
   Icon,
-  color,
+  href,
 }: {
   title: string;
   value?: number;
   Icon: IconType;
-  color: string;
+  href?: string;
 }) {
-  return (
-    <div className={`${panel} transition-shadow duration-300 hover:shadow-lg`}>
+  const body = (
+    <div className={`${panel} h-full`}>
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-medium text-medium-gray sm:text-sm">{title}</p>
@@ -44,13 +45,21 @@ function StatCard({
             </p>
           )}
         </div>
-        <div
-          className={`h-10 w-10 rounded-lg sm:h-12 sm:w-12 ${color} flex items-center justify-center`}
-        >
-          <Icon className="h-5 w-5 text-pure-white sm:h-6 sm:w-6" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-main-gold/15 sm:h-12 sm:w-12">
+          <Icon className="h-5 w-5 text-gold-text sm:h-6 sm:w-6" aria-hidden="true" />
         </div>
       </div>
     </div>
+  );
+  return href ? (
+    <Link
+      href={href}
+      className="block rounded-xl transition-shadow hover:shadow-lg focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none"
+    >
+      {body}
+    </Link>
+  ) : (
+    body
   );
 }
 
@@ -90,26 +99,21 @@ export default function AdminDashboard() {
           title="Total Properties"
           value={value(overall?.totalProperties)}
           Icon={FiHome}
-          color="bg-blue-500"
+          href="/admin/properties"
         />
         <StatCard
           title="Available Properties"
           value={value(overall?.availableProperties)}
-          Icon={FiDollarSign}
-          color="bg-green-500"
+          Icon={FiKey}
+          href="/admin/properties?status=available"
         />
         <StatCard
           title="Sold Properties"
           value={value(overall?.soldProperties)}
-          Icon={FiStar}
-          color="bg-main-gold"
+          Icon={FiTag}
+          href="/admin/properties?status=sold"
         />
-        <StatCard
-          title="Total Views"
-          value={value(overall?.totalViews)}
-          Icon={FiEye}
-          color="bg-purple-500"
-        />
+        <StatCard title="Total Views" value={value(overall?.totalViews)} Icon={FiEye} />
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:gap-8 xl:grid-cols-2">
@@ -139,15 +143,23 @@ export default function AdminDashboard() {
           <div className="space-y-3 text-sm sm:space-y-4 sm:text-base">
             <div className="flex items-center justify-between">
               <span className="text-medium-gray">Average Price</span>
-              <span className="font-semibold text-primary-dark">
-                {formatPrice({ amount: Math.round(overall?.averagePrice ?? 0) })}
-              </span>
+              {stats.isPending ? (
+                <Skeleton className="h-5 w-24" />
+              ) : (
+                <span className="font-semibold text-primary-dark">
+                  {formatPrice({ amount: Math.round(overall?.averagePrice ?? 0) })}
+                </span>
+              )}
             </div>
             <div className="flex items-center justify-between">
               <span className="text-medium-gray">Rented Properties</span>
-              <span className="font-semibold text-primary-dark">
-                {overall?.rentedProperties ?? 0}
-              </span>
+              {stats.isPending ? (
+                <Skeleton className="h-5 w-10" />
+              ) : (
+                <span className="font-semibold text-primary-dark">
+                  {overall?.rentedProperties ?? 0}
+                </span>
+              )}
             </div>
           </div>
         </div>
