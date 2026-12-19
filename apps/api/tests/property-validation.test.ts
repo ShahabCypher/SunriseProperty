@@ -8,6 +8,8 @@ import {
   preprocessPropertyData,
   validatePropertyCreation,
   validateAddImages,
+  validatePropertyUpdate,
+  validateUserLogin,
 } from "../src/middleware/validation.ts";
 import {
   assertPropertyAccess,
@@ -42,15 +44,44 @@ describe("Property validation, ownership & Express 5 security", () => {
     };
 
     const res = await runMiddlewares(
-      [preprocessPropertyData, ...validatePropertyCreation],
+      [preprocessPropertyData, validatePropertyCreation],
       req
     );
     assert.equal(res.passed, true, JSON.stringify(res.body));
     assert.deepEqual(req.body.location.coordinates.coordinates, [-80.1918, 25.7617]);
   });
 
+  it("accepts numeric strings from FormData and reports field errors in the old shape", async () => {
+    const ok = await runMiddlewares([preprocessPropertyData, validatePropertyUpdate], {
+      body: { "price.amount": "750000", "details.bedrooms": "3" },
+    });
+    assert.equal(ok.passed, true, JSON.stringify(ok.body));
+
+    const bad = await runMiddlewares([validatePropertyUpdate], {
+      body: { location: { country: "  " }, details: { bedrooms: 2.5 } },
+    });
+    assert.equal(bad.status, 400);
+    assert.deepEqual(
+      (bad.body as { errors: { field: string; message: string }[] }).errors.map((e) => [
+        e.field,
+        e.message,
+      ]),
+      [
+        ["location.country", "Country cannot be empty"],
+        ["details.bedrooms", "Bedrooms must be between 0 and 50"],
+      ]
+    );
+  });
+
+  it("normalizes login emails the way sign-up stored them", async () => {
+    const req = { body: { email: "John.Doe+promo@Gmail.com", password: "x" } };
+    const res = await runMiddlewares([validateUserLogin], req);
+    assert.equal(res.passed, true);
+    assert.equal(req.body.email, "johndoe@gmail.com");
+  });
+
   it("requires at least one image URL when adding images", async () => {
-    const res = await runMiddlewares(validateAddImages, { body: {} });
+    const res = await runMiddlewares([validateAddImages], { body: {} });
     assert.equal(res.passed, false);
     assert.equal(res.status, 400);
   });
@@ -78,7 +109,7 @@ describe("Property validation, ownership & Express 5 security", () => {
       },
     };
 
-    const res = await runMiddlewares(validatePropertyCreation, req);
+    const res = await runMiddlewares([validatePropertyCreation], req);
     assert.equal(res.passed, false);
     assert.equal(res.status, 400);
   });

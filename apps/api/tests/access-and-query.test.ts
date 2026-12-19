@@ -92,7 +92,7 @@ describe("Access control & query fixes", () => {
   });
 
   it("accepts sorting by name", async () => {
-    const result = await runMiddlewares(validatePropertyQuery, {
+    const result = await runMiddlewares([validatePropertyQuery], {
       query: { sortBy: "name", sortOrder: "asc" },
     });
     assert.equal(result.passed, true);
@@ -100,12 +100,12 @@ describe("Access control & query fixes", () => {
 
   it("accepts accented, hyphenated and apostrophe names on sign-up", async () => {
     for (const name of ["José O'Brien", "Anne-Marie", "Zoë St. James"]) {
-      const result = await runMiddlewares(validateUserRegistration, {
+      const result = await runMiddlewares([validateUserRegistration], {
         body: { name, email: "jose@example.studio", password: "Password1" },
       });
       assert.equal(result.passed, true, name);
     }
-    const bad = await runMiddlewares(validateUserRegistration, {
+    const bad = await runMiddlewares([validateUserRegistration], {
       body: { name: "<script>", email: "x@example.com", password: "Password1" },
     });
     assert.equal(bad.status, 400);
