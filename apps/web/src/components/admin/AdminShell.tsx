@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FiGrid, FiHome, FiLogOut, FiMail, FiMenu, FiPlus, FiUser } from "react-icons/fi";
+import { FiExternalLink, FiGrid, FiHome, FiLogOut, FiMail, FiMenu, FiUser } from "react-icons/fi";
 import { cn } from "cn";
 import { isStaff, useAuth } from "@/stores/auth";
 import {
@@ -26,7 +26,6 @@ import { AdminLoadingState } from "./AdminLoadingState";
 const NAV_ITEMS = [
   { name: "Dashboard", href: "/admin", Icon: FiHome },
   { name: "Properties", href: "/admin/properties", Icon: FiGrid },
-  { name: "Add Property", href: "/admin/properties/create", Icon: FiPlus },
   { name: "Inquiries", href: "/admin/inquiries", Icon: FiMail },
 ];
 
@@ -36,7 +35,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     <nav aria-label="Admin" className="mt-6">
       <ul className="space-y-1 px-4">
         {NAV_ITEMS.map(({ name, href, Icon }) => {
-          const isActive = pathname === href;
+          // Sections stay highlighted on their sub-pages (view, edit, create)
+          const isActive = href === "/admin" ? pathname === href : pathname.startsWith(href);
           return (
             <li key={href}>
               <Link
@@ -67,10 +67,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const { user, initialized, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const allowed = isStaff(user);
+  // Set while logging out, so the guard below doesn't bounce the user to the sign-in page
+  const loggingOut = useRef(false);
+
+  const handleLogout = async () => {
+    loggingOut.current = true;
+    await logout();
+    router.replace("/");
+  };
 
   // The proxy already sent signed-out visitors away; this covers expired sessions and plain users
   useEffect(() => {
     if (!initialized) return;
+    if (loggingOut.current) return;
     if (!user) router.replace(`/auth/signin?from=${encodeURIComponent(pathname)}`);
     else if (!allowed) router.replace("/");
   }, [initialized, user, allowed, pathname, router]);
@@ -93,7 +102,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </a>
       <aside className="fixed top-0 left-0 z-30 hidden h-full w-64 border-r border-gray-200 bg-pure-white lg:block">
         <div className="border-b border-gray-200 p-6">
-          <h2 className="text-xl font-bold text-primary-dark">Admin Panel</h2>
+          <Link href="/admin" className="text-xl font-bold text-primary-dark hover:underline">
+            Admin Panel
+          </Link>
           <p className="mt-1 text-sm text-medium-gray">Property Management</p>
         </div>
         <SidebarNav />
@@ -120,35 +131,42 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             >
               <FiMenu className="h-5 w-5 text-primary-dark" />
             </button>
-            <Link
-              href="/"
-              className="text-base font-semibold text-primary-dark hover:underline sm:text-lg"
-            >
+            <span className="text-base font-semibold text-primary-dark sm:text-lg">
               Property Management
-            </Link>
+            </span>
           </div>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center space-x-2 rounded-lg p-2 transition-colors hover:bg-light-section-background sm:space-x-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-main-gold">
-                <FiUser className="h-4 w-4 text-primary-dark" />
-              </span>
-              <span className="hidden text-left sm:block">
-                <span className="block text-sm font-medium text-primary-dark">{user?.name}</span>
-                <span className="block text-xs text-medium-gray capitalize">{user?.role}</span>
-              </span>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuLabel className="font-normal sm:hidden">
-                <p className="font-medium">{user?.name}</p>
-                <p className="text-xs text-muted-foreground capitalize">{user?.role}</p>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator className="sm:hidden" />
-              <DropdownMenuItem onSelect={() => logout()}>
-                <FiLogOut /> Logout
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="flex items-center gap-2 rounded-lg p-2 text-sm font-medium text-medium-gray transition-colors hover:bg-light-section-background hover:text-primary-dark"
+            >
+              <FiExternalLink className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">View site</span>
+              <span className="sr-only sm:hidden">View site</span>
+            </Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center space-x-2 rounded-lg p-2 transition-colors hover:bg-light-section-background sm:space-x-3">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-main-gold">
+                  <FiUser className="h-4 w-4 text-primary-dark" />
+                </span>
+                <span className="hidden text-left sm:block">
+                  <span className="block text-sm font-medium text-primary-dark">{user?.name}</span>
+                  <span className="block text-xs text-medium-gray capitalize">{user?.role}</span>
+                </span>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuLabel className="font-normal sm:hidden">
+                  <p className="font-medium">{user?.name}</p>
+                  <p className="text-xs text-muted-foreground capitalize">{user?.role}</p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="sm:hidden" />
+                <DropdownMenuItem onSelect={handleLogout}>
+                  <FiLogOut /> Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </header>
 
         <main id="main" tabIndex={-1} className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
