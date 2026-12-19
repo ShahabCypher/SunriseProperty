@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { FiTrash2 } from "react-icons/fi";
 import { useDeleteProperty } from "@/queries/properties";
 import {
@@ -24,9 +25,10 @@ export function DeletePropertyButton({
   onDeleted?: () => void;
 }) {
   const remove = useDeleteProperty();
+  const [open, setOpen] = useState(false);
 
   return (
-    <AlertDialog>
+    <AlertDialog open={open} onOpenChange={(next) => !remove.isPending && setOpen(next)}>
       <AlertDialogTrigger
         title="Delete Property"
         aria-label={`Delete ${name}`}
@@ -38,16 +40,26 @@ export function DeletePropertyButton({
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this property?</AlertDialogTitle>
           <AlertDialogDescription>
-            &ldquo;{name}&rdquo; will be removed from the listings. This can&apos;t be undone here.
+            &ldquo;{name}&rdquo; will be removed from the public listings and the admin list.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={remove.isPending}>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            onClick={() => remove.mutate(id, { onSuccess: onDeleted })}
+            disabled={remove.isPending}
+            onClick={(event) => {
+              // Stay open until the delete finishes, so a failure isn't silently hidden
+              event.preventDefault();
+              remove.mutate(id, {
+                onSuccess: () => {
+                  setOpen(false);
+                  onDeleted?.();
+                },
+              });
+            }}
             className="bg-destructive text-white hover:bg-destructive/90"
           >
-            Delete
+            {remove.isPending ? "Deleting..." : "Delete"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

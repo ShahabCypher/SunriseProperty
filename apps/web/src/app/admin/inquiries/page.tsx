@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { FiCheck, FiMail, FiPhone, FiRotateCcw } from "react-icons/fi";
 import type { Inquiry } from "@sunrise/shared";
 import { cn } from "cn";
@@ -17,9 +19,28 @@ const FILTERS = [
   { value: "all", label: "All" },
 ];
 
-export default function AdminInquiries() {
-  const [status, setStatus] = useState("new");
-  const [page, setPage] = useState(1);
+export default function AdminInquiriesPage() {
+  // useSearchParams needs a Suspense boundary for the static build
+  return (
+    <Suspense fallback={<AdminLoadingState message="Loading inquiries..." />}>
+      <AdminInquiries />
+    </Suspense>
+  );
+}
+
+// Filter and page live in the URL, so a reload or Back keeps the same view
+function AdminInquiries() {
+  const searchParams = useSearchParams();
+  const status = searchParams.get("status") || "new";
+  const page = Number(searchParams.get("page")) || 1;
+  const setView = (next: { status?: string; page?: number }) => {
+    const params = new URLSearchParams();
+    const nextStatus = next.status ?? status;
+    if (nextStatus !== "new") params.set("status", nextStatus);
+    if (next.page && next.page > 1) params.set("page", String(next.page));
+    const search = params.toString();
+    window.history.pushState(null, "", search ? `?${search}` : window.location.pathname);
+  };
   const { data, isPending, isFetching, error } = useInquiries({ status, page, limit: 20 });
   const updateStatus = useUpdateInquiryStatus();
 
@@ -47,10 +68,7 @@ export default function AdminInquiries() {
               key={f.value}
               type="button"
               aria-pressed={status === f.value}
-              onClick={() => {
-                setStatus(f.value);
-                setPage(1);
-              }}
+              onClick={() => setView({ status: f.value })}
               className={cn(
                 "px-4 py-2 text-sm font-medium transition-colors",
                 status === f.value
@@ -142,7 +160,13 @@ export default function AdminInquiries() {
                 )}
                 {inq.property && (
                   <span className="text-medium-gray">
-                    Property: {inq.property.name}
+                    Property:{" "}
+                    <Link
+                      href={`/admin/properties/${inq.property._id}/view`}
+                      className="font-medium text-gold-text hover:underline"
+                    >
+                      {inq.property.name}
+                    </Link>
                     {inq.property.location?.city && `, ${inq.property.location.city}`}
                   </span>
                 )}
@@ -162,7 +186,7 @@ export default function AdminInquiries() {
           <Button
             variant="outline"
             disabled={!pagination.hasPrevPage || isFetching}
-            onClick={() => setPage((p) => p - 1)}
+            onClick={() => setView({ page: page - 1 })}
           >
             Previous
           </Button>
@@ -172,7 +196,7 @@ export default function AdminInquiries() {
           <Button
             variant="outline"
             disabled={!pagination.hasNextPage || isFetching}
-            onClick={() => setPage((p) => p + 1)}
+            onClick={() => setView({ page: page + 1 })}
           >
             Next
           </Button>
