@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { PROPERTY_TYPES } from "@sunrise/shared";
 import { capitalize } from "@/lib/format";
+import { CITIES } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -50,9 +51,11 @@ export function SearchForm() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ANY}>All Cities</SelectItem>
-                <SelectItem value="Miami">🏖️ Miami, FL</SelectItem>
-                <SelectItem value="Los Angeles">🌴 Los Angeles, CA</SelectItem>
-                <SelectItem value="Dubai">🏝️ Dubai, UAE</SelectItem>
+                {CITIES.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

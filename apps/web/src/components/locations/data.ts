@@ -13,35 +13,6 @@ export type Location = {
 // highlights were never shown, so they are not carried over
 export const LOCATIONS: Location[] = [
   {
-    id: 1,
-    name: "Los Angeles",
-    country: "United States",
-    tagline: "Where Dreams Meet the Pacific",
-    image: "/images/los-angeles.webp",
-    description:
-      "Experience the glamour of Hollywood and the serenity of Malibu beaches. Los Angeles offers year-round perfect weather, world-class entertainment, and stunning oceanfront properties.",
-    stats: {
-      averagePrice: "$2.8M",
-      properties: "150+",
-      appreciation: "+12%",
-      roi: "8.5%",
-    },
-    features: [
-      "Beverly Hills luxury estates",
-      "Malibu beachfront homes",
-      "Hollywood Hills modern villas",
-      "Santa Monica coastal condos",
-      "Venice Beach lofts",
-    ],
-    whyChoose: [
-      "Consistent property value appreciation",
-      "Strong rental market demand",
-      "World-class dining and entertainment",
-      "Premier educational institutions",
-      "Diverse cultural attractions",
-    ],
-  },
-  {
     id: 2,
     name: "Dubai",
     country: "United Arab Emirates",
@@ -68,6 +39,35 @@ export const LOCATIONS: Location[] = [
       "World-class infrastructure",
       "High rental yields",
       "Strategic investment location",
+    ],
+  },
+  {
+    id: 1,
+    name: "Los Angeles",
+    country: "United States",
+    tagline: "Where Dreams Meet the Pacific",
+    image: "/images/los-angeles.webp",
+    description:
+      "Experience the glamour of Hollywood and the serenity of Malibu beaches. Los Angeles offers year-round perfect weather, world-class entertainment, and stunning oceanfront properties.",
+    stats: {
+      averagePrice: "$2.8M",
+      properties: "150+",
+      appreciation: "+12%",
+      roi: "8.5%",
+    },
+    features: [
+      "Beverly Hills luxury estates",
+      "Malibu beachfront homes",
+      "Hollywood Hills modern villas",
+      "Santa Monica coastal condos",
+      "Venice Beach lofts",
+    ],
+    whyChoose: [
+      "Consistent property value appreciation",
+      "Strong rental market demand",
+      "World-class dining and entertainment",
+      "Premier educational institutions",
+      "Diverse cultural attractions",
     ],
   },
   {

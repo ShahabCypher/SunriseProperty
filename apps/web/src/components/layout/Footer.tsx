@@ -1,19 +1,15 @@
 import Link from "next/link";
 import { MdOutlineMail, MdOutlineSmartphone } from "react-icons/md";
 import { CiGlobe } from "react-icons/ci";
-
-const MARKETS = [
-  { city: "Dubai", label: "🏝️ Dubai Properties" },
-  { city: "Los Angeles", label: "🌴 Los Angeles Properties" },
-  { city: "Miami", label: "🏖️ Miami Properties" },
-];
+import { CITIES, CONTACT, NAV_LINKS } from "@/lib/site";
 
 const headingClass = "text-main-gold text-2xl font-display font-medium";
+const linkClass = "inline-block text-gray-300 transition-colors hover:text-main-gold";
 
 export function Footer() {
   return (
     <footer className="bg-primary-dark pt-16 pb-10">
-      <div className="container mx-auto grid gap-12 px-6 sm:px-8 md:grid-cols-3">
+      <div className="container mx-auto grid gap-12 px-6 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
         <div>
           <h2 className={headingClass}>Sunrise Property</h2>
           <p className="mt-5 max-w-sm text-gray-300">
@@ -21,21 +17,28 @@ export function Footer() {
             luxury real estate across Dubai, Los Angeles, and Miami&apos;s most prestigious
             waterfront communities.
           </p>
-          <p className="mt-5 font-display text-lg text-main-gold">
-            🏆 Luxury Real Estate Excellence Award 2024
-          </p>
         </div>
+
+        <nav aria-label="Footer">
+          <h2 className={headingClass}>Explore</h2>
+          <ul className="mt-5 flex flex-col gap-2">
+            {NAV_LINKS.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href} className={linkClass}>
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <nav aria-label="Luxury markets">
           <h2 className={headingClass}>Luxury Markets</h2>
           <ul className="mt-5 flex flex-col gap-2">
-            {MARKETS.map(({ city, label }) => (
+            {CITIES.map((city) => (
               <li key={city}>
-                <Link
-                  href={`/properties?city=${encodeURIComponent(city)}`}
-                  className="inline-block text-gray-300 transition-all duration-300 hover:translate-x-2 hover:text-main-gold"
-                >
-                  {label}
+                <Link href={`/properties?city=${encodeURIComponent(city)}`} className={linkClass}>
+                  {city} Properties
                 </Link>
               </li>
             ))}
@@ -47,22 +50,24 @@ export function Footer() {
           <ul className="mt-5 flex flex-col gap-3 text-gray-300">
             <li>
               <a
-                href="mailto:contact@sunriseproperty.com"
+                href={`mailto:${CONTACT.email}`}
                 className="inline-flex items-center gap-2 break-all transition-colors hover:text-main-gold"
               >
                 <MdOutlineMail className="flex-shrink-0 text-xl" aria-hidden="true" />
-                contact@sunriseproperty.com
+                {CONTACT.email}
               </a>
             </li>
-            <li>
-              <a
-                href="tel:+15550001111"
-                className="inline-flex items-center gap-2 transition-colors hover:text-main-gold"
-              >
-                <MdOutlineSmartphone className="flex-shrink-0 text-xl" aria-hidden="true" />
-                +1 555-000-1111
-              </a>
-            </li>
+            {CONTACT.phones.map(({ label, tel }) => (
+              <li key={tel}>
+                <a
+                  href={`tel:${tel}`}
+                  className="inline-flex items-center gap-2 transition-colors hover:text-main-gold"
+                >
+                  <MdOutlineSmartphone className="flex-shrink-0 text-xl" aria-hidden="true" />
+                  {label}
+                </a>
+              </li>
+            ))}
             <li className="inline-flex items-center gap-2">
               <CiGlobe className="flex-shrink-0 text-xl" aria-hidden="true" />
               Available 24/7 Worldwide
@@ -70,7 +75,7 @@ export function Footer() {
           </ul>
           <Link
             href="/contact"
-            className="mt-6 inline-block rounded-full border border-main-gold/60 px-5 py-2 text-main-gold transition-colors hover:bg-main-gold hover:text-primary-dark"
+            className="mt-6 inline-block rounded-md border-2 border-main-gold px-5 py-2 text-main-gold transition-colors hover:bg-main-gold hover:text-primary-dark"
           >
             Send us a message
           </Link>

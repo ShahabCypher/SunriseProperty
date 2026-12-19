@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FiClock, FiGlobe, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 import { FaBuilding } from "react-icons/fa";
 import { OBJECT_ID } from "@sunrise/shared";
+import { CONTACT, STATS } from "@/lib/site";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
@@ -16,14 +17,14 @@ const CONTACT_INFO = [
   {
     Icon: FiPhone,
     title: "Phone",
-    details: ["+971 4 123 4567", "+1 (555) 123-4567"],
+    details: CONTACT.phones.map((p) => p.label),
     description: "Available 24/7 for urgent inquiries",
   },
   {
     Icon: FiMail,
     title: "Email",
-    details: ["info@sunriseproperty.com", "luxury@sunriseproperty.com"],
-    description: "We respond within 2 hours",
+    details: [CONTACT.email, CONTACT.salesEmail],
+    description: `We respond ${CONTACT.replyTime}`,
   },
   {
     Icon: FiGlobe,
@@ -65,9 +66,9 @@ const OFFICES = [
 ];
 
 const ABOUT_STATS = [
-  { value: "15+", label: "Years of Excellence" },
-  { value: "$2B+", label: "Properties Sold" },
-  { value: "98%", label: "Client Satisfaction" },
+  { value: `${STATS.years}+`, label: "Years of Excellence" },
+  { value: `$${STATS.soldBillions}B+`, label: "Properties Sold" },
+  { value: `${STATS.satisfaction}%`, label: "Client Satisfaction" },
 ];
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };

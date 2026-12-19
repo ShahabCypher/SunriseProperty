@@ -7,6 +7,7 @@ import { FiChevronDown, FiLogOut, FiMenu, FiSettings } from "react-icons/fi";
 
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
+import { NAV_LINKS } from "@/lib/site";
 import { isStaff, useAuth } from "@/stores/auth";
 import {
   DropdownMenu,
@@ -17,13 +18,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-
-const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/properties", label: "Properties" },
-  { href: "/locations", label: "Locations" },
-  { href: "/contact", label: "Contact" },
-];
 
 const mobileButton = (variant: "gold" | "default") =>
   cn(buttonVariants({ variant, size: "xl" }), "w-full");

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { FiSend } from "react-icons/fi";
 import { inquirySchema } from "@sunrise/shared";
 import { getErrorMessage } from "@/lib/errors";
+import { CONTACT } from "@/lib/site";
 import { inquiryService } from "@/services/inquiries";
 import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
@@ -55,7 +56,7 @@ export function ContactForm({ subject = "", property }: Props) {
     try {
       await inquiryService.submit({ ...values, property: property?.id });
       toast.success("Thank you! Your message has been sent.", {
-        description: "We'll get back to you within 2 hours.",
+        description: `We'll get back to you ${CONTACT.replyTime}.`,
       });
       reset(empty);
     } catch (error) {

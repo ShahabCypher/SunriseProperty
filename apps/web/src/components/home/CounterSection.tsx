@@ -1,6 +1,7 @@
 "use client";
 
 import CountUp from "react-countup";
+import { STATS } from "@/lib/site";
 
 export function CounterSection() {
   // Jump straight to the final numbers when the OS asks for reduced motion (only timing changes, so SSR markup matches)
@@ -8,24 +9,23 @@ export function CounterSection() {
     typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stats = [
     {
-      end: 2.8,
+      end: STATS.soldBillions,
       suffix: "B+",
       prefix: "$",
-      decimals: 1,
       label: "Luxury Properties Sold",
     },
     {
-      end: 1200,
+      end: STATS.clients,
       suffix: "+",
       label: "Elite Clients Served",
     },
     {
-      end: 150,
+      end: STATS.specialists,
       suffix: "+",
       label: "Luxury Specialists",
     },
     {
-      end: 15,
+      end: STATS.years,
       suffix: "+",
       label: "Years Excellence",
     },
@@ -44,8 +44,6 @@ export function CounterSection() {
                 <CountUp
                   end={stat.end}
                   duration={reduceMotion ? 0 : 2}
-                  decimals={stat.decimals || 0}
-                  decimal="."
                   prefix={stat.prefix || ""}
                   suffix={stat.suffix}
                   enableScrollSpy={true}

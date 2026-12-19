@@ -8,6 +8,7 @@ import { FiGrid, FiHome, FiList, FiMapPin, FiSearch } from "react-icons/fi";
 import { PROPERTY_TYPES, type Property } from "@sunrise/shared";
 import { cn } from "cn";
 import { capitalize } from "@/lib/format";
+import { CITIES } from "@/lib/site";
 import { propertyService, type PropertyList } from "@/services/properties";
 import {
   Select,
@@ -21,7 +22,6 @@ import { PropertyDialog } from "./PropertyDialog";
 import { PAGE_SIZE, SORT_DEFAULTS } from "./query";
 import { buttonVariants } from "@/components/ui/button";
 
-const CITIES = ["Dubai", "Los Angeles", "Miami"];
 // Radix Select has no empty value, so "any" stands for "no filter"
 const ANY = "any";
 // Typed fields wait for a pause before updating the URL (and the results)

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FiAward, FiShield, FiStar, FiSun, FiTrendingUp, FiWifi } from "react-icons/fi";
+import { STATS } from "@/lib/site";
 import { LocationsGrid } from "@/components/locations/LocationsGrid";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -37,7 +38,7 @@ const WHY_US = [
   {
     Icon: FiAward,
     title: "Local Expertise",
-    text: "15+ years specializing in luxury coastal properties",
+    text: `${STATS.years}+ years specializing in luxury coastal properties`,
   },
   {
     Icon: FiWifi,
@@ -47,7 +48,7 @@ const WHY_US = [
   {
     Icon: FiShield,
     title: "Proven Results",
-    text: "$2B+ in successful coastal property transactions",
+    text: `$${STATS.soldBillions}B+ in successful coastal property transactions`,
   },
   {
     Icon: FiStar,
