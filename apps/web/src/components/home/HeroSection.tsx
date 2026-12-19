@@ -12,7 +12,7 @@ export function HeroSection({ images }: { images: string[] }) {
           <div className="mx-5 mt-16 flex flex-col items-center text-center text-shadow-[0_2px_6px_rgb(0_0_0/0.35),0_0_8px_rgb(255_255_255/0.6),0_0_24px_rgb(255_255_255/0.45)] md:m-0 md:w-3/4">
             <h1 className="font-display text-4xl font-extrabold text-pure-white md:text-6xl">
               Discover{" "}
-              <span className="bg-gradient-to-r from-main-gold to-light-gold bg-clip-text text-transparent text-shadow-none drop-shadow-[0_0_12px_rgb(212_175_55/0.6)]">
+              <span className="bg-gradient-to-r from-main-gold to-light-gold bg-clip-text text-transparent text-shadow-none drop-shadow-[0_0_8px_rgb(255_255_255/0.6)]">
                 Luxury
               </span>{" "}
               Coastal Properties
