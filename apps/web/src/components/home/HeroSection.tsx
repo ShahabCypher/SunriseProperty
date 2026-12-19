@@ -9,15 +9,15 @@ export function HeroSection({ images }: { images: string[] }) {
         {/* Dark scrim keeps the white text readable without hiding the photos */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/20 to-black/50" aria-hidden="true" />
         <div className="relative container mx-auto flex h-full flex-col items-center md:justify-center">
-          <div className="mx-5 mt-16 flex flex-col items-center text-center text-shadow-lg/30 md:m-0 md:w-3/4">
-            <h1 className="font-display text-4xl font-extrabold text-pure-white text-shadow-[0_1px_2px_rgb(0_0_0/0.3),0_3px_2px_rgb(0_0_0/0.3),0_4px_8px_rgb(0_0_0/0.3),0_0_24px_rgb(255_255_255/0.5)] md:text-6xl">
+          <div className="mx-5 mt-16 flex flex-col items-center text-center text-shadow-[0_2px_6px_rgb(0_0_0/0.35),0_0_8px_rgb(255_255_255/0.6),0_0_24px_rgb(255_255_255/0.45)] md:m-0 md:w-3/4">
+            <h1 className="font-display text-4xl font-extrabold text-pure-white md:text-6xl">
               Discover{" "}
-              <span className="bg-gradient-to-r from-main-gold to-light-gold bg-clip-text text-transparent text-shadow-none">
+              <span className="bg-gradient-to-r from-main-gold to-light-gold bg-clip-text text-transparent text-shadow-none drop-shadow-[0_0_12px_rgb(212_175_55/0.6)]">
                 Luxury
               </span>{" "}
               Coastal Properties
             </h1>
-            <p className="mt-5 text-xl font-light text-pure-white text-shadow-md/50 md:text-2xl">
+            <p className="mt-5 text-xl font-light text-pure-white md:text-2xl">
               Waterfront living, curated by Sunrise Properties
             </p>
           </div>
