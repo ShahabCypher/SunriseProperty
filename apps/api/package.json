@@ -1,5 +1,5 @@
 {
-  "name": "sunriseproperty-backend",
+  "name": "api",
   "version": "1.0.0",
   "description": "Sunrise Property Backend",
   "main": "src/server.js",
