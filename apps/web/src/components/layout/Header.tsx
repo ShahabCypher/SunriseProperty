@@ -67,8 +67,11 @@ function HeaderView({ search }: { search: string }) {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between sm:h-20">
           {/* Logo */}
-          <div className="flex-shrink-0 bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text font-display text-xl font-extrabold text-transparent drop-shadow-[0_0_5px_rgba(0,0,0,0.1)] sm:text-2xl lg:text-3xl xl:text-4xl">
-            <Link href="/" className="block">
+          <div className="flex-shrink-0 md:flex-1">
+            <Link
+              href="/"
+              className="inline-block bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text font-display text-xl font-extrabold text-transparent drop-shadow-[0_0_5px_rgba(0,0,0,0.1)] sm:text-2xl lg:text-3xl xl:text-4xl"
+            >
               <span className="hidden sm:inline">Sunrise Property</span>
               <span className="sm:hidden">Sunrise</span>
             </Link>
@@ -94,7 +97,7 @@ function HeaderView({ search }: { search: string }) {
           </nav>
 
           {/* Desktop Authentication */}
-          <div className="hidden items-center space-x-3 md:flex">
+          <div className="hidden items-center justify-end space-x-3 md:flex md:flex-1">
             {!initialized ? (
               <div className="h-9 w-24 animate-pulse rounded-md bg-gray-200" />
             ) : isAuthenticated ? (
