@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { PropertyMap } from "./PropertyMapLazy";
+import { buttonVariants } from "@/components/ui/button";
 
 type Props = { property: Property | null; onClose: () => void };
 
@@ -216,7 +217,7 @@ function PropertyDetails({ property }: { property: Property }) {
           </div>
         )}
 
-        <div className="mb-5 rounded-lg bg-gradient-to-r from-ocean-blue to-teal-turquoise p-4 text-pure-white sm:mb-0 sm:p-6">
+        <div className="mb-5 rounded-lg bg-primary-dark p-4 text-pure-white sm:mb-0 sm:p-6">
           <h3 className="mb-2 text-lg font-semibold sm:text-xl">Interested in this property?</h3>
           <p className="mb-4 text-sm sm:text-base">
             Contact our expert team to schedule a viewing or get more information.
@@ -224,13 +225,13 @@ function PropertyDetails({ property }: { property: Property }) {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href={contactHref(property, "Viewing request")}
-              className="rounded-lg bg-main-gold px-4 py-2 text-center text-sm font-medium text-primary-dark transition-colors hover:bg-light-gold sm:px-6 sm:py-3 sm:text-base"
+              className={buttonVariants({ size: "xl" })}
             >
               Schedule Viewing
             </Link>
             <Link
               href={contactHref(property, "Information request")}
-              className="rounded-lg bg-overlay-white px-4 py-2 text-center text-sm font-medium text-primary-dark transition-colors hover:bg-white sm:px-6 sm:py-3 sm:text-base"
+              className={buttonVariants({ variant: "secondary", size: "xl" })}
             >
               Request Info
             </Link>

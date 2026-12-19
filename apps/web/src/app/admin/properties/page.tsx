@@ -11,6 +11,7 @@ import { useAdminProperties } from "@/queries/properties";
 import { AdminPropertyCard } from "@/components/admin/AdminPropertyCard";
 import { PropertyActions } from "@/components/admin/PropertyActions";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -40,9 +41,6 @@ const DEFAULT_FILTERS = {
   page: 1,
   limit: 12,
 };
-
-const goldButton =
-  "flex items-center px-4 py-2 bg-main-gold text-primary-dark rounded-lg hover:bg-light-gold transition-colors";
 
 export default function AdminProperties() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
@@ -88,8 +86,8 @@ export default function AdminProperties() {
             Manage all property listings ({pagination?.totalCount ?? 0} total)
           </p>
         </div>
-        <Link href="/admin/properties/create" className={goldButton}>
-          <FiPlus className="mr-2 h-4 w-4" />
+        <Link href="/admin/properties/create" className={buttonVariants()}>
+          <FiPlus />
           Add Property
         </Link>
       </div>
@@ -230,8 +228,8 @@ export default function AdminProperties() {
               ? "Try adjusting your filters to see more results."
               : "Get started by adding your first property."}
           </p>
-          <Link href="/admin/properties/create" className={cn(goldButton, "inline-flex")}>
-            <FiPlus className="mr-2 h-4 w-4" />
+          <Link href="/admin/properties/create" className={buttonVariants()}>
+            <FiPlus />
             Add Property
           </Link>
         </div>

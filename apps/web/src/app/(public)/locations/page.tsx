@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FiAward, FiShield, FiStar, FiSun, FiTrendingUp, FiWifi } from "react-icons/fi";
 import * as motion from "motion/react-client";
 import { LocationsGrid } from "@/components/locations/LocationsGrid";
+import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Locations",
@@ -64,7 +65,7 @@ export default function LocationsPage() {
       transition={{ duration: 0.3, ease: "easeIn" }}
       className="min-h-screen bg-off-white"
     >
-      <div className="bg-gradient-to-br from-ocean-blue to-teal-turquoise py-12 text-pure-white sm:py-16 lg:py-20">
+      <div className="bg-primary-dark py-12 text-pure-white sm:py-16 lg:py-20">
         <div className="container mx-auto px-4 text-center sm:px-6">
           <h1 className="mb-3 font-display text-3xl font-bold sm:mb-4 sm:text-4xl lg:text-5xl">
             Premium Coastal Destinations
@@ -129,7 +130,7 @@ export default function LocationsPage() {
         </div>
 
         <div className="text-center">
-          <div className="rounded-xl bg-gradient-to-r from-ocean-blue to-teal-turquoise p-6 text-pure-white sm:p-8">
+          <div className="rounded-xl bg-primary-dark p-6 text-pure-white sm:p-8">
             <h2 className="mb-3 font-display text-2xl font-bold sm:mb-4 sm:text-3xl">
               Ready to Invest in Paradise?
             </h2>
@@ -138,15 +139,12 @@ export default function LocationsPage() {
               these premium destinations.
             </p>
             <div className="mx-auto flex max-w-lg flex-col justify-center gap-3 sm:flex-row sm:gap-4">
-              <Link
-                href="/properties"
-                className="rounded-lg bg-main-gold px-6 py-3 text-base font-medium text-primary-dark transition-colors hover:bg-light-gold sm:px-8 sm:py-4 sm:text-lg"
-              >
+              <Link href="/properties" className={buttonVariants({ size: "xl" })}>
                 Browse All Properties
               </Link>
               <Link
                 href="/contact"
-                className="rounded-lg bg-overlay-white px-6 py-3 text-base font-medium text-primary-dark transition-colors hover:bg-white sm:px-8 sm:py-4 sm:text-lg"
+                className={buttonVariants({ variant: "secondary", size: "xl" })}
               >
                 Schedule Consultation
               </Link>

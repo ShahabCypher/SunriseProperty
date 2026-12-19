@@ -4,6 +4,7 @@ import { use } from "react";
 import Link from "next/link";
 import { FiEdit, FiMapPin, FiStar } from "react-icons/fi";
 import { formatPrice } from "@/lib/format";
+import { buttonVariants } from "@/components/ui/button";
 import { getImageSrc } from "@/lib/image";
 import { useProperty } from "@/queries/properties";
 import { AdminLoadingState } from "@/components/admin/AdminLoadingState";
@@ -37,11 +38,8 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
   return (
     <div className="space-y-6">
       <PageHeading title={property.name} subtitle="Property Details">
-        <Link
-          href={`/admin/properties/${id}/edit`}
-          className="flex shrink-0 items-center rounded-lg bg-main-gold px-4 py-2 text-primary-dark transition-colors hover:bg-light-gold"
-        >
-          <FiEdit className="mr-2 h-4 w-4" />
+        <Link href={`/admin/properties/${id}/edit`} className={buttonVariants()}>
+          <FiEdit />
           Edit Property
         </Link>
       </PageHeading>

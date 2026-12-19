@@ -42,7 +42,7 @@ export function CounterSection() {
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="group rounded-2xl bg-pure-white/50 p-6 text-center shadow-lg backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:transform hover:shadow-xl sm:p-8 lg:p-10"
+              className="rounded-2xl bg-pure-white/50 p-6 text-center shadow-lg backdrop-blur-sm sm:p-8 lg:p-10"
             >
               <div className="mb-4 sm:mb-6 lg:mb-8">
                 <CountUp
@@ -54,7 +54,7 @@ export function CounterSection() {
                   suffix={stat.suffix}
                   enableScrollSpy={true}
                   scrollSpyOnce={true}
-                  className="inline-block text-3xl font-bold text-gold-text transition-transform duration-300 group-hover:scale-110 sm:text-4xl lg:text-5xl xl:text-6xl"
+                  className="inline-block text-3xl font-bold text-gold-text sm:text-4xl lg:text-5xl xl:text-6xl"
                 />
               </div>
               <p className="text-sm leading-relaxed font-medium text-medium-gray sm:text-base lg:text-lg xl:text-xl">

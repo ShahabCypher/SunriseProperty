@@ -16,7 +16,7 @@ export function LocationCard({ location, onClick }: { location: Location; onClic
       aria-label={`About ${location.name}`}
       {...clickableProps(onClick)}
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-ocean-blue to-teal-turquoise">
+      <div className="relative aspect-[4/3] overflow-hidden bg-primary-dark">
         <Image
           src={location.image}
           alt={location.name}

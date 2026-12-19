@@ -69,11 +69,7 @@ export function SignupForm() {
         />
       </FormField>
 
-      <Button
-        type="submit"
-        disabled={isSubmitting}
-        className="h-11 w-full bg-gradient-to-r from-light-gold to-main-gold text-base"
-      >
+      <Button type="submit" disabled={isSubmitting} className="h-11 w-full text-base">
         {isSubmitting ? "Creating Account..." : "Sign Up"}
       </Button>
     </form>

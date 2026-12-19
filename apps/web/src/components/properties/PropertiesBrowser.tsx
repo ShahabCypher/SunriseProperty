@@ -19,6 +19,7 @@ import {
 import { PropertyCard } from "./PropertyCard";
 import { PropertyDialog } from "./PropertyDialog";
 import { PAGE_SIZE, SORT_DEFAULTS } from "./query";
+import { buttonVariants } from "@/components/ui/button";
 
 const CITIES = ["Dubai", "Los Angeles", "Miami"];
 // Radix Select has no empty value, so "any" stands for "no filter"
@@ -124,7 +125,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
 
   return (
     <div className="min-h-screen bg-off-white">
-      <div className="bg-gradient-to-br from-ocean-blue to-teal-turquoise py-12 text-pure-white sm:py-16 lg:py-20">
+      <div className="bg-primary-dark py-12 text-pure-white sm:py-16 lg:py-20">
         <div className="container mx-auto px-4 text-center sm:px-6">
           <h1 className="mb-3 font-display text-3xl font-bold sm:mb-4 sm:text-4xl lg:text-5xl">
             Discover Your Dream Property
@@ -301,7 +302,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
               <button
                 type="button"
                 onClick={() => refetch()}
-                className="rounded-lg bg-main-gold px-6 py-3 font-medium text-primary-dark transition-colors hover:bg-light-gold"
+                className={buttonVariants({ size: "xl" })}
               >
                 Try again
               </button>
@@ -340,15 +341,12 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="rounded-lg bg-main-gold px-6 py-3 text-sm font-medium text-primary-dark transition-colors hover:bg-light-gold sm:text-base"
+                    className={buttonVariants({ size: "xl" })}
                   >
                     Clear Filters
                   </button>
                 )}
-                <Link
-                  href="/contact"
-                  className="rounded-lg border border-main-gold bg-pure-white px-6 py-3 text-sm font-medium text-gold-text transition-colors hover:bg-main-gold hover:text-primary-dark sm:text-base"
-                >
+                <Link href="/contact" className={buttonVariants({ variant: "gold", size: "xl" })}>
                   Contact Us
                 </Link>
               </div>

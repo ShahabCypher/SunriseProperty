@@ -153,7 +153,7 @@ export function PropertyCard({ property, viewMode = "grid", onClick }: Props) {
               {property.details?.area?.value || 0} {property.details?.area?.unit}
             </span>
           </div>
-          <div className="flex items-center text-ocean-blue">
+          <div className="flex items-center text-medium-gray">
             <span className="capitalize">{property.propertyType}</span>
           </div>
         </div>

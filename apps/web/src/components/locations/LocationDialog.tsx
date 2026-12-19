@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Location } from "./data";
+import { buttonVariants } from "@/components/ui/button";
 
 type Props = { location: Location | null; onClose: () => void };
 
@@ -42,7 +43,7 @@ function LocationDetails({ location }: { location: Location }) {
 
   return (
     <>
-      <div className="relative h-48 overflow-hidden bg-gradient-to-br from-ocean-blue to-teal-turquoise sm:h-64">
+      <div className="relative h-48 overflow-hidden bg-primary-dark sm:h-64">
         <Image
           src={location.image}
           alt={location.name}
@@ -100,7 +101,7 @@ function LocationDetails({ location }: { location: Location }) {
           </div>
         ))}
 
-        <div className="rounded-lg bg-gradient-to-r from-ocean-blue to-teal-turquoise p-4 text-pure-white sm:p-6">
+        <div className="rounded-lg bg-primary-dark p-4 text-pure-white sm:p-6">
           <h3 className="mb-2 text-lg font-semibold sm:text-xl">
             Ready to Invest in {location.name}?
           </h3>
@@ -110,14 +111,11 @@ function LocationDetails({ location }: { location: Location }) {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href={`/properties?city=${encodeURIComponent(location.name)}`}
-              className="rounded-lg bg-main-gold px-4 py-2 text-center text-sm font-medium text-primary-dark transition-colors hover:bg-light-gold sm:px-6 sm:py-3 sm:text-base"
+              className={buttonVariants({ size: "xl" })}
             >
               View Properties
             </Link>
-            <Link
-              href="/contact"
-              className="rounded-lg bg-overlay-white px-4 py-2 text-center text-sm font-medium text-primary-dark transition-colors hover:bg-white sm:px-6 sm:py-3 sm:text-base"
-            >
+            <Link href="/contact" className={buttonVariants({ variant: "secondary", size: "xl" })}>
               Schedule Consultation
             </Link>
           </div>

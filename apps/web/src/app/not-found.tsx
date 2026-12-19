@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cn } from "cn";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -7,10 +9,7 @@ export default function NotFound() {
       <h1 className="font-display text-3xl font-bold text-primary-dark sm:text-4xl">
         This page doesn&apos;t exist
       </h1>
-      <Link
-        href="/"
-        className="mt-2 rounded-full bg-gradient-to-r from-light-gold to-main-gold px-6 py-3 font-medium text-primary-dark transition-shadow hover:shadow-lg"
-      >
+      <Link href="/" className={cn(buttonVariants({ size: "xl" }), "mt-2")}>
         Back to home
       </Link>
     </main>

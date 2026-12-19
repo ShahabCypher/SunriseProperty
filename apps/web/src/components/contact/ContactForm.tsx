@@ -166,11 +166,7 @@ export function ContactForm({ subject = "", property }: Props) {
           />
         </FormField>
 
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className="h-14 w-full rounded-xl bg-main-gold text-base font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl lg:text-lg"
-        >
+        <Button type="submit" disabled={isSubmitting} size="xl" className="w-full">
           {isSubmitting ? (
             "Sending..."
           ) : (

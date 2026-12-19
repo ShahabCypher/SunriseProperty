@@ -5,6 +5,8 @@ import { FaBuilding } from "react-icons/fa";
 import * as motion from "motion/react-client";
 import { OBJECT_ID } from "@sunrise/shared";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { cn } from "cn";
+import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -86,7 +88,7 @@ export default async function ContactPage({ searchParams }: Props) {
       transition={{ duration: 0.3, ease: "easeIn" }}
       className="min-h-screen bg-off-white"
     >
-      <div className="relative overflow-hidden bg-gradient-to-br from-ocean-blue to-teal-turquoise py-16 text-pure-white sm:py-20 lg:py-24">
+      <div className="relative overflow-hidden bg-primary-dark py-16 text-pure-white sm:py-20 lg:py-24">
         <div className="absolute inset-0 bg-black/10" />
         <div className="relative z-10 container mx-auto px-4 text-center sm:px-6 lg:px-8">
           <h1 className="mb-4 animate-fade-in font-display text-3xl font-bold sm:mb-6 sm:text-4xl md:text-5xl lg:text-6xl">
@@ -96,10 +98,7 @@ export default async function ContactPage({ searchParams }: Props) {
             Connect with our luxury property experts. We&apos;re here to help you find your perfect
             coastal investment.
           </p>
-          <a
-            href="#contact-form"
-            className="mt-8 inline-block transform rounded-full bg-main-gold px-6 py-3 font-semibold text-primary-dark shadow-[0_0_10px_rgba(0,0,0,0.1)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-light-gold hover:shadow-xl sm:mt-10 sm:px-8 sm:py-4"
-          >
+          <a href="#contact-form" className={cn(buttonVariants({ size: "xl" }), "mt-8")}>
             Start Conversation
           </a>
         </div>
@@ -110,9 +109,9 @@ export default async function ContactPage({ searchParams }: Props) {
           {CONTACT_INFO.map(({ Icon, title, details, description }) => (
             <div
               key={title}
-              className="group rounded-2xl bg-pure-white p-6 text-center shadow-[0_0_10px_rgba(0,0,0,0.1)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-8 lg:p-10"
+              className="rounded-2xl bg-pure-white p-6 text-center shadow-[0_0_10px_rgba(0,0,0,0.1)] sm:p-8 lg:p-10"
             >
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-main-gold transition-transform duration-300 group-hover:scale-110 sm:mb-6 sm:h-16 sm:w-16 lg:h-20 lg:w-20">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-main-gold sm:mb-6 sm:h-16 sm:w-16 lg:h-20 lg:w-20">
                 <Icon className="h-6 w-6 text-primary-dark sm:h-8 sm:w-8 lg:h-10 lg:w-10" />
               </div>
               <h3 className="mb-3 text-lg font-semibold text-primary-dark sm:mb-4 sm:text-xl lg:text-2xl">
@@ -147,7 +146,7 @@ export default async function ContactPage({ searchParams }: Props) {
               {OFFICES.map((office) => (
                 <div
                   key={office.city}
-                  className="rounded-2xl border border-gray-100 bg-pure-white p-6 shadow-[0_0_10px_rgba(0,0,0,0.1)] transition-all duration-300 hover:shadow-xl sm:p-8"
+                  className="rounded-2xl border border-gray-100 bg-pure-white p-6 shadow-[0_0_10px_rgba(0,0,0,0.1)] sm:p-8"
                 >
                   <div className="mb-4 sm:mb-6">
                     <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-primary-dark sm:text-xl lg:text-2xl">
@@ -198,8 +197,8 @@ export default async function ContactPage({ searchParams }: Props) {
           </h2>
           <div className="mb-8 grid grid-cols-1 gap-8 text-center sm:mb-10 sm:grid-cols-3 sm:gap-10 lg:mb-12 lg:gap-12">
             {ABOUT_STATS.map(({ value, label }) => (
-              <div key={label} className="group">
-                <div className="mb-3 text-4xl font-bold text-gold-text transition-transform duration-300 group-hover:scale-110 sm:mb-4 sm:text-5xl lg:text-6xl">
+              <div key={label}>
+                <div className="mb-3 text-4xl font-bold text-gold-text sm:mb-4 sm:text-5xl lg:text-6xl">
                   {value}
                 </div>
                 <div className="text-sm font-medium text-medium-gray sm:text-base lg:text-lg">
@@ -218,7 +217,7 @@ export default async function ContactPage({ searchParams }: Props) {
           </p>
         </div>
 
-        <div className="relative mt-16 overflow-hidden rounded-2xl bg-gradient-to-r from-ocean-blue to-teal-turquoise p-8 text-center text-pure-white sm:mt-20 sm:p-10 lg:mt-24 lg:p-12">
+        <div className="relative mt-16 overflow-hidden rounded-2xl bg-primary-dark p-8 text-center text-pure-white sm:mt-20 sm:p-10 lg:mt-24 lg:p-12">
           <div className="absolute inset-0 bg-black/10" />
           <div className="relative z-10">
             <h2 className="mb-4 font-display text-2xl font-bold sm:mb-6 sm:text-3xl lg:text-4xl">
@@ -228,15 +227,12 @@ export default async function ContactPage({ searchParams }: Props) {
               Schedule a consultation with our experts or browse our exclusive property portfolio.
             </p>
             <div className="mx-auto flex max-w-md flex-col justify-center gap-4 sm:flex-row sm:gap-6">
-              <Link
-                href="/properties"
-                className="rounded-xl bg-main-gold px-6 py-3 text-sm font-semibold text-primary-dark transition-all duration-300 hover:-translate-y-0.5 hover:bg-light-gold hover:shadow-xl sm:px-8 sm:py-4 sm:text-base lg:text-lg"
-              >
+              <Link href="/properties" className={buttonVariants({ size: "xl" })}>
                 Browse Properties
               </Link>
               <a
                 href="#contact-form"
-                className="rounded-xl bg-white/90 px-6 py-3 text-sm font-semibold text-primary-dark transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-xl sm:px-8 sm:py-4 sm:text-base lg:text-lg"
+                className={buttonVariants({ variant: "secondary", size: "xl" })}
               >
                 Schedule Consultation
               </a>

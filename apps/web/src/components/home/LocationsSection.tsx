@@ -25,7 +25,7 @@ export function LocationsSection() {
             Markets
           </h2>
 
-          <p className="mx-auto mt-4 max-w-2xl font-serif text-sm leading-relaxed text-light-gray sm:mt-6 sm:text-base lg:mt-8 lg:text-lg">
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-light-gray sm:mt-6 sm:text-base lg:mt-8 lg:text-lg">
             Explore the world&apos;s most prestigious waterfront communities where luxury meets
             lifestyle
           </p>

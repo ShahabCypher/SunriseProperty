@@ -7,6 +7,7 @@ import { FiChevronDown, FiLogOut, FiMenu, FiSettings } from "react-icons/fi";
 import { motion } from "motion/react";
 
 import { cn } from "cn";
+import { buttonVariants } from "@/components/ui/button";
 import { isStaff, useAuth } from "@/stores/auth";
 import {
   DropdownMenu,
@@ -25,10 +26,8 @@ const NAV_LINKS = [
   { href: "/contact", label: "Contact" },
 ];
 
-const outlineButton =
-  "text-xs lg:text-sm text-gold-text border-2 border-light-gold px-3 lg:px-4 py-2 lg:py-2.5 rounded-full hover:bg-gradient-to-r hover:from-light-gold hover:to-main-gold hover:text-primary-dark transform hover:-translate-y-0.5 transition-all duration-300 ease-in-out";
-const goldButton =
-  "text-xs lg:text-sm bg-gradient-to-r from-light-gold to-main-gold text-primary-dark px-3 lg:px-4 py-2 lg:py-2.5 rounded-full transform hover:-translate-y-0.5 transition-all duration-300 ease-in-out hover:shadow-lg";
+const mobileButton = (variant: "gold" | "default") =>
+  cn(buttonVariants({ variant, size: "xl" }), "w-full");
 
 // Static pages render the header without the query string; the client fills it in
 export function Header() {
@@ -107,11 +106,11 @@ function HeaderView({ search }: { search: string }) {
           {/* Desktop Authentication */}
           <div className="hidden items-center space-x-3 md:flex">
             {!initialized ? (
-              <div className="h-8 w-20 animate-pulse rounded-full bg-gray-200 lg:h-10 lg:w-24" />
+              <div className="h-9 w-24 animate-pulse rounded-md bg-gray-200" />
             ) : isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  className={cn(outlineButton, "flex max-w-48 items-center gap-1")}
+                  className={cn(buttonVariants({ variant: "gold" }), "max-w-48")}
                 >
                   <span className="truncate">{user?.name}</span>
                   <FiChevronDown className="h-4 w-4 flex-shrink-0" />
@@ -136,10 +135,13 @@ function HeaderView({ search }: { search: string }) {
               </DropdownMenu>
             ) : (
               <div className="flex items-center space-x-2 lg:space-x-3">
-                <Link href={`/auth/signin?from=${from}`} className={outlineButton}>
+                <Link
+                  href={`/auth/signin?from=${from}`}
+                  className={buttonVariants({ variant: "gold" })}
+                >
                   Sign In
                 </Link>
-                <Link href={`/auth/signup?from=${from}`} className={goldButton}>
+                <Link href={`/auth/signup?from=${from}`} className={buttonVariants()}>
                   Sign Up
                 </Link>
               </div>
@@ -189,17 +191,13 @@ function HeaderView({ search }: { search: string }) {
                       <Link
                         href="/admin"
                         onClick={() => setIsMenuOpen(false)}
-                        className="flex items-center justify-center rounded-lg border-2 border-light-gold px-4 py-3 text-gold-text transition-all duration-300 hover:bg-gradient-to-r hover:from-light-gold hover:to-main-gold hover:text-primary-dark"
+                        className={mobileButton("gold")}
                       >
-                        <FiSettings className="mr-2 h-4 w-4" />
+                        <FiSettings />
                         Admin Panel
                       </Link>
                     )}
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="w-full rounded-lg border-2 border-light-gold px-4 py-3 text-gold-text transition-all duration-300 hover:bg-gradient-to-r hover:from-light-gold hover:to-main-gold hover:text-primary-dark"
-                    >
+                    <button type="button" onClick={handleLogout} className={mobileButton("gold")}>
                       Logout
                     </button>
                   </>
@@ -208,14 +206,14 @@ function HeaderView({ search }: { search: string }) {
                     <Link
                       href={`/auth/signin?from=${from}`}
                       onClick={() => setIsMenuOpen(false)}
-                      className="block rounded-lg border-2 border-light-gold px-4 py-3 text-center text-gold-text transition-all duration-300 hover:bg-gradient-to-r hover:from-light-gold hover:to-main-gold hover:text-primary-dark"
+                      className={mobileButton("gold")}
                     >
                       Sign In
                     </Link>
                     <Link
                       href={`/auth/signup?from=${from}`}
                       onClick={() => setIsMenuOpen(false)}
-                      className="block rounded-lg bg-gradient-to-r from-light-gold to-main-gold px-4 py-3 text-center text-primary-dark transition-all duration-300 hover:shadow-lg"
+                      className={mobileButton("default")}
                     >
                       Sign Up
                     </Link>
