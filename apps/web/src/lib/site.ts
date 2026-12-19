@@ -27,13 +27,12 @@ export const STATS = {
   satisfaction: 98,
 };
 
-// Home search budgets, matched to the average prices on the Locations page; value is "min-max" in USD
+// Home search budgets, sized to the listings (about $9M to $180M); value is "min-max" in USD
 export const BUDGETS = [
-  { value: "0-1000000", label: "Under $1M" },
-  { value: "1000000-2000000", label: "$1M – $2M" },
-  { value: "2000000-5000000", label: "$2M – $5M" },
-  { value: "5000000-10000000", label: "$5M – $10M" },
-  { value: "10000000-", label: "$10M+" },
+  { value: "0-20000000", label: "Under $20M" },
+  { value: "20000000-50000000", label: "$20M – $50M" },
+  { value: "50000000-100000000", label: "$50M – $100M" },
+  { value: "100000000-", label: "$100M+" },
 ];
 
 export const budgetParams = (value: string) => {

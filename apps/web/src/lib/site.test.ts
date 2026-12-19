@@ -3,9 +3,12 @@ import assert from "node:assert/strict";
 import { BUDGETS, budgetParams } from "./site.ts";
 
 test("budget ranges become the price filters the properties page reads", () => {
-  assert.deepEqual(budgetParams("0-1000000"), { maxPrice: "1000000" });
-  assert.deepEqual(budgetParams("2000000-5000000"), { minPrice: "2000000", maxPrice: "5000000" });
-  assert.deepEqual(budgetParams("10000000-"), { minPrice: "10000000" });
+  assert.deepEqual(budgetParams("0-20000000"), { maxPrice: "20000000" });
+  assert.deepEqual(budgetParams("20000000-50000000"), {
+    minPrice: "20000000",
+    maxPrice: "50000000",
+  });
+  assert.deepEqual(budgetParams("100000000-"), { minPrice: "100000000" });
   assert.deepEqual(budgetParams(""), {});
 });
 
