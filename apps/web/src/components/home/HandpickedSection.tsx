@@ -1,9 +1,15 @@
 import type { Property } from "@sunrise/shared";
+import Link from "next/link";
 import { cn } from "cn";
+import { buttonVariants } from "@/components/ui/button";
 import { PropertyCard } from "@/components/properties/PropertyCard";
 
-// The third card spans both columns on medium screens so the row stays balanced
-const cellClass = ["", "", "md:col-span-2 xl:col-span-1 flex justify-center"];
+// On two-column screens the third card sits centered under the first two at the same width
+const cellClass = [
+  "",
+  "",
+  "md:col-span-2 md:mx-auto md:w-[calc(50%-1rem)] lg:w-[calc(50%-1.25rem)] xl:col-span-1 xl:w-auto",
+];
 
 export function HandpickedSection({ properties }: { properties: Property[] }) {
   return (
@@ -34,7 +40,7 @@ export function HandpickedSection({ properties }: { properties: Property[] }) {
               {properties.slice(0, 3).map((property, index) => (
                 <div
                   key={property._id}
-                  className={cn("animate-slide-up *:min-h-[100%] *:min-w-[100%]", cellClass[index])}
+                  className={cn("animate-slide-up *:h-full", cellClass[index])}
                   style={{ animationDelay: `${index * 0.1}s` }}
                 >
                   <PropertyCard property={property} />
@@ -48,6 +54,12 @@ export function HandpickedSection({ properties }: { properties: Property[] }) {
               </p>
             </div>
           )}
+        </div>
+
+        <div className="mt-10 text-center sm:mt-12">
+          <Link href="/properties" className={buttonVariants({ variant: "gold", size: "xl" })}>
+            View all properties
+          </Link>
         </div>
       </div>
     </section>

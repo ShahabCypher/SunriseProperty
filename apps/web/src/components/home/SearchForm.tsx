@@ -4,7 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { PROPERTY_TYPES } from "@sunrise/shared";
 import { capitalize } from "@/lib/format";
-import { CITIES } from "@/lib/site";
+import { BUDGETS, CITIES, budgetParams } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -22,16 +22,17 @@ const labelClass = "block text-sm font-medium text-secondary-dark sm:text-base";
 export function SearchForm() {
   const [city, setCity] = useState(ANY);
   const [propertyType, setPropertyType] = useState(ANY);
-  const [minPrice, setMinPrice] = useState(ANY);
+  const [budget, setBudget] = useState(ANY);
   const router = useRouter();
   // Keeps the button busy while the results page loads on the server
   const [isPending, startTransition] = useTransition();
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    const params = new URLSearchParams(
-      Object.entries({ city, propertyType, minPrice }).filter(([, v]) => v !== ANY),
-    );
+    const params = new URLSearchParams({
+      ...Object.fromEntries(Object.entries({ city, propertyType }).filter(([, v]) => v !== ANY)),
+      ...(budget !== ANY && budgetParams(budget)),
+    });
     startTransition(() => router.push(`/properties?${params}`));
   };
 
@@ -85,16 +86,17 @@ export function SearchForm() {
             <label htmlFor="priceRange" className={labelClass}>
               Price Range
             </label>
-            <Select value={minPrice} onValueChange={setMinPrice}>
+            <Select value={budget} onValueChange={setBudget}>
               <SelectTrigger id="priceRange" className={triggerClass}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ANY}>Any Budget</SelectItem>
-                <SelectItem value="20000000">$20M+</SelectItem>
-                <SelectItem value="50000000">$50M+</SelectItem>
-                <SelectItem value="100000000">$100M+</SelectItem>
-                <SelectItem value="150000000">$150M+</SelectItem>
+                {BUDGETS.map(({ value, label }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
