@@ -4,11 +4,12 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { FiGrid, FiHome, FiList, FiMapPin, FiSearch } from "react-icons/fi";
+import { FiGrid, FiHome, FiList, FiSearch } from "react-icons/fi";
 import { PROPERTY_TYPES } from "@sunrise/shared";
 import { cn } from "cn";
 import { capitalize } from "@/lib/format";
 import { CITIES } from "@/lib/site";
+import { useStoredState } from "@/lib/stored-state";
 import { propertyService, type PropertyList } from "@/services/properties";
 import {
   Select,
@@ -27,6 +28,10 @@ const ANY = "any";
 // Typed fields wait for a pause before updating the URL (and the results)
 const TYPED_FIELDS = ["search", "minPrice", "maxPrice"] as const;
 type Typed = Record<(typeof TYPED_FIELDS)[number], string>;
+
+// Prices are typed as plain digits and shown with thousands separators
+const digitsOnly = (value: string) => value.replace(/\D/g, "");
+const withCommas = (digits: string) => (digits ? Number(digits).toLocaleString("en-US") : "");
 
 const inputClass =
   "w-full px-3 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold text-sm sm:text-base bg-white";
@@ -64,7 +69,8 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
   useEffect(() => rememberListQuery("properties-list", queryString), [queryString]);
   const pagination = data?.pagination;
 
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [storedView, setViewMode] = useStoredState("view:properties", "grid");
+  const viewMode = storedView === "list" ? "list" : "grid";
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const urlTyped = Object.fromEntries(
@@ -93,19 +99,25 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
     if (!TYPED_FIELDS.every((k) => typed[k].trim() === urlTyped[k])) setTyped(urlTyped);
   }
 
-  // Push typed values to the URL after a short pause
+  const priceError =
+    typed.minPrice && typed.maxPrice && Number(typed.minPrice) > Number(typed.maxPrice)
+      ? "Minimum price is higher than maximum price"
+      : "";
+
+  // Push typed values to the URL after a short pause (not while the price range is impossible)
   const typedKey = TYPED_FIELDS.map((k) => typed[k].trim()).join("\u0000");
   useEffect(() => {
-    if (typedKey === urlTypedKey) return;
+    if (typedKey === urlTypedKey || priceError) return;
     const timer = setTimeout(() => {
       const [search, minPrice, maxPrice] = typedKey.split("\u0000");
       updateParams({ search, minPrice, maxPrice });
     }, 400);
     return () => clearTimeout(timer);
-  }, [typedKey, urlTypedKey]);
+  }, [typedKey, urlTypedKey, priceError]);
 
   const submitTyped = (event: FormEvent) => {
     event.preventDefault();
+    if (priceError) return;
     updateParams(Object.fromEntries(TYPED_FIELDS.map((k) => [k, typed[k].trim()])));
   };
 
@@ -136,12 +148,6 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
             Explore our exclusive collection of luxury properties in the world&apos;s most desirable
             coastal destinations
           </p>
-          {filters.city && (
-            <div className="inline-flex items-center rounded-full bg-main-gold px-4 py-2 text-sm font-medium text-primary-dark sm:px-6 sm:text-base">
-              <FiMapPin className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
-              Showing properties in {filters.city}
-            </div>
-          )}
         </div>
       </div>
 
@@ -200,26 +206,44 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
           </div>
 
           <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            <input
-              type="number"
-              min="0"
-              inputMode="numeric"
-              placeholder="Min Price"
-              aria-label="Minimum price"
-              value={typed.minPrice}
-              onChange={(e) => setTyped({ ...typed, minPrice: e.target.value })}
-              className={inputClass}
-            />
-            <input
-              type="number"
-              min="0"
-              inputMode="numeric"
-              placeholder="Max Price"
-              aria-label="Maximum price"
-              value={typed.maxPrice}
-              onChange={(e) => setTyped({ ...typed, maxPrice: e.target.value })}
-              className={inputClass}
-            />
+            <div className="relative">
+              <span
+                aria-hidden="true"
+                className="absolute top-1/2 left-3 -translate-y-1/2 text-medium-gray"
+              >
+                $
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                placeholder="Min price"
+                aria-label="Minimum price"
+                aria-invalid={false}
+                aria-describedby={priceError ? "price-error" : undefined}
+                value={withCommas(typed.minPrice)}
+                onChange={(e) => setTyped({ ...typed, minPrice: digitsOnly(e.target.value) })}
+                className={cn(inputClass, "pl-7", false && "border-destructive")}
+              />
+            </div>
+            <div className="relative">
+              <span
+                aria-hidden="true"
+                className="absolute top-1/2 left-3 -translate-y-1/2 text-medium-gray"
+              >
+                $
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                placeholder="Max price"
+                aria-label="Maximum price"
+                aria-invalid={!!priceError}
+                aria-describedby={priceError ? "price-error" : undefined}
+                value={withCommas(typed.maxPrice)}
+                onChange={(e) => setTyped({ ...typed, maxPrice: digitsOnly(e.target.value) })}
+                className={cn(inputClass, "pl-7", !!priceError && "border-destructive")}
+              />
+            </div>
 
             <Select
               value={`${filters.sortBy}-${filters.sortOrder}`}
@@ -242,12 +266,17 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
             </Select>
           </div>
 
+          {priceError && (
+            <p id="price-error" role="alert" className="-mt-2 mb-4 text-sm text-destructive">
+              {priceError}
+            </p>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-medium-gray sm:text-base" aria-live="polite">
-              {isFetching
-                ? "Searching..."
-                : `${count} ${count === 1 ? "property" : "properties"} found`}
-              {filters.city && <span className="ml-2 text-gold-text">in {filters.city}</span>}
+              {count} {count === 1 ? "property" : "properties"} found
+              {filters.city && ` in ${filters.city}`}
+              {isFetching && <span className="ml-2 italic">Updating…</span>}
             </p>
             <div className="flex items-center gap-3">
               {hasActiveFilters && (
