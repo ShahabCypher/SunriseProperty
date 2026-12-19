@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { FiChevronDown, FiLogOut, FiMenu, FiSettings } from "react-icons/fi";
+import { FiChevronDown, FiLogIn, FiLogOut, FiMenu, FiSettings, FiUserPlus } from "react-icons/fi";
 
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
@@ -162,16 +162,17 @@ function HeaderView({ search }: { search: string }) {
                     onClick={() => setIsMenuOpen(false)}
                     aria-current={isActive(link.href) ? "page" : undefined}
                     className={cn(
-                      "block rounded-lg px-4 py-3 text-base transition-all duration-200 hover:bg-light-section-background hover:text-primary-dark",
+                      "flex items-center gap-3 rounded-lg px-4 py-3 text-base transition-all duration-200 hover:bg-light-section-background hover:text-primary-dark",
                       isActive(link.href) ? "font-semibold text-gold-text" : "text-secondary-dark",
                     )}
                   >
+                    <link.icon className="h-5 w-5 shrink-0" aria-hidden />
                     {link.label}
                   </Link>
                 ))}
               </nav>
 
-              <div className="mx-4 space-y-3 border-t border-gray-200 pt-4">
+              <div className="mx-4 mt-auto space-y-3 border-t border-gray-200 pt-4 pb-6">
                 {!initialized ? (
                   <div className="h-12 w-full animate-pulse rounded-lg bg-gray-200" />
                 ) : isAuthenticated ? (
@@ -190,6 +191,7 @@ function HeaderView({ search }: { search: string }) {
                       </Link>
                     )}
                     <button type="button" onClick={handleLogout} className={mobileButton("gold")}>
+                      <FiLogOut />
                       Logout
                     </button>
                   </>
@@ -200,6 +202,7 @@ function HeaderView({ search }: { search: string }) {
                       onClick={() => setIsMenuOpen(false)}
                       className={mobileButton("gold")}
                     >
+                      <FiLogIn />
                       Sign In
                     </Link>
                     <Link
@@ -207,6 +210,7 @@ function HeaderView({ search }: { search: string }) {
                       onClick={() => setIsMenuOpen(false)}
                       className={mobileButton("default")}
                     >
+                      <FiUserPlus />
                       Sign Up
                     </Link>
                   </>

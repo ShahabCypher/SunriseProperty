@@ -1,10 +1,12 @@
 // Company facts shown in several places; change them here so every page agrees
 
+import { FiGrid, FiHome, FiMail, FiMapPin } from "react-icons/fi";
+
 export const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/properties", label: "Properties" },
-  { href: "/locations", label: "Locations" },
-  { href: "/contact", label: "Contact" },
+  { href: "/", label: "Home", icon: FiHome },
+  { href: "/properties", label: "Properties", icon: FiGrid },
+  { href: "/locations", label: "Locations", icon: FiMapPin },
+  { href: "/contact", label: "Contact", icon: FiMail },
 ];
 
 export const CITIES = ["Dubai", "Los Angeles", "Miami"] as const;
