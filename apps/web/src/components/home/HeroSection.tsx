@@ -4,7 +4,7 @@ import { HeroSlideshow } from "./HeroSlideshow";
 export function HeroSection({ images }: { images: string[] }) {
   return (
     <section className="w-full animate-fade-in">
-      <div className="relative min-h-screen bg-[url('/images/hero-bg.webp')] bg-cover bg-center pb-5 md:h-fit md:py-15">
+      <div className="relative bg-[url('/images/hero-bg.webp')] bg-cover bg-center pb-5 md:h-fit md:min-h-screen md:py-15">
         <HeroSlideshow images={images} />
         {/* Dark scrim keeps the white text readable without hiding the photos */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/20 to-black/50" aria-hidden="true" />
