@@ -9,9 +9,9 @@ import { getImageSrc } from "@/lib/image";
 const arrow =
   "absolute top-1/2 -translate-y-1/2 rounded-full bg-overlay-white p-2 shadow-md backdrop-blur-sm transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none sm:p-3";
 
-// shown on load and while hovered/focused; fades out 2s after the pointer leaves
+// shown on load and while hovered/focused; fades out 1s after the pointer leaves
 const fade =
-  "opacity-0 transition-opacity delay-2000 duration-300 group-focus-within:opacity-100 group-focus-within:delay-0 group-hover:opacity-100 group-hover:delay-0 starting:opacity-100";
+  "opacity-0 transition-opacity delay-1000 duration-300 group-focus-within:opacity-100 group-focus-within:delay-0 group-hover:opacity-100 group-hover:delay-0 starting:opacity-100";
 
 export function PropertyGallery({ name, images }: { name: string; images: Property["images"] }) {
   const [index, setIndex] = useState(0);
