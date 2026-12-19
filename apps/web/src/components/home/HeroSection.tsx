@@ -1,18 +1,18 @@
-import { SearchForm } from "./SearchForm";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { HeroSlideshow } from "./HeroSlideshow";
 
 export function HeroSection({ images }: { images: string[] }) {
   return (
     <section className="w-full animate-fade-in">
-      <div className="relative bg-[url('/images/hero-bg.webp')] bg-cover bg-center pb-12 sm:pb-16 md:h-fit md:pt-15 lg:pb-20 xl:pb-24">
+      <div className="relative flex min-h-screen items-center bg-[url('/images/hero-bg.webp')] bg-cover bg-center py-15">
         <HeroSlideshow images={images} />
-        {/* Dark scrim keeps the white text readable without hiding the photos */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/20 to-black/50" aria-hidden="true" />
-        <div className="relative container mx-auto flex h-full flex-col items-center md:justify-center">
-          <div className="mx-5 mt-16 flex flex-col items-center text-center text-shadow-[0_2px_6px_rgb(0_0_0/0.35),0_0_8px_rgb(255_255_255/0.6),0_0_24px_rgb(255_255_255/0.45)] md:m-0 md:w-3/4">
+        <div className="relative container mx-auto flex justify-center px-5">
+          {/* Blue glass panel: tinted enough for white text, see-through enough to show the photos */}
+          <div className="flex flex-col items-center rounded-2xl border border-white/20 bg-gradient-to-br from-primary-dark/75 to-ocean-blue/60 p-6 text-center shadow-2xl backdrop-blur-sm text-shadow-[0_2px_6px_rgb(0_0_0/0.3),0_0_16px_rgb(255_255_255/0.25)] md:w-3/4 md:p-12">
             <h1 className="font-display text-4xl font-extrabold text-pure-white md:text-6xl">
               Discover{" "}
-              <span className="bg-gradient-to-r from-main-gold to-light-gold bg-clip-text text-transparent text-shadow-none drop-shadow-[0_0_8px_rgb(255_255_255/0.6)]">
+              <span className="bg-gradient-to-r from-main-gold to-light-gold bg-clip-text text-transparent text-shadow-none drop-shadow-[0_0_8px_rgb(255_255_255/0.35)]">
                 Luxury
               </span>{" "}
               Coastal Properties
@@ -20,10 +20,12 @@ export function HeroSection({ images }: { images: string[] }) {
             <p className="mt-5 text-xl font-light text-pure-white md:text-2xl">
               Waterfront living, curated by Sunrise Properties
             </p>
-          </div>
-
-          <div className="mt-10 w-[90%] md:mt-16">
-            <SearchForm />
+            <Link
+              href="/properties"
+              className={buttonVariants({ size: "xl", className: "mt-8 text-shadow-none" })}
+            >
+              Explore Properties
+            </Link>
           </div>
         </div>
       </div>
