@@ -2,7 +2,6 @@ import { FiHome, FiMapPin, FiStar } from "react-icons/fi";
 import type { Property } from "@sunrise/shared";
 import { getImageSrc } from "@/lib/image";
 import { formatPrice, primaryImage } from "@/lib/format";
-import { StatusBadge } from "./StatusBadge";
 import { PropertyActions } from "./PropertyActions";
 
 export function AdminPropertyCard({ property }: { property: Property }) {
@@ -24,15 +23,14 @@ export function AdminPropertyCard({ property }: { property: Property }) {
           </div>
         )}
 
-        <div className="absolute top-3 left-3 flex gap-2">
-          <StatusBadge status={property.status} />
-          {property.isFeatured && (
+        {property.isFeatured && (
+          <div className="absolute top-3 left-3">
             <span className="flex items-center rounded-full bg-main-gold px-2 py-0.5 text-xs font-medium text-primary-dark">
               <FiStar className="mr-1 h-3 w-3" />
               Featured
             </span>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       <div className="p-4">

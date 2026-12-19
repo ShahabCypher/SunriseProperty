@@ -17,5 +17,8 @@ export const formatDate = (date: string | Date) =>
 
 export const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
+// "off-market" reads "Off market" everywhere it is shown
+export const statusLabel = (status: string) => capitalize(status.replace(/-/g, " "));
+
 export const primaryImage = (property: Pick<Property, "images">) =>
   property.images?.find((img) => img.isPrimary) || property.images?.[0];

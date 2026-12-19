@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FiEdit, FiEye, FiStar } from "react-icons/fi";
 import { PROPERTY_STATUSES, type Property, type PropertyStatus } from "@sunrise/shared";
 import { cn } from "cn";
-import { capitalize } from "@/lib/format";
+import { statusLabel } from "@/lib/format";
 import { useAuth } from "@/stores/auth";
 import { useToggleFeatured, useUpdatePropertyStatus } from "@/queries/properties";
 import {
@@ -40,7 +40,7 @@ export function PropertyActions({ property }: { property: Property }) {
         <SelectContent>
           {PROPERTY_STATUSES.map((status) => (
             <SelectItem key={status} value={status}>
-              {capitalize(status.replace("-", " "))}
+              {statusLabel(status)}
             </SelectItem>
           ))}
         </SelectContent>

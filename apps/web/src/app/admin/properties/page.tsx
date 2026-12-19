@@ -1,13 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { FiFilter, FiGrid, FiList, FiPlus, FiSearch } from "react-icons/fi";
 import { PROPERTY_STATUSES, PROPERTY_TYPES } from "@sunrise/shared";
 import { cn } from "cn";
-import { capitalize, formatPrice } from "@/lib/format";
+import { capitalize, formatPrice, statusLabel } from "@/lib/format";
 import { getErrorMessage } from "@/lib/errors";
+import { useStoredState } from "@/lib/stored-state";
 import { useAdminProperties } from "@/queries/properties";
+import { rememberListQuery } from "@/components/BackLink";
+import { AdminLoadingState } from "@/components/admin/AdminLoadingState";
 import { AdminPropertyCard } from "@/components/admin/AdminPropertyCard";
 import { PropertyActions } from "@/components/admin/PropertyActions";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -30,6 +34,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+// Filters live in the URL, so View/Edit and Back (or a save) return to the same list
 const DEFAULT_FILTERS = {
   search: "",
   // status=all is sent on purpose: without it the API shows only available listings
@@ -38,29 +43,59 @@ const DEFAULT_FILTERS = {
   isFeatured: "all",
   sortBy: "createdAt",
   sortOrder: "desc",
-  page: 1,
-  limit: 12,
+  page: "1",
 };
+type Filters = typeof DEFAULT_FILTERS;
+const PAGE_SIZE = 12;
 
-export default function AdminProperties() {
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [searchInput, setSearchInput] = useState("");
+export default function AdminPropertiesPage() {
+  // useSearchParams needs a Suspense boundary for the static build
+  return (
+    <Suspense fallback={<AdminLoadingState message="Loading properties..." />}>
+      <AdminProperties />
+    </Suspense>
+  );
+}
+
+function AdminProperties() {
+  const searchParams = useSearchParams();
+  const queryString = searchParams.toString();
+  const filters: Filters = { ...DEFAULT_FILTERS, ...Object.fromEntries(searchParams) };
+  const [storedView, setViewMode] = useStoredState("view:admin-properties", "grid");
+  const viewMode = storedView === "list" ? "list" : "grid";
+
+  // Shallow URL update; values back at their default leave the URL
+  const updateFilters = (changes: Partial<Filters>, { resetPage = true } = {}) => {
+    const next = new URLSearchParams(window.location.search);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === DEFAULT_FILTERS[key as keyof Filters]) next.delete(key);
+      else next.set(key, value);
+    }
+    if (resetPage) next.delete("page");
+    const search = next.toString();
+    window.history.pushState(null, "", search ? `?${search}` : window.location.pathname);
+  };
+
+  useEffect(() => rememberListQuery("admin-properties-list", queryString), [queryString]);
+
+  // The search box follows the URL when it changes from outside (Back, a link)
+  const [searchInput, setSearchInput] = useState(filters.search);
+  const [syncedSearch, setSyncedSearch] = useState(filters.search);
+  if (syncedSearch !== filters.search) {
+    setSyncedSearch(filters.search);
+    if (searchInput.trim() !== filters.search) setSearchInput(filters.search);
+  }
 
   // Debounce typing so each keystroke doesn't hit the API
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setFilters((prev) =>
-        prev.search === searchInput.trim()
-          ? prev
-          : { ...prev, search: searchInput.trim(), page: 1 },
-      );
-    }, 300);
+    if (searchInput.trim() === filters.search) return;
+    const timer = setTimeout(() => updateFilters({ search: searchInput.trim() }), 300);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, filters.search]);
 
   const params = {
     ...filters,
+    limit: PAGE_SIZE,
     search: filters.search || undefined,
     propertyType: filters.propertyType === "all" ? undefined : filters.propertyType,
     isFeatured: filters.isFeatured === "all" ? undefined : filters.isFeatured,
@@ -69,13 +104,16 @@ export default function AdminProperties() {
   const properties = data?.properties ?? [];
   const pagination = data?.pagination;
 
-  const setFilter = (key: keyof typeof DEFAULT_FILTERS, value: string) =>
-    setFilters((prev) => ({ ...prev, [key]: value, page: 1 }));
+  const setFilter = (key: keyof Filters, value: string) => updateFilters({ [key]: value });
   const isFiltered =
     !!filters.search ||
     filters.status !== "all" ||
     filters.propertyType !== "all" ||
     filters.isFeatured !== "all";
+  const goToPage = (page: number) => {
+    updateFilters({ page: String(page) }, { resetPage: false });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="space-y-6">
@@ -114,7 +152,7 @@ export default function AdminProperties() {
               <SelectItem value="all">All Status</SelectItem>
               {PROPERTY_STATUSES.map((status) => (
                 <SelectItem key={status} value={status}>
-                  {capitalize(status)}
+                  {statusLabel(status)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -149,7 +187,7 @@ export default function AdminProperties() {
             value={`${filters.sortBy}-${filters.sortOrder}`}
             onValueChange={(value) => {
               const [sortBy, sortOrder] = value.split("-");
-              setFilters((prev) => ({ ...prev, sortBy, sortOrder, page: 1 }));
+              updateFilters({ sortBy, sortOrder });
             }}
           >
             <SelectTrigger aria-label="Sort by" className="w-full">
@@ -295,7 +333,7 @@ export default function AdminProperties() {
         <div className="flex items-center justify-center gap-3">
           <button
             type="button"
-            onClick={() => setFilters((prev) => ({ ...prev, page: prev.page - 1 }))}
+            onClick={() => goToPage(pagination.currentPage - 1)}
             disabled={!pagination.hasPrevPage}
             className="rounded-lg border border-gray-300 px-3 py-2 text-medium-gray hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -306,7 +344,7 @@ export default function AdminProperties() {
           </span>
           <button
             type="button"
-            onClick={() => setFilters((prev) => ({ ...prev, page: prev.page + 1 }))}
+            onClick={() => goToPage(pagination.currentPage + 1)}
             disabled={!pagination.hasNextPage}
             className="rounded-lg border border-gray-300 px-3 py-2 text-medium-gray hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >

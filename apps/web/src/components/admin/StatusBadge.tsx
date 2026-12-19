@@ -1,5 +1,6 @@
 import type { PropertyStatus } from "@sunrise/shared";
 import { cn } from "cn";
+import { statusLabel } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 
 const COLORS: Record<PropertyStatus, string> = {
@@ -12,8 +13,8 @@ const COLORS: Record<PropertyStatus, string> = {
 
 export function StatusBadge({ status, className }: { status: PropertyStatus; className?: string }) {
   return (
-    <Badge className={cn("rounded-full border-0 capitalize", COLORS[status], className)}>
-      {status}
+    <Badge className={cn("rounded-full border-0", COLORS[status], className)}>
+      {statusLabel(status)}
     </Badge>
   );
 }
