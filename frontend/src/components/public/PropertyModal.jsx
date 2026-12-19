@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FiX,
@@ -12,13 +12,17 @@ import {
 import { FaBath, FaBed } from "react-icons/fa";
 import { motion } from "motion/react";
 
-import PropertyMap from "./PropertyMap";
 import { getImageSrc } from "utils/imageUrl";
 import { formatPrice } from "utils/format";
+import { useModal, backdropProps } from "hooks/useModal";
+
+// Leaflet is heavy; only load it when a property is opened
+const PropertyMap = lazy(() => import("./PropertyMap"));
 
 const PropertyModal = ({ property, onClose }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const navigate = useNavigate();
+  useModal(onClose);
 
   const nextImage = () => {
     setCurrentImageIndex((prev) =>
@@ -58,16 +62,28 @@ const PropertyModal = ({ property, onClose }) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.1 }}
-      className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-0"
+      className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-0 sm:p-4"
+      {...backdropProps(onClose)}
     >
-      <div className="bg-white max-w-none sm:max-w-4xl w-full h-full overflow-y-auto">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="property-modal-title"
+        className="bg-white max-w-none sm:max-w-4xl w-full h-full sm:h-[90vh] sm:rounded-lg overflow-y-auto"
+      >
         {/* Header */}
         <div className="sticky top-0 bg-pure-white border-b border-gray-200 px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center z-10">
-          <h2 className="text-lg sm:text-2xl font-bold text-primary-dark truncate pr-4">
+          <h2
+            id="property-modal-title"
+            className="text-lg sm:text-2xl font-bold text-primary-dark truncate pr-4"
+          >
             {property.name}
           </h2>
           <button
+            type="button"
             onClick={onClose}
+            autoFocus
+            aria-label="Close"
             className="p-1 sm:p-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
           >
             <FiX className="w-5 h-5 sm:w-6 sm:h-6 text-medium-gray" />
@@ -86,13 +102,17 @@ const PropertyModal = ({ property, onClose }) => {
             {property.images.length > 1 && (
               <>
                 <button
+                  type="button"
                   onClick={prevImage}
+                  aria-label="Previous image"
                   className="absolute left-2 sm:left-4 top-1/2 transform -translate-y-1/2 bg-overlay-white backdrop-blur-sm p-1 sm:p-2 rounded-full hover:bg-white transition-colors"
                 >
                   <FiChevronLeft className="w-4 h-4 sm:w-6 sm:h-6 text-primary-dark" />
                 </button>
                 <button
+                  type="button"
                   onClick={nextImage}
+                  aria-label="Next image"
                   className="absolute right-2 sm:right-4 top-1/2 transform -translate-y-1/2 bg-overlay-white backdrop-blur-sm p-1 sm:p-2 rounded-full hover:bg-white transition-colors"
                 >
                   <FiChevronRight className="w-4 h-4 sm:w-6 sm:h-6 text-primary-dark" />
@@ -102,11 +122,14 @@ const PropertyModal = ({ property, onClose }) => {
                   {property.images.map((_, index) => (
                     <button
                       key={index}
+                      type="button"
                       onClick={() => setCurrentImageIndex(index)}
+                      aria-label={`Show image ${index + 1}`}
+                      aria-current={index === currentImageIndex}
                       className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full ${
                         index === currentImageIndex
                           ? "bg-main-gold"
-                          : "bg-white bg-opacity-50"
+                          : "bg-white/50"
                       }`}
                     />
                   ))}
@@ -263,10 +286,16 @@ const PropertyModal = ({ property, onClose }) => {
               <h3 className="text-lg sm:text-xl font-semibold text-primary-dark mb-3">
                 Location
               </h3>
-              <PropertyMap
-                property={property}
-                className="h-56 sm:h-72 md:h-80"
-              />
+              <Suspense
+                fallback={
+                  <div className="h-56 sm:h-72 md:h-80 bg-light-section-background rounded-lg animate-pulse" />
+                }
+              >
+                <PropertyMap
+                  property={property}
+                  className="h-56 sm:h-72 md:h-80"
+                />
+              </Suspense>
             </div>
           )}
 

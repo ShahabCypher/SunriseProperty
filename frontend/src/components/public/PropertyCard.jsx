@@ -3,6 +3,7 @@ import { FaBath, FaBed } from "react-icons/fa";
 import { motion } from "motion/react";
 import { getImageSrc } from "utils/imageUrl";
 import { formatPrice } from "utils/format";
+import { clickableProps } from "utils/a11y";
 
 const PropertyCard = ({ property, viewMode = "grid", onClick }) => {
   if (!property) {
@@ -15,14 +16,16 @@ const PropertyCard = ({ property, viewMode = "grid", onClick }) => {
   if (viewMode === "list") {
     return (
       <div
-        className="bg-pure-white rounded-lg shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col sm:flex-row"
-        onClick={onClick}
+        className="bg-pure-white rounded-lg shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col sm:flex-row focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:ring-offset-2"
+        aria-label={`View ${property.name}`}
+        {...clickableProps(onClick)}
       >
         <div className="w-full sm:w-80 h-48 sm:h-48 flex-shrink-0">
           {primaryImage ? (
             <img
               src={getImageSrc(primaryImage.url)}
               alt={property.name}
+              loading="lazy"
               className="w-full h-full object-cover"
             />
           ) : (
@@ -95,8 +98,9 @@ const PropertyCard = ({ property, viewMode = "grid", onClick }) => {
       whileInView={{ opacity: 1 }}
       transition={{ duration: 0.3, ease: "easeIn" }}
       viewport={{ once: true }}
-      className="bg-white rounded-2xl shadow-[0_0_10px_rgba(0,0,0,0.1)] transform hover:translate-y-[-10px] hover:scale-105 hover:shadow-[0_0_30px_5px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out cursor-pointer"
-      onClick={onClick}
+      className="bg-white rounded-2xl shadow-[0_0_10px_rgba(0,0,0,0.1)] transform hover:-translate-y-2 hover:shadow-[0_0_30px_5px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:ring-offset-2"
+      aria-label={`View ${property.name}`}
+      {...clickableProps(onClick)}
     >
       {/* Image */}
       <div className="relative h-48 sm:h-56 md:h-64">
@@ -104,6 +108,7 @@ const PropertyCard = ({ property, viewMode = "grid", onClick }) => {
           <img
             src={getImageSrc(primaryImage.url)}
             alt={property.name}
+            loading="lazy"
             className="w-full h-full object-cover rounded-t-2xl"
           />
         ) : (

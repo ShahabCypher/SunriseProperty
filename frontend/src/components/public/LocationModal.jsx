@@ -2,9 +2,11 @@ import { useNavigate } from "react-router-dom";
 import { FiHome, FiStar } from "react-icons/fi";
 import { IoMdClose } from "react-icons/io";
 import { motion } from "motion/react";
+import { useModal, backdropProps } from "hooks/useModal";
 
 const LocationModal = ({ location, onClose }) => {
   const navigate = useNavigate();
+  useModal(onClose);
 
   return (
     <motion.div
@@ -12,8 +14,14 @@ const LocationModal = ({ location, onClose }) => {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.1 }}
       className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-0 sm:p-4"
+      {...backdropProps(onClose)}
     >
-      <div className="bg-pure-white rounded-none sm:rounded-lg max-w-none sm:max-w-4xl w-full h-full sm:h-[90vh] overflow-y-auto">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="location-modal-title"
+        className="bg-pure-white rounded-none sm:rounded-lg max-w-none sm:max-w-4xl w-full h-full sm:h-[90vh] overflow-y-auto"
+      >
         {/* Header */}
         <div className="relative h-48 sm:h-64 bg-gradient-to-br from-ocean-blue to-teal-turquoise overflow-hidden">
           <img
@@ -27,15 +35,21 @@ const LocationModal = ({ location, onClose }) => {
           <div className="absolute inset-0 bg-black/30 z-10" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent z-20"></div>
           <button
+            type="button"
             onClick={onClose}
+            autoFocus
+            aria-label="Close"
             className="absolute top-3 sm:top-4 right-3 sm:right-4 bg-overlay-white backdrop-blur-sm p-1 sm:p-2 rounded-full hover:bg-white transition-colors text-shadow-[0_0_80px_#000] z-30"
           >
             <IoMdClose className="w-5 h-5 sm:w-6 sm:h-6 text-primary-dark" />
           </button>
           <div className="absolute bottom-4 sm:bottom-6 left-4 sm:left-6 text-white z-30">
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-[Playfair_Display] mb-1 sm:mb-2 drop-shadow-lg">
+            <h2
+              id="location-modal-title"
+              className="text-2xl sm:text-3xl lg:text-4xl font-bold font-[Playfair_Display] mb-1 sm:mb-2 drop-shadow-lg"
+            >
               {location.name}
-            </h1>
+            </h2>
             <p className="text-lg sm:text-xl text-gray-100 drop-shadow-md">
               {location.country}
             </p>
@@ -135,9 +149,9 @@ const LocationModal = ({ location, onClose }) => {
               <button
                 onClick={() => {
                   onClose();
-                  navigate("/properties", {
-                    state: { filterCity: location.name },
-                  });
+                  navigate(
+                    `/properties?city=${encodeURIComponent(location.name)}`
+                  );
                 }}
                 className="bg-main-gold hover:bg-dark-gold text-pure-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium text-sm sm:text-base transition-colors"
               >

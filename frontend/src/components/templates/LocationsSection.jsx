@@ -36,18 +36,18 @@ const LocationsSection = () => {
             <CityCard
               city="Dubai"
               emoji="🏝️"
-              description="Dubai is a city of contrasts, where the ancient and the modern, the traditional and the futuristic, come together to create a unique and vibrant cityscape."
+              description="Palm Jumeirah villas, Marina towers and Downtown penthouses in a tax-free, year-round sunshine market."
             />
             <CityCard
               city="Los Angeles"
               emoji="🌴"
-              description="Los Angeles is a city of contrasts, where the ancient and the modern, the traditional and the futuristic, come together to create a unique and vibrant cityscape."
+              description="Malibu beach houses, Beverly Hills estates and Hollywood Hills views along the Pacific coast."
             />
             <div className="md:col-span-2 xl:col-span-1 flex justify-center">
               <CityCard
                 city="Miami"
                 emoji="🏖️"
-                description="Miami is a city of contrasts, where the ancient and the modern, the traditional and the futuristic, come together to create a unique and vibrant cityscape."
+                description="South Beach oceanfront condos, Brickell high-rises and Key Biscayne island homes in a tropical setting."
               />
             </div>
           </div>

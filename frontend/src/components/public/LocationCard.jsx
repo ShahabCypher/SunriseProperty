@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { clickableProps } from "utils/a11y";
 
 const LocationCard = ({ location, onClick }) => (
   <motion.div
@@ -6,8 +7,9 @@ const LocationCard = ({ location, onClick }) => (
     whileInView={{ opacity: 1 }}
     transition={{ duration: 0.3, ease: "easeIn" }}
     viewport={{ once: true }}
-    className="group relative overflow-hidden rounded-xl cursor-pointer transform transition-all duration-300 hover:scale-105"
-    onClick={() => onClick(location)}
+    className="group relative overflow-hidden rounded-xl cursor-pointer transform transition-all duration-300 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:ring-offset-2"
+    aria-label={`About ${location.name}`}
+    {...clickableProps(() => onClick(location))}
   >
     <div className="aspect-[4/3] bg-gradient-to-br from-ocean-blue to-teal-turquoise relative overflow-hidden">
       <img

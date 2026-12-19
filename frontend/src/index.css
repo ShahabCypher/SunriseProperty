@@ -101,6 +101,8 @@
 }
 
 .city-card {
+  display: flex;
+  height: 100%;
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(20px);
   padding: 2rem 1.5rem;
@@ -111,8 +113,8 @@
   position: relative;
   overflow: hidden;
   min-height: 250px;
-  display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
 }
 
@@ -190,21 +192,6 @@
 
 .leaflet-popup-tip {
   background: white;
-}
-
-/* Utility classes for responsive text truncation */
-.line-clamp-1 {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  line-clamp: 1;
-}
-
-.line-clamp-2 {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  line-clamp: 2;
 }
 
 /* Custom Container */

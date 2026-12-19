@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { FiMapPin, FiMaximize2, FiX } from "react-icons/fi";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useModal } from "hooks/useModal";
 
 // Fix for default markers in Leaflet with Vite
 delete L.Icon.Default.prototype._getIconUrl;
@@ -103,6 +104,12 @@ const createPropertyMap = (container, property, { zoom, scrollWheelZoom, large =
   return map;
 };
 
+// Mounted only while the fullscreen map is open so Escape closes it first
+const CloseOnEscape = ({ onClose }) => {
+  useModal(onClose);
+  return null;
+};
+
 const PropertyMap = ({ property, className = "" }) => {
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -200,7 +207,9 @@ const PropertyMap = ({ property, className = "" }) => {
 
         {/* Fullscreen toggle button */}
         <button
+          type="button"
           onClick={() => setIsFullscreen(true)}
+          aria-label="View map fullscreen"
           className="absolute top-3 right-3 bg-overlay-white backdrop-blur-sm rounded-lg p-2 shadow-sm hover:bg-white hover:shadow-md transition-all duration-200 z-[1000]"
           title="View fullscreen"
         >
@@ -210,7 +219,13 @@ const PropertyMap = ({ property, className = "" }) => {
 
       {/* Fullscreen modal */}
       {isFullscreen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-[1000] flex items-center justify-center p-0">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Map: ${property.name}`}
+          className="fixed inset-0 bg-black/50 backdrop-blur-xs z-[1000] flex items-center justify-center p-0"
+        >
+          <CloseOnEscape onClose={() => setIsFullscreen(false)} />
           <div className="bg-white w-full h-full relative">
             <div className="w-full h-full" id="fullscreen-map" />
 
@@ -231,7 +246,10 @@ const PropertyMap = ({ property, className = "" }) => {
 
             {/* Close button */}
             <button
+              type="button"
               onClick={() => setIsFullscreen(false)}
+              autoFocus
+              aria-label="Close fullscreen map"
               className="absolute top-4 right-4 bg-overlay-white backdrop-blur-sm rounded-lg p-3 shadow-lg hover:bg-white transition-colors z-[1000]"
               title="Close fullscreen"
             >

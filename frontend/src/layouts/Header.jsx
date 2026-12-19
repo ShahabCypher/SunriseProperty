@@ -1,9 +1,16 @@
 import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { FiSettings, FiMenu, FiX } from "react-icons/fi";
 import { motion } from "motion/react";
 
 import { useAuth } from "hooks/useAuth";
+
+const NAV_LINKS = [
+  { to: "/", label: "Home" },
+  { to: "/properties", label: "Properties" },
+  { to: "/locations", label: "Locations" },
+  { to: "/contact", label: "Contact" },
+];
 
 const Header = () => {
   const { isAuthenticated, user, logout, loading } = useAuth();
@@ -51,33 +58,36 @@ const Header = () => {
           : "bg-off-white"
       }`}
     >
-      <nav className="container mx-auto px-4 sm:px-6 lg:px-8 shadow-lg">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 sm:h-20 ">
           {/* Logo */}
-          <div className="flex-shrink-0">
-            <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-extrabold font-[Playfair_Display] bg-gradient-to-r from-light-gold to-dark-gold text-transparent bg-clip-text drop-shadow-[0_0_5px_rgba(0,0,0,0.1)]">
-              <Link to="/" onClick={closeMobileMenu} className="block">
-                <span className="hidden sm:inline">Sunrise Property</span>
-                <span className="sm:hidden">Sunrise</span>
-              </Link>
-            </h1>
+          <div className="flex-shrink-0 text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-extrabold font-[Playfair_Display] bg-gradient-to-r from-light-gold to-dark-gold text-transparent bg-clip-text drop-shadow-[0_0_5px_rgba(0,0,0,0.1)]">
+            <Link to="/" onClick={closeMobileMenu} className="block">
+              <span className="hidden sm:inline">Sunrise Property</span>
+              <span className="sm:hidden">Sunrise</span>
+            </Link>
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-4 lg:space-x-6 xl:space-x-8">
-            {[
-              { to: "/", label: "Home" },
-              { to: "/properties", label: "Properties" },
-              { to: "/locations", label: "Locations" },
-              { to: "/contact", label: "Contact" },
-            ].map((link) => (
-              <Link
+          <nav
+            aria-label="Main"
+            className="hidden md:flex space-x-4 lg:space-x-6 xl:space-x-8"
+          >
+            {NAV_LINKS.map((link) => (
+              <NavLink
                 key={link.to}
                 to={link.to}
-                className="text-sm lg:text-base text-secondary-dark hover:text-light-gold transition-all duration-300 font-medium"
+                end={link.to === "/"}
+                className={({ isActive }) =>
+                  `text-sm lg:text-base hover:text-light-gold transition-all duration-300 font-medium border-b-2 py-1 ${
+                    isActive
+                      ? "text-dark-gold border-main-gold"
+                      : "text-secondary-dark border-transparent"
+                  }`
+                }
               >
                 {link.label}
-              </Link>
+              </NavLink>
             ))}
           </nav>
 
@@ -104,6 +114,7 @@ const Header = () => {
                   )}
 
                   <button
+                    type="button"
                     onClick={handleLogout}
                     className="text-xs lg:text-sm text-dark-gold border-2 border-light-gold px-3 lg:px-4 py-2 lg:py-2.5 rounded-full hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white transform hover:translate-y-[-2px] transition-all duration-300 ease-in-out"
                   >
@@ -133,9 +144,12 @@ const Header = () => {
 
           {/* Mobile Menu Button */}
           <button
+            type="button"
             onClick={toggleMobileMenu}
             className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
-            aria-label="Toggle mobile menu"
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-menu"
           >
             {isMobileMenuOpen ? (
               <FiX className="w-6 h-6 text-secondary-dark" />
@@ -146,7 +160,9 @@ const Header = () => {
         </div>
 
         {/* Mobile Navigation Menu */}
-        <div
+        <nav
+          id="mobile-menu"
+          aria-label="Mobile"
           className={`md:hidden transition-all duration-300 ease-in-out ${
             isMobileMenuOpen
               ? "max-h-screen opacity-100 visible"
@@ -156,20 +172,20 @@ const Header = () => {
           <div className="pb-4 space-y-1">
             {/* Mobile Navigation Links */}
             <div className="pt-4 pb-3 space-y-1">
-              {[
-                { to: "/", label: "Home" },
-                { to: "/properties", label: "Properties" },
-                { to: "/locations", label: "Locations" },
-                { to: "/contact", label: "Contact" },
-              ].map((link) => (
-                <Link
+              {NAV_LINKS.map((link) => (
+                <NavLink
                   key={link.to}
                   to={link.to}
+                  end={link.to === "/"}
                   onClick={closeMobileMenu}
-                  className="block px-4 py-3 text-base text-secondary-dark hover:text-light-gold hover:bg-light-section-background transition-all duration-200 rounded-lg mx-2"
+                  className={({ isActive }) =>
+                    `block px-4 py-3 text-base hover:text-light-gold hover:bg-light-section-background transition-all duration-200 rounded-lg mx-2 ${
+                      isActive ? "text-dark-gold font-semibold" : "text-secondary-dark"
+                    }`
+                  }
                 >
                   {link.label}
-                </Link>
+                </NavLink>
               ))}
             </div>
 
@@ -197,6 +213,7 @@ const Header = () => {
                   )}
 
                   <button
+                    type="button"
                     onClick={handleLogout}
                     className="w-full text-dark-gold border-2 border-light-gold px-4 py-3 rounded-lg hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white transition-all duration-300 ease-in-out"
                   >
@@ -225,8 +242,8 @@ const Header = () => {
               )}
             </div>
           </div>
-        </div>
-      </nav>
+        </nav>
+      </div>
     </motion.header>
   );
 };
