@@ -22,32 +22,32 @@ export function HandpickedSection({ properties }: { properties: Property[] }) {
       className="w-full bg-light-blue-tint py-12 sm:py-16 lg:py-20 xl:py-24"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-4xl mx-auto">
-          <div className="text-sm sm:text-base lg:text-lg text-medium-gray tracking-wider sm:tracking-widest uppercase font-medium">
+        <div className="mx-auto max-w-4xl text-center">
+          <div className="text-sm font-medium tracking-wider text-medium-gray uppercase sm:text-base sm:tracking-widest lg:text-lg">
             Handpicked Collection
           </div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold font-display text-primary-dark mt-4 sm:mt-6 lg:mt-8">
+          <h2 className="mt-4 font-display text-3xl font-semibold text-primary-dark sm:mt-6 sm:text-4xl md:text-5xl lg:mt-8 lg:text-6xl">
             Featured{" "}
-            <span className="bg-gradient-to-r from-light-gold to-dark-gold text-transparent bg-clip-text">
+            <span className="bg-gradient-to-r from-light-gold to-dark-gold bg-clip-text text-transparent">
               Luxury
             </span>{" "}
             Properties
           </h2>
 
-          <p className="text-sm sm:text-base lg:text-lg text-medium-gray font-serif mt-4 sm:mt-6 lg:mt-8 max-w-2xl mx-auto leading-relaxed">
-            Discover our curated selection of the most prestigious waterfront properties in the world&apos;s
-            most desirable coastal destinations
+          <p className="mx-auto mt-4 max-w-2xl font-serif text-sm leading-relaxed text-medium-gray sm:mt-6 sm:text-base lg:mt-8 lg:text-lg">
+            Discover our curated selection of the most prestigious waterfront properties in the
+            world&apos;s most desirable coastal destinations
           </p>
         </div>
 
         <div className="mt-8 sm:mt-12 lg:mt-16">
           {properties.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 max-w-7xl mx-auto">
+            <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 lg:gap-10 xl:grid-cols-3">
               {properties.slice(0, 3).map((property, index) => (
                 <div
                   key={property._id}
-                  className={cn("animate-slide-up *:min-w-[100%] *:min-h-[100%]", cellClass[index])}
+                  className={cn("animate-slide-up *:min-h-[100%] *:min-w-[100%]", cellClass[index])}
                   style={{ animationDelay: `${index * 0.1}s` }}
                 >
                   <PropertyCard property={property} onClick={() => setSelected(property)} />
@@ -55,8 +55,10 @@ export function HandpickedSection({ properties }: { properties: Property[] }) {
               ))}
             </div>
           ) : (
-            <div className="text-center py-12">
-              <p className="text-medium-gray text-lg">No featured properties available right now.</p>
+            <div className="py-12 text-center">
+              <p className="text-lg text-medium-gray">
+                No featured properties available right now.
+              </p>
             </div>
           )}
         </div>

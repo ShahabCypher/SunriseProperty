@@ -7,7 +7,14 @@ import prettier from "eslint-config-prettier";
 import globals from "globals";
 
 export default defineConfig([
-  globalIgnores(["**/node_modules/", "**/.next/", "**/.turbo/", "**/dist/", "**/next-env.d.ts", "apps/api/uploads/"]),
+  globalIgnores([
+    "**/node_modules/",
+    "**/.next/",
+    "**/.turbo/",
+    "**/dist/",
+    "**/next-env.d.ts",
+    "apps/api/uploads/",
+  ]),
 
   // Express API and the shared schemas
   {

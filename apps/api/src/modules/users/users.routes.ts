@@ -1,9 +1,6 @@
 import express from "express";
 import * as userController from "./users.controller.ts";
-import {
-  authenticateToken,
-  authorize,
-} from "../../middleware/authMiddleware.ts";
+import { authenticateToken, authorize } from "../../middleware/authMiddleware.ts";
 import { limiter } from "../../middleware/security.ts";
 import {
   validateUserUpdate,
@@ -39,32 +36,15 @@ router.use(authorize("admin"));
 router.get("/", validateQueryParams, userController.getAllUsers);
 router.get("/stats", userController.getUserStats);
 router.get("/:id", validateObjectId("id"), userController.getUserById);
-router.put(
-  "/:id",
-  validateObjectId("id"),
-  validateUserUpdate,
-  userController.updateUser
-);
+router.put("/:id", validateObjectId("id"), validateUserUpdate, userController.updateUser);
 router.delete("/:id", validateObjectId("id"), userController.deleteUser);
-router.patch(
-  "/:id/reactivate",
-  validateObjectId("id"),
-  userController.reactivateUser
-);
-router.patch(
-  "/:id/toggle-status",
-  validateObjectId("id"),
-  userController.toggleUserStatus
-);
+router.patch("/:id/reactivate", validateObjectId("id"), userController.reactivateUser);
+router.patch("/:id/toggle-status", validateObjectId("id"), userController.toggleUserStatus);
 
 // Bulk operations
 router.patch("/bulk/update", userController.bulkUpdateUsers);
 
 // Super admin only (permanent delete)
-router.delete(
-  "/:id/permanent",
-  validateObjectId("id"),
-  userController.permanentlyDeleteUser
-);
+router.delete("/:id/permanent", validateObjectId("id"), userController.permanentlyDeleteUser);
 
 export default router;

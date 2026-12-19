@@ -7,13 +7,7 @@ type Id = string | Types.ObjectId;
 type MongoFilter = Record<string, unknown>;
 export type UserQuery = Record<string, string | undefined>;
 
-const ALLOWED_USER_SORT_FIELDS = new Set([
-  "createdAt",
-  "name",
-  "email",
-  "role",
-  "lastLogin",
-]);
+const ALLOWED_USER_SORT_FIELDS = new Set(["createdAt", "name", "email", "role", "lastLogin"]);
 
 // Get all users with filtering, pagination, and search
 export const getAllUsers = async (queryParams: UserQuery) => {
@@ -91,9 +85,7 @@ export const getAllUsers = async (queryParams: UserQuery) => {
 
 // Get user by ID
 export const getUserById = async (userId: Id) => {
-  const user = await User.findById(userId).select(
-    "-refreshTokens -passwordResetToken"
-  );
+  const user = await User.findById(userId).select("-refreshTokens -passwordResetToken");
 
   if (!user) {
     throw new AppError("User not found", 404);
@@ -104,9 +96,7 @@ export const getUserById = async (userId: Id) => {
 
 // Get user profile (current user)
 export const getUserProfile = async (userId: Id) => {
-  const user = await User.findById(userId).select(
-    "-refreshTokens -passwordResetToken"
-  );
+  const user = await User.findById(userId).select("-refreshTokens -passwordResetToken");
 
   if (!user) {
     throw new AppError("User not found", 404);
@@ -116,10 +106,7 @@ export const getUserProfile = async (userId: Id) => {
 };
 
 // Update user profile
-export const updateUserProfile = async (
-  userId: Id,
-  updateData: { name?: string }
-) => {
+export const updateUserProfile = async (userId: Id, updateData: { name?: string }) => {
   const { name } = updateData;
 
   const user = await User.findById(userId);
@@ -139,7 +126,7 @@ export const updateUserProfile = async (
 export const updateUserByAdmin = async (
   userId: Id,
   updateData: { name?: string; email?: string; role?: UserRole; isActive?: boolean },
-  adminId: Id
+  adminId: Id,
 ) => {
   const { name, email, role, isActive } = updateData;
 
@@ -251,11 +238,7 @@ export const getUserStats = async () => {
       {
         $match: {
           createdAt: {
-            $gte: new Date(
-              new Date().getFullYear(),
-              new Date().getMonth() - 11,
-              1
-            ),
+            $gte: new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1),
           },
         },
       },
@@ -315,7 +298,7 @@ export const searchUsers = async (searchTerm: string, filters: UserQuery = {}) =
 // Bulk update users
 export const bulkUpdateUsers = async (
   userIds: string[],
-  updateData: { role?: unknown; isActive?: unknown }
+  updateData: { role?: unknown; isActive?: unknown },
 ) => {
   const { role, isActive } = updateData;
 

@@ -9,7 +9,13 @@ import { PROPERTY_TYPES, type Property } from "@sunrise/shared";
 import { cn } from "cn";
 import { capitalize } from "@/lib/format";
 import { propertyService, type PropertyList } from "@/services/properties";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PropertyCard } from "./PropertyCard";
 import { PropertyDialog } from "./PropertyDialog";
 import { PAGE_SIZE, SORT_DEFAULTS } from "./query";
@@ -23,7 +29,8 @@ type Typed = Record<(typeof TYPED_FIELDS)[number], string>;
 
 const inputClass =
   "w-full px-3 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold text-sm sm:text-base bg-white";
-const selectClass = "w-full h-auto! py-2 sm:py-2.5 text-sm sm:text-base bg-white border-gray-300 rounded-lg";
+const selectClass =
+  "w-full h-auto! py-2 sm:py-2.5 text-sm sm:text-base bg-white border-gray-300 rounded-lg";
 
 type Props = { initialQuery: string; initialData: PropertyList | null };
 
@@ -32,12 +39,21 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
   // and shared URLs all show the same results
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
-  const filters = { city: "", propertyType: "", ...SORT_DEFAULTS, ...Object.fromEntries(searchParams) };
+  const filters = {
+    city: "",
+    propertyType: "",
+    ...SORT_DEFAULTS,
+    ...Object.fromEntries(searchParams),
+  };
 
   const { data, isPending, isFetching, isError, refetch } = useQuery({
     queryKey: ["properties", "public", queryString],
     queryFn: () =>
-      propertyService.list({ limit: PAGE_SIZE, ...SORT_DEFAULTS, ...Object.fromEntries(searchParams) }),
+      propertyService.list({
+        limit: PAGE_SIZE,
+        ...SORT_DEFAULTS,
+        ...Object.fromEntries(searchParams),
+      }),
     initialData: queryString === initialQuery && initialData ? initialData : undefined,
     placeholderData: keepPreviousData,
   });
@@ -48,7 +64,9 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  const urlTyped = Object.fromEntries(TYPED_FIELDS.map((k) => [k, searchParams.get(k) || ""])) as Typed;
+  const urlTyped = Object.fromEntries(
+    TYPED_FIELDS.map((k) => [k, searchParams.get(k) || ""]),
+  ) as Typed;
   const [typed, setTyped] = useState<Typed>(urlTyped);
 
   // Shallow URL update: Next keeps useSearchParams in sync without a server round trip
@@ -88,7 +106,9 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
     updateParams(Object.fromEntries(TYPED_FIELDS.map((k) => [k, typed[k].trim()])));
   };
 
-  const hasActiveFilters = [...TYPED_FIELDS, "city", "propertyType"].some((k) => searchParams.get(k));
+  const hasActiveFilters = [...TYPED_FIELDS, "city", "propertyType"].some((k) =>
+    searchParams.get(k),
+  );
 
   const resetFilters = () => {
     setTyped({ search: "", minPrice: "", maxPrice: "" });
@@ -104,35 +124,35 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
 
   return (
     <div className="min-h-screen bg-off-white">
-      <div className="bg-gradient-to-br from-ocean-blue to-teal-turquoise text-pure-white py-12 sm:py-16 lg:py-20">
-        <div className="container mx-auto px-4 sm:px-6 text-center">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-display mb-3 sm:mb-4">
+      <div className="bg-gradient-to-br from-ocean-blue to-teal-turquoise py-12 text-pure-white sm:py-16 lg:py-20">
+        <div className="container mx-auto px-4 text-center sm:px-6">
+          <h1 className="mb-3 font-display text-3xl font-bold sm:mb-4 sm:text-4xl lg:text-5xl">
             Discover Your Dream Property
           </h1>
-          <p className="text-lg sm:text-xl text-gray-100 max-w-2xl mx-auto mb-4 sm:mb-6 px-4">
-            Explore our exclusive collection of luxury properties in the world&apos;s most desirable coastal
-            destinations
+          <p className="mx-auto mb-4 max-w-2xl px-4 text-lg text-gray-100 sm:mb-6 sm:text-xl">
+            Explore our exclusive collection of luxury properties in the world&apos;s most desirable
+            coastal destinations
           </p>
           {filters.city && (
-            <div className="inline-flex items-center bg-main-gold text-primary-dark px-4 sm:px-6 py-2 rounded-full font-medium text-sm sm:text-base">
-              <FiMapPin className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
+            <div className="inline-flex items-center rounded-full bg-main-gold px-4 py-2 text-sm font-medium text-primary-dark sm:px-6 sm:text-base">
+              <FiMapPin className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
               Showing properties in {filters.city}
             </div>
           )}
         </div>
       </div>
 
-      <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div className="container mx-auto px-4 py-8 sm:px-6 sm:py-12">
         <form
           onSubmit={submitTyped}
           role="search"
-          className="bg-pure-white rounded-lg shadow-md border border-gray-200 p-4 sm:p-6 mb-6 sm:mb-8"
+          className="mb-6 rounded-lg border border-gray-200 bg-pure-white p-4 shadow-md sm:mb-8 sm:p-6"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-4">
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             <div className="relative">
               <FiSearch
                 aria-hidden="true"
-                className="absolute left-3 top-1/2 transform -translate-y-1/2 text-medium-gray w-4 h-4"
+                className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-medium-gray"
               />
               <input
                 type="search"
@@ -176,7 +196,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
             </Select>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-4">
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             <input
               type="number"
               min="0"
@@ -202,7 +222,8 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
               value={`${filters.sortBy}-${filters.sortOrder}`}
               onValueChange={(value) => {
                 const [sortBy, sortOrder] = value.split("-");
-                const isDefault = sortBy === SORT_DEFAULTS.sortBy && sortOrder === SORT_DEFAULTS.sortOrder;
+                const isDefault =
+                  sortBy === SORT_DEFAULTS.sortBy && sortOrder === SORT_DEFAULTS.sortOrder;
                 updateParams(isDefault ? { sortBy: "", sortOrder: "" } : { sortBy, sortOrder });
               }}
             >
@@ -219,8 +240,10 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-medium-gray text-sm sm:text-base" aria-live="polite">
-              {isFetching ? "Searching..." : `${count} ${count === 1 ? "property" : "properties"} found`}
+            <p className="text-sm text-medium-gray sm:text-base" aria-live="polite">
+              {isFetching
+                ? "Searching..."
+                : `${count} ${count === 1 ? "property" : "properties"} found`}
               {filters.city && <span className="ml-2 text-main-gold">in {filters.city}</span>}
             </p>
             <div className="flex items-center gap-3">
@@ -228,13 +251,13 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="text-sm sm:text-base font-medium text-main-gold hover:text-dark-gold underline underline-offset-2"
+                  className="text-sm font-medium text-main-gold underline underline-offset-2 hover:text-dark-gold sm:text-base"
                 >
                   Clear filters
                 </button>
               )}
               <div
-                className="hidden sm:flex items-center border border-gray-300 rounded-lg overflow-hidden"
+                className="hidden items-center overflow-hidden rounded-lg border border-gray-300 sm:flex"
                 role="group"
                 aria-label="Layout"
               >
@@ -254,10 +277,10 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
                       "p-2.5",
                       viewMode === mode
                         ? "bg-main-gold text-pure-white"
-                        : "bg-pure-white text-medium-gray hover:bg-gray-50"
+                        : "bg-pure-white text-medium-gray hover:bg-gray-50",
                     )}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="h-4 w-4" />
                   </button>
                 ))}
               </div>
@@ -267,16 +290,18 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
 
         <div ref={resultsRef} className="scroll-mt-24">
           {isPending ? (
-            <div className="flex items-center justify-center h-48 sm:h-64">
-              <div className="w-6 h-6 sm:w-8 sm:h-8 border-2 border-main-gold border-t-transparent rounded-full animate-spin" />
+            <div className="flex h-48 items-center justify-center sm:h-64">
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-main-gold border-t-transparent sm:h-8 sm:w-8" />
             </div>
           ) : isError ? (
-            <div className="text-center py-12 sm:py-16 px-4">
-              <p className="text-primary-dark font-semibold mb-4">We couldn&apos;t load properties right now.</p>
+            <div className="px-4 py-12 text-center sm:py-16">
+              <p className="mb-4 font-semibold text-primary-dark">
+                We couldn&apos;t load properties right now.
+              </p>
               <button
                 type="button"
                 onClick={() => refetch()}
-                className="bg-main-gold hover:bg-dark-gold text-pure-white px-6 py-3 rounded-lg font-medium transition-colors"
+                className="rounded-lg bg-main-gold px-6 py-3 font-medium text-pure-white transition-colors hover:bg-dark-gold"
               >
                 Try again
               </button>
@@ -286,7 +311,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
               <div
                 className={
                   viewMode === "grid"
-                    ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
+                    ? "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
                     : "space-y-4 sm:space-y-6"
                 }
               >
@@ -302,25 +327,27 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
               {pagination && <Pager pagination={pagination} onPage={goToPage} />}
             </div>
           ) : (
-            <div className="text-center py-12 sm:py-16 px-4">
-              <FiHome className="w-12 h-12 sm:w-16 sm:h-16 text-medium-gray mx-auto mb-4" />
-              <h2 className="text-lg sm:text-xl font-semibold text-primary-dark mb-2">No Properties Found</h2>
-              <p className="text-medium-gray mb-6 text-sm sm:text-base">
+            <div className="px-4 py-12 text-center sm:py-16">
+              <FiHome className="mx-auto mb-4 h-12 w-12 text-medium-gray sm:h-16 sm:w-16" />
+              <h2 className="mb-2 text-lg font-semibold text-primary-dark sm:text-xl">
+                No Properties Found
+              </h2>
+              <p className="mb-6 text-sm text-medium-gray sm:text-base">
                 Try adjusting your search criteria to find more properties.
               </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
+              <div className="mx-auto flex max-w-md flex-col justify-center gap-3 sm:flex-row">
                 {hasActiveFilters && (
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="bg-main-gold hover:bg-dark-gold text-pure-white px-6 py-3 rounded-lg font-medium transition-colors text-sm sm:text-base"
+                    className="rounded-lg bg-main-gold px-6 py-3 text-sm font-medium text-pure-white transition-colors hover:bg-dark-gold sm:text-base"
                   >
                     Clear Filters
                   </button>
                 )}
                 <Link
                   href="/contact"
-                  className="bg-pure-white text-main-gold border border-main-gold hover:bg-main-gold hover:text-pure-white px-6 py-3 rounded-lg font-medium transition-colors text-sm sm:text-base"
+                  className="rounded-lg border border-main-gold bg-pure-white px-6 py-3 text-sm font-medium text-main-gold transition-colors hover:bg-main-gold hover:text-pure-white sm:text-base"
                 >
                   Contact Us
                 </Link>
@@ -342,12 +369,22 @@ function Pager({ pagination, onPage }: PagerProps) {
   if (totalPages <= 1) return null;
 
   const maxVisible = 5;
-  const start = Math.max(1, Math.min(currentPage - Math.floor(maxVisible / 2), totalPages - maxVisible + 1));
-  const pages = Array.from({ length: Math.min(totalPages, start + maxVisible - 1) - start + 1 }, (_, i) => start + i);
-  const plain = "px-3 sm:px-4 py-2 bg-pure-white text-medium-gray rounded-lg hover:bg-light-section-background text-sm sm:text-base";
+  const start = Math.max(
+    1,
+    Math.min(currentPage - Math.floor(maxVisible / 2), totalPages - maxVisible + 1),
+  );
+  const pages = Array.from(
+    { length: Math.min(totalPages, start + maxVisible - 1) - start + 1 },
+    (_, i) => start + i,
+  );
+  const plain =
+    "px-3 sm:px-4 py-2 bg-pure-white text-medium-gray rounded-lg hover:bg-light-section-background text-sm sm:text-base";
 
   return (
-    <nav aria-label="Pagination" className="flex flex-wrap justify-center items-center gap-1 sm:gap-2 mt-6 sm:mt-8 px-4">
+    <nav
+      aria-label="Pagination"
+      className="mt-6 flex flex-wrap items-center justify-center gap-1 px-4 sm:mt-8 sm:gap-2"
+    >
       {hasPrevPage && (
         <button type="button" onClick={() => onPage(currentPage - 1)} className={plain}>
           Previous
@@ -360,7 +397,11 @@ function Pager({ pagination, onPage }: PagerProps) {
           onClick={() => onPage(page)}
           aria-current={page === currentPage ? "page" : undefined}
           aria-label={`Page ${page}`}
-          className={page === currentPage ? cn(plain, "bg-main-gold text-pure-white hover:bg-main-gold") : plain}
+          className={
+            page === currentPage
+              ? cn(plain, "bg-main-gold text-pure-white hover:bg-main-gold")
+              : plain
+          }
         >
           {page}
         </button>

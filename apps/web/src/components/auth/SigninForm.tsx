@@ -51,7 +51,7 @@ export function SigninForm() {
         />
       </FormField>
 
-      <Button type="submit" disabled={isSubmitting} className="w-full h-11 text-base">
+      <Button type="submit" disabled={isSubmitting} className="h-11 w-full text-base">
         {isSubmitting ? "Signing In..." : "Sign In"}
       </Button>
     </form>

@@ -20,11 +20,7 @@ const generateTokens = (userId: Id) => {
 };
 
 // Register new user (public signup always creates a standard "user" role)
-export const registerUser = async (userData: {
-  name: string;
-  email: string;
-  password: string;
-}) => {
+export const registerUser = async (userData: { name: string; email: string; password: string }) => {
   const { name, email, password } = userData;
 
   // Check if user already exists
@@ -90,10 +86,9 @@ export const loginUser = async (email: string, password: string) => {
 // Refresh access token
 export const refreshAccessToken = async (refreshToken: string) => {
   try {
-    const decoded = jwt.verify(
-      refreshToken,
-      process.env.JWT_REFRESH_SECRET!
-    ) as JwtPayload & { userId: string };
+    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET!) as JwtPayload & {
+      userId: string;
+    };
 
     const user = await User.findById(decoded.userId);
     if (!user || !user.isActive) {
@@ -101,17 +96,13 @@ export const refreshAccessToken = async (refreshToken: string) => {
     }
 
     // Check if refresh token exists in user's tokens
-    const tokenExists = user.refreshTokens.some(
-      (token) => token.token === refreshToken
-    );
+    const tokenExists = user.refreshTokens.some((token) => token.token === refreshToken);
     if (!tokenExists) {
       throw new AppError("Invalid refresh token", 401);
     }
 
     // Generate new tokens
-    const { accessToken, refreshToken: newRefreshToken } = generateTokens(
-      user._id
-    );
+    const { accessToken, refreshToken: newRefreshToken } = generateTokens(user._id);
 
     // Replace old refresh token with new one
     await user.removeRefreshToken(refreshToken);
@@ -160,11 +151,7 @@ export const logoutAllDevices = async (userId: Id) => {
 };
 
 // Change password
-export const changePassword = async (
-  userId: Id,
-  currentPassword: string,
-  newPassword: string
-) => {
+export const changePassword = async (userId: Id, currentPassword: string, newPassword: string) => {
   const user = await User.findById(userId).select("+password");
   if (!user) {
     throw new AppError("User not found", 404);

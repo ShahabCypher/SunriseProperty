@@ -27,7 +27,7 @@ const inquirySchema = new mongoose.Schema(
         return ret;
       },
     },
-  }
+  },
 );
 
 inquirySchema.index({ status: 1, createdAt: -1 });

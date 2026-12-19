@@ -7,8 +7,14 @@ import { LocationsSection } from "@/components/home/LocationsSection";
 import { CounterSection } from "@/components/home/CounterSection";
 
 const topPriced = async (extra: Record<string, string | boolean> = {}) =>
-  (await serverGet<PropertyList>("/properties", { sortBy: "price.amount", sortOrder: "desc", limit: 3, ...extra }))
-    ?.properties ?? [];
+  (
+    await serverGet<PropertyList>("/properties", {
+      sortBy: "price.amount",
+      sortOrder: "desc",
+      limit: 3,
+      ...extra,
+    })
+  )?.properties ?? [];
 
 // Listings the admin marked as featured first, topped up with the priciest ones
 async function getHandpicked(): Promise<Property[]> {

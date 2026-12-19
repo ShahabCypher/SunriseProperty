@@ -71,14 +71,14 @@ function HeaderView({ search }: { search: string }) {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3, ease: "easeIn" }}
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300",
-        isScrolled ? "bg-pure-white/95 backdrop-blur-md shadow-lg" : "bg-off-white"
+        "fixed top-0 right-0 left-0 z-50 w-full transition-all duration-300",
+        isScrolled ? "bg-pure-white/95 shadow-lg backdrop-blur-md" : "bg-off-white",
       )}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16 sm:h-20">
+        <div className="flex h-16 items-center justify-between sm:h-20">
           {/* Logo */}
-          <div className="flex-shrink-0 text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-extrabold font-display bg-gradient-to-r from-light-gold to-dark-gold text-transparent bg-clip-text drop-shadow-[0_0_5px_rgba(0,0,0,0.1)]">
+          <div className="flex-shrink-0 bg-gradient-to-r from-light-gold to-dark-gold bg-clip-text font-display text-xl font-extrabold text-transparent drop-shadow-[0_0_5px_rgba(0,0,0,0.1)] sm:text-2xl lg:text-3xl xl:text-4xl">
             <Link href="/" className="block">
               <span className="hidden sm:inline">Sunrise Property</span>
               <span className="sm:hidden">Sunrise</span>
@@ -86,17 +86,17 @@ function HeaderView({ search }: { search: string }) {
           </div>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Main" className="hidden md:flex space-x-4 lg:space-x-6 xl:space-x-8">
+          <nav aria-label="Main" className="hidden space-x-4 md:flex lg:space-x-6 xl:space-x-8">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
                 className={cn(
-                  "text-sm lg:text-base hover:text-light-gold transition-all duration-300 font-medium border-b-2 py-1",
+                  "border-b-2 py-1 text-sm font-medium transition-all duration-300 hover:text-light-gold lg:text-base",
                   isActive(link.href)
-                    ? "text-dark-gold border-main-gold"
-                    : "text-secondary-dark border-transparent"
+                    ? "border-main-gold text-dark-gold"
+                    : "border-transparent text-secondary-dark",
                 )}
               >
                 {link.label}
@@ -105,19 +105,21 @@ function HeaderView({ search }: { search: string }) {
           </nav>
 
           {/* Desktop Authentication */}
-          <div className="hidden md:flex items-center space-x-3">
+          <div className="hidden items-center space-x-3 md:flex">
             {!initialized ? (
-              <div className="w-20 lg:w-24 h-8 lg:h-10 bg-gray-200 animate-pulse rounded-full" />
+              <div className="h-8 w-20 animate-pulse rounded-full bg-gray-200 lg:h-10 lg:w-24" />
             ) : isAuthenticated ? (
               <DropdownMenu>
-                <DropdownMenuTrigger className={cn(outlineButton, "flex items-center gap-1 max-w-48")}>
+                <DropdownMenuTrigger
+                  className={cn(outlineButton, "flex max-w-48 items-center gap-1")}
+                >
                   <span className="truncate">{user?.name}</span>
-                  <FiChevronDown className="w-4 h-4 flex-shrink-0" />
+                  <FiChevronDown className="h-4 w-4 flex-shrink-0" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-52">
                   <DropdownMenuLabel className="font-normal">
-                    <p className="font-medium truncate">{user?.name}</p>
-                    <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+                    <p className="truncate font-medium">{user?.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   {canAccessAdmin && (
@@ -147,18 +149,18 @@ function HeaderView({ search }: { search: string }) {
           {/* Mobile Navigation */}
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger
-              className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              className="rounded-lg p-2 transition-colors hover:bg-gray-100 md:hidden"
               aria-label="Open menu"
             >
-              <FiMenu className="w-6 h-6 text-secondary-dark" />
+              <FiMenu className="h-6 w-6 text-secondary-dark" />
             </SheetTrigger>
             <SheetContent side="right" className="w-72 bg-off-white">
               <SheetHeader>
-                <SheetTitle className="font-display text-2xl bg-gradient-to-r from-light-gold to-dark-gold text-transparent bg-clip-text">
+                <SheetTitle className="bg-gradient-to-r from-light-gold to-dark-gold bg-clip-text font-display text-2xl text-transparent">
                   Sunrise Property
                 </SheetTitle>
               </SheetHeader>
-              <nav aria-label="Mobile" className="px-2 space-y-1">
+              <nav aria-label="Mobile" className="space-y-1 px-2">
                 {NAV_LINKS.map((link) => (
                   <Link
                     key={link.href}
@@ -166,8 +168,8 @@ function HeaderView({ search }: { search: string }) {
                     onClick={() => setIsMenuOpen(false)}
                     aria-current={isActive(link.href) ? "page" : undefined}
                     className={cn(
-                      "block px-4 py-3 text-base hover:text-light-gold hover:bg-light-section-background transition-all duration-200 rounded-lg",
-                      isActive(link.href) ? "text-dark-gold font-semibold" : "text-secondary-dark"
+                      "block rounded-lg px-4 py-3 text-base transition-all duration-200 hover:bg-light-section-background hover:text-light-gold",
+                      isActive(link.href) ? "font-semibold text-dark-gold" : "text-secondary-dark",
                     )}
                   >
                     {link.label}
@@ -175,28 +177,28 @@ function HeaderView({ search }: { search: string }) {
                 ))}
               </nav>
 
-              <div className="border-t border-gray-200 mx-4 pt-4 space-y-3">
+              <div className="mx-4 space-y-3 border-t border-gray-200 pt-4">
                 {!initialized ? (
-                  <div className="w-full h-12 bg-gray-200 animate-pulse rounded-lg" />
+                  <div className="h-12 w-full animate-pulse rounded-lg bg-gray-200" />
                 ) : isAuthenticated ? (
                   <>
-                    <div className="px-4 py-2 text-secondary-dark font-medium text-center bg-light-section-background rounded-lg truncate">
+                    <div className="truncate rounded-lg bg-light-section-background px-4 py-2 text-center font-medium text-secondary-dark">
                       Welcome, {user?.name}
                     </div>
                     {canAccessAdmin && (
                       <Link
                         href="/admin"
                         onClick={() => setIsMenuOpen(false)}
-                        className="flex items-center justify-center text-dark-gold border-2 border-light-gold px-4 py-3 rounded-lg hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white transition-all duration-300"
+                        className="flex items-center justify-center rounded-lg border-2 border-light-gold px-4 py-3 text-dark-gold transition-all duration-300 hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white"
                       >
-                        <FiSettings className="w-4 h-4 mr-2" />
+                        <FiSettings className="mr-2 h-4 w-4" />
                         Admin Panel
                       </Link>
                     )}
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="w-full text-dark-gold border-2 border-light-gold px-4 py-3 rounded-lg hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white transition-all duration-300"
+                      className="w-full rounded-lg border-2 border-light-gold px-4 py-3 text-dark-gold transition-all duration-300 hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white"
                     >
                       Logout
                     </button>
@@ -206,14 +208,14 @@ function HeaderView({ search }: { search: string }) {
                     <Link
                       href={`/auth/signin?from=${from}`}
                       onClick={() => setIsMenuOpen(false)}
-                      className="block text-center text-dark-gold border-2 border-light-gold px-4 py-3 rounded-lg hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white transition-all duration-300"
+                      className="block rounded-lg border-2 border-light-gold px-4 py-3 text-center text-dark-gold transition-all duration-300 hover:bg-gradient-to-r hover:from-light-gold hover:to-dark-gold hover:text-white"
                     >
                       Sign In
                     </Link>
                     <Link
                       href={`/auth/signup?from=${from}`}
                       onClick={() => setIsMenuOpen(false)}
-                      className="block text-center bg-gradient-to-r from-light-gold to-dark-gold text-white px-4 py-3 rounded-lg transition-all duration-300 hover:shadow-lg"
+                      className="block rounded-lg bg-gradient-to-r from-light-gold to-dark-gold px-4 py-3 text-center text-white transition-all duration-300 hover:shadow-lg"
                     >
                       Sign Up
                     </Link>

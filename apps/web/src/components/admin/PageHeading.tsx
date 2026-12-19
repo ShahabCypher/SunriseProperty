@@ -1,20 +1,28 @@
 import Link from "next/link";
 import { FiArrowLeft } from "react-icons/fi";
 
-export function PageHeading({ title, subtitle, children }: { title: string; subtitle: string; children?: React.ReactNode }) {
+export function PageHeading({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <div className="flex items-center gap-4 min-w-0">
+      <div className="flex min-w-0 items-center gap-4">
         <Link
           href="/admin/properties"
           aria-label="Back to properties"
-          className="p-2 text-medium-gray hover:text-primary-dark hover:bg-light-section-background rounded-lg transition-colors"
+          className="rounded-lg p-2 text-medium-gray transition-colors hover:bg-light-section-background hover:text-primary-dark"
         >
-          <FiArrowLeft className="w-5 h-5" />
+          <FiArrowLeft className="h-5 w-5" />
         </Link>
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-primary-dark truncate">{title}</h1>
-          <p className="text-medium-gray mt-1">{subtitle}</p>
+          <h1 className="truncate text-2xl font-bold text-primary-dark">{title}</h1>
+          <p className="mt-1 text-medium-gray">{subtitle}</p>
         </div>
       </div>
       {children}

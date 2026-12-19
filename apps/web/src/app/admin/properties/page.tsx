@@ -13,8 +13,21 @@ import { PropertyActions } from "@/components/admin/PropertyActions";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 const DEFAULT_FILTERS = {
   search: "",
@@ -40,7 +53,9 @@ export default function AdminProperties() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setFilters((prev) =>
-        prev.search === searchInput.trim() ? prev : { ...prev, search: searchInput.trim(), page: 1 }
+        prev.search === searchInput.trim()
+          ? prev
+          : { ...prev, search: searchInput.trim(), page: 1 },
       );
     }, 300);
     return () => clearTimeout(timer);
@@ -59,25 +74,30 @@ export default function AdminProperties() {
   const setFilter = (key: keyof typeof DEFAULT_FILTERS, value: string) =>
     setFilters((prev) => ({ ...prev, [key]: value, page: 1 }));
   const isFiltered =
-    !!filters.search || filters.status !== "all" || filters.propertyType !== "all" || filters.isFeatured !== "all";
+    !!filters.search ||
+    filters.status !== "all" ||
+    filters.propertyType !== "all" ||
+    filters.isFeatured !== "all";
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-primary-dark">Properties</h1>
-          <p className="text-medium-gray mt-1">Manage all property listings ({pagination?.totalCount ?? 0} total)</p>
+          <p className="mt-1 text-medium-gray">
+            Manage all property listings ({pagination?.totalCount ?? 0} total)
+          </p>
         </div>
         <Link href="/admin/properties/create" className={goldButton}>
-          <FiPlus className="w-4 h-4 mr-2" />
+          <FiPlus className="mr-2 h-4 w-4" />
           Add Property
         </Link>
       </div>
 
-      <div className="bg-pure-white rounded-lg shadow-md border border-gray-200 p-6">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+      <div className="rounded-lg border border-gray-200 bg-pure-white p-6 shadow-md">
+        <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-5">
           <div className="relative">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-medium-gray w-4 h-4" />
+            <FiSearch className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-medium-gray" />
             <Input
               type="search"
               placeholder="Search properties..."
@@ -150,13 +170,19 @@ export default function AdminProperties() {
 
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <FiFilter className="w-4 h-4 text-medium-gray" />
+            <FiFilter className="h-4 w-4 text-medium-gray" />
             <span className="text-sm text-medium-gray" aria-live="polite">
-              {isFetching ? "Loading..." : `Showing ${properties.length} of ${pagination?.totalCount ?? 0} properties`}
+              {isFetching
+                ? "Loading..."
+                : `Showing ${properties.length} of ${pagination?.totalCount ?? 0} properties`}
             </span>
           </div>
 
-          <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden" role="group" aria-label="Layout">
+          <div
+            className="flex items-center overflow-hidden rounded-lg border border-gray-300"
+            role="group"
+            aria-label="Layout"
+          >
             {(
               [
                 { mode: "grid", Icon: FiGrid, label: "Grid view" },
@@ -171,10 +197,12 @@ export default function AdminProperties() {
                 aria-pressed={viewMode === mode}
                 className={cn(
                   "p-2",
-                  viewMode === mode ? "bg-main-gold text-pure-white" : "bg-pure-white text-medium-gray hover:bg-gray-50"
+                  viewMode === mode
+                    ? "bg-main-gold text-pure-white"
+                    : "bg-pure-white text-medium-gray hover:bg-gray-50",
                 )}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="h-4 w-4" />
               </button>
             ))}
           </div>
@@ -182,39 +210,49 @@ export default function AdminProperties() {
       </div>
 
       {error && (
-        <div role="alert" className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-600">
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-600">
           {getErrorMessage(error, "Failed to load properties")}
         </div>
       )}
 
       {isPending ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-96 rounded-lg" />
           ))}
         </div>
       ) : properties.length === 0 ? (
-        <div className="text-center py-12 bg-pure-white rounded-lg shadow-md border border-gray-200">
-          <FiGrid className="w-16 h-16 text-medium-gray mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-primary-dark mb-2">No Properties Found</h3>
-          <p className="text-medium-gray mb-4">
+        <div className="rounded-lg border border-gray-200 bg-pure-white py-12 text-center shadow-md">
+          <FiGrid className="mx-auto mb-4 h-16 w-16 text-medium-gray" />
+          <h3 className="mb-2 text-lg font-semibold text-primary-dark">No Properties Found</h3>
+          <p className="mb-4 text-medium-gray">
             {isFiltered
               ? "Try adjusting your filters to see more results."
               : "Get started by adding your first property."}
           </p>
           <Link href="/admin/properties/create" className={cn(goldButton, "inline-flex")}>
-            <FiPlus className="w-4 h-4 mr-2" />
+            <FiPlus className="mr-2 h-4 w-4" />
             Add Property
           </Link>
         </div>
       ) : viewMode === "grid" ? (
-        <div className={cn("grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6", isFetching && "opacity-60")}>
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3",
+            isFetching && "opacity-60",
+          )}
+        >
           {properties.map((property) => (
             <AdminPropertyCard key={property._id} property={property} />
           ))}
         </div>
       ) : (
-        <div className={cn("bg-pure-white rounded-lg shadow-md border border-gray-200", isFetching && "opacity-60")}>
+        <div
+          className={cn(
+            "rounded-lg border border-gray-200 bg-pure-white shadow-md",
+            isFetching && "opacity-60",
+          )}
+        >
           <Table className="min-w-[860px]">
             <TableHeader>
               <TableRow>
@@ -230,13 +268,17 @@ export default function AdminProperties() {
               {properties.map((property) => (
                 <TableRow key={property._id}>
                   <TableCell className="pl-4">
-                    <p className="font-semibold text-primary-dark line-clamp-1">{property.name}</p>
-                    <p className="text-medium-gray text-xs">
+                    <p className="line-clamp-1 font-semibold text-primary-dark">{property.name}</p>
+                    <p className="text-xs text-medium-gray">
                       {property.location?.city}, {property.location?.country}
                     </p>
                   </TableCell>
-                  <TableCell className="capitalize text-medium-gray">{property.propertyType}</TableCell>
-                  <TableCell className="font-semibold text-main-gold">{formatPrice(property.price)}</TableCell>
+                  <TableCell className="text-medium-gray capitalize">
+                    {property.propertyType}
+                  </TableCell>
+                  <TableCell className="font-semibold text-main-gold">
+                    {formatPrice(property.price)}
+                  </TableCell>
                   <TableCell>
                     <StatusBadge status={property.status} />
                   </TableCell>
@@ -257,7 +299,7 @@ export default function AdminProperties() {
             type="button"
             onClick={() => setFilters((prev) => ({ ...prev, page: prev.page - 1 }))}
             disabled={!pagination.hasPrevPage}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-medium-gray hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-lg border border-gray-300 px-3 py-2 text-medium-gray hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Previous
           </button>
@@ -268,7 +310,7 @@ export default function AdminProperties() {
             type="button"
             onClick={() => setFilters((prev) => ({ ...prev, page: prev.page + 1 }))}
             disabled={!pagination.hasNextPage}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-medium-gray hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-lg border border-gray-300 px-3 py-2 text-medium-gray hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Next
           </button>

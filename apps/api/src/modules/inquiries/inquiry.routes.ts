@@ -1,9 +1,6 @@
 import express from "express";
 import * as inquiryController from "./inquiry.controller.ts";
-import {
-  authenticateToken,
-  authorize,
-} from "../../middleware/authMiddleware.ts";
+import { authenticateToken, authorize } from "../../middleware/authMiddleware.ts";
 import { inquiryLimiter, limiter } from "../../middleware/security.ts";
 import {
   validateInquiry,
@@ -25,7 +22,7 @@ router.patch(
   "/:id/status",
   validateObjectId("id"),
   validateInquiryStatus,
-  inquiryController.updateInquiryStatus
+  inquiryController.updateInquiryStatus,
 );
 
 export default router;

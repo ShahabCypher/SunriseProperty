@@ -36,8 +36,9 @@ export const useDeleteProperty = () =>
 
 export const useUpdatePropertyStatus = () =>
   usePropertyMutation(
-    ({ id, status }: { id: string; status: PropertyStatus }) => propertyService.updateStatus(id, status),
-    "Status updated"
+    ({ id, status }: { id: string; status: PropertyStatus }) =>
+      propertyService.updateStatus(id, status),
+    "Status updated",
   );
 
 export const useToggleFeatured = () =>

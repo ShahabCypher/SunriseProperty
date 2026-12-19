@@ -6,11 +6,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 // Import middleware
-import {
-  corsOptions,
-  helmetOptions,
-  sanitizeInput,
-} from "./middleware/security.ts";
+import { corsOptions, helmetOptions, sanitizeInput } from "./middleware/security.ts";
 import { globalErrorHandler, notFound } from "./middleware/errorHandler.ts";
 import { ensureUploadsDir } from "./middleware/upload.ts";
 

@@ -11,5 +11,9 @@ const COLORS: Record<PropertyStatus, string> = {
 };
 
 export function StatusBadge({ status, className }: { status: PropertyStatus; className?: string }) {
-  return <Badge className={cn("rounded-full capitalize border-0", COLORS[status], className)}>{status}</Badge>;
+  return (
+    <Badge className={cn("rounded-full border-0 capitalize", COLORS[status], className)}>
+      {status}
+    </Badge>
+  );
 }

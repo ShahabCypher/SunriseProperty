@@ -10,7 +10,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     () =>
       new QueryClient({
         defaultOptions: { queries: { staleTime: 60_000, retry: 1, refetchOnWindowFocus: false } },
-      })
+      }),
   );
   const initialize = useAuth((s) => s.initialize);
 

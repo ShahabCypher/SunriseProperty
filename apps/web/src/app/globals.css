@@ -48,18 +48,8 @@
     0.1
   ); /* Gold Overlay - Hover effects, subtle highlights */
   --color-gold-border: rgba(212, 175, 55, 0.3); /* Gold Border/Shadow */
-  --color-subtle-shadow: rgba(
-    0,
-    0,
-    0,
-    0.1
-  ); /* Subtle Shadow - Box shadows, depth effects */
-  --color-card-shadow: rgba(
-    0,
-    0,
-    0,
-    0.08
-  ); /* Card Shadow - Box shadows, depth effects */
+  --color-subtle-shadow: rgba(0, 0, 0, 0.1); /* Subtle Shadow - Box shadows, depth effects */
+  --color-card-shadow: rgba(0, 0, 0, 0.08); /* Card Shadow - Box shadows, depth effects */
 
   --animate-fade-in: fadeIn 0.5s ease-in-out;
   --animate-slide-up: slideUp 0.5s ease-out;
@@ -94,7 +84,6 @@
     }
   }
 }
-
 
 .city-card {
   display: flex;
@@ -284,6 +273,6 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background font-sans text-foreground;
   }
 }

@@ -26,29 +26,29 @@ export function AuthCard({ type, from }: Props) {
   const otherHref = `/auth/${isSignin ? "signup" : "signin"}${from ? `?from=${encodeURIComponent(from)}` : ""}`;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-off-white to-light-blue-tint flex items-center justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-off-white to-light-blue-tint px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3, ease: "easeIn" }}
-        className="w-full max-w-md bg-pure-white rounded-2xl shadow-2xl border border-white/50 p-6 sm:p-8 lg:p-10 -mt-24 md:mt-0"
+        className="-mt-24 w-full max-w-md rounded-2xl border border-white/50 bg-pure-white p-6 shadow-2xl sm:p-8 md:mt-0 lg:p-10"
       >
-        <div className="text-center mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary-dark font-display">
+        <div className="mb-6 text-center sm:mb-8">
+          <h1 className="font-display text-2xl font-bold text-primary-dark sm:text-3xl lg:text-4xl">
             {isSignin ? "Welcome Back" : "Join Us"}
           </h1>
-          <p className="mt-2 sm:mt-3 text-sm sm:text-base text-medium-gray">
+          <p className="mt-2 text-sm text-medium-gray sm:mt-3 sm:text-base">
             {isSignin ? "Sign in to access your account" : "Create your account to get started"}
           </p>
         </div>
 
         {isSignin ? <SigninForm /> : <SignupForm />}
 
-        <p className="mt-6 sm:mt-8 text-center text-sm sm:text-base text-medium-gray">
+        <p className="mt-6 text-center text-sm text-medium-gray sm:mt-8 sm:text-base">
           {isSignin ? "Don't have an account? " : "Already have an account? "}
           <Link
             href={otherHref}
-            className="text-main-gold hover:text-dark-gold font-medium transition-colors duration-200 underline underline-offset-2"
+            className="font-medium text-main-gold underline underline-offset-2 transition-colors duration-200 hover:text-dark-gold"
           >
             {isSignin ? "Sign Up" : "Sign In"}
           </Link>

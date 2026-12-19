@@ -25,8 +25,7 @@ export const getInquiries = async ({
   limit = "20",
   status,
 }: Record<string, string | undefined> = {}) => {
-  const filter =
-    status && status !== "all" ? { status: status as "new" | "handled" } : {};
+  const filter = status && status !== "all" ? { status: status as "new" | "handled" } : {};
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
 
@@ -54,14 +53,11 @@ export const getInquiries = async ({
   };
 };
 
-export const updateInquiryStatus = async (
-  id: string | Types.ObjectId,
-  status: string
-) => {
+export const updateInquiryStatus = async (id: string | Types.ObjectId, status: string) => {
   const inquiry = await Inquiry.findByIdAndUpdate(
     id,
     { status },
-    { new: true, runValidators: true }
+    { new: true, runValidators: true },
   );
   if (!inquiry) {
     throw new AppError("Inquiry not found", 404);

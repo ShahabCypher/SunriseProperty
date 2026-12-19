@@ -33,7 +33,9 @@ type ParamsRequest = Request<Record<string, string>>;
 
 // Async error handler wrapper
 export const asyncHandler =
-  (fn: (req: ParamsRequest, res: Response, next: NextFunction) => Promise<unknown>): RequestHandler =>
+  (
+    fn: (req: ParamsRequest, res: Response, next: NextFunction) => Promise<unknown>,
+  ): RequestHandler =>
   (req, res, next) => {
     Promise.resolve(fn(req as ParamsRequest, res, next)).catch(next);
   };
@@ -48,9 +50,7 @@ const handleDuplicateFieldsDB = (err: HandledError) => {
   const keyValue = err.keyValue || {};
   const field = Object.keys(keyValue)[0] || "field";
   const value = keyValue[field] ?? "";
-  const message = `${
-    field.charAt(0).toUpperCase() + field.slice(1)
-  } '${value}' already exists`;
+  const message = `${field.charAt(0).toUpperCase() + field.slice(1)} '${value}' already exists`;
   return new AppError(message, 400);
 };
 
@@ -60,8 +60,7 @@ const handleValidationErrorDB = (err: HandledError) => {
   return new AppError(message, 400);
 };
 
-const handleJWTError = () =>
-  new AppError("Invalid token. Please log in again!", 401);
+const handleJWTError = () => new AppError("Invalid token. Please log in again!", 401);
 
 const handleJWTExpiredError = () =>
   new AppError("Your token has expired! Please log in again.", 401);

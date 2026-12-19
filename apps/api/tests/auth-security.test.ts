@@ -43,7 +43,7 @@ describe("Auth security & User model", () => {
     const hasTtlIndex = indexes.some(
       ([fields, options]) =>
         fields["refreshTokens.createdAt"] !== undefined ||
-        options?.expireAfterSeconds !== undefined
+        options?.expireAfterSeconds !== undefined,
     );
     assert.equal(hasTtlIndex, false);
   });

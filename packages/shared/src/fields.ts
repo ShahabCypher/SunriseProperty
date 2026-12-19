@@ -15,17 +15,15 @@ export const required = (message: string) => z.string({ error: message }).trim()
 // Number given as a number or a numeric string (JSON bodies and FormData both reach the API)
 export const num = (
   message: string,
-  { min, max, int = false }: { min?: number; max?: number; int?: boolean } = {}
+  { min, max, int = false }: { min?: number; max?: number; int?: boolean } = {},
 ) =>
-  z
-    .union([z.number(), z.string().trim().min(1).transform(Number)], { error: message })
-    .pipe(
-      z
-        .number({ error: message })
-        .refine((n) => !int || Number.isInteger(n), message)
-        .refine((n) => min === undefined || n >= min, message)
-        .refine((n) => max === undefined || n <= max, message)
-    );
+  z.union([z.number(), z.string().trim().min(1).transform(Number)], { error: message }).pipe(
+    z
+      .number({ error: message })
+      .refine((n) => !int || Number.isInteger(n), message)
+      .refine((n) => min === undefined || n >= min, message)
+      .refine((n) => max === undefined || n <= max, message),
+  );
 
 // true/false as booleans or the strings a form or query string sends
 export const bool = (message: string) =>
@@ -37,7 +35,7 @@ const integer = /^[-+]?\d+$/;
 
 export const queryNum = (
   message: string,
-  { min, max, int = false }: { min?: number; max?: number; int?: boolean } = {}
+  { min, max, int = false }: { min?: number; max?: number; int?: boolean } = {},
 ) =>
   z
     .string({ error: message })

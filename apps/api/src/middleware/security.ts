@@ -54,8 +54,7 @@ export const inquiryLimiter = rateLimit({
 
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
-export const escapeRegex = (str: unknown) =>
-  String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export const escapeRegex = (str: unknown) => String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const stripUnsafeKeys = (value: unknown): unknown => {
   if (Array.isArray(value)) {

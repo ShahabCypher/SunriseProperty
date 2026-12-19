@@ -25,7 +25,7 @@ type ValidationError = { field: string; message: string; value: unknown };
 const valueAt = (input: unknown, path: PropertyKey[]) =>
   path.reduce<unknown>(
     (curr, key) => (curr && typeof curr === "object" ? (curr as Obj)[key as string] : undefined),
-    input
+    input,
   );
 
 // Validates request parts against Zod schemas. Like the express-validator chains it replaced,
@@ -140,8 +140,8 @@ export const preprocessPropertyData: RequestHandler = (req, res, next) => {
 
     if (geo && Array.isArray(geo.coordinates)) {
       geo.coordinates = geo.coordinates.map((n: unknown) =>
-          typeof n === "string" && n.trim() !== "" ? Number(n) : n
-        );
+        typeof n === "string" && n.trim() !== "" ? Number(n) : n,
+      );
     }
 
     req.body = normalized;
@@ -154,7 +154,6 @@ export const preprocessPropertyData: RequestHandler = (req, res, next) => {
     });
   }
 };
-
 
 // Stored emails were normalized at sign-up (e.g. Gmail dots removed), so every lookup must match
 const normalizedEmail = <T extends z.ZodType<string>>(schema: T) =>

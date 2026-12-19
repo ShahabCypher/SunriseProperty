@@ -65,7 +65,11 @@ const createPropertyMap = (
   container: HTMLElement,
   property: MapProperty,
   [longitude, latitude]: [number, number],
-  { zoom, scrollWheelZoom, large = false }: { zoom: number; scrollWheelZoom: boolean; large?: boolean }
+  {
+    zoom,
+    scrollWheelZoom,
+    large = false,
+  }: { zoom: number; scrollWheelZoom: boolean; large?: boolean },
 ) => {
   const map = L.map(container, {
     center: [latitude, longitude],
@@ -77,7 +81,8 @@ const createPropertyMap = (
   });
 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 19,
   }).addTo(map);
 
@@ -102,7 +107,13 @@ const createPropertyMap = (
 };
 
 // Leaflet touches window on import: load this through PropertyMapLazy, never directly from a server render
-export default function PropertyMap({ property, className = "" }: { property: MapProperty; className?: string }) {
+export default function PropertyMap({
+  property,
+  className = "",
+}: {
+  property: MapProperty;
+  className?: string;
+}) {
   const [mapEl, setMapEl] = useState<HTMLDivElement | null>(null);
   const [fullscreenEl, setFullscreenEl] = useState<HTMLDivElement | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -129,24 +140,26 @@ export default function PropertyMap({ property, className = "" }: { property: Ma
     return (
       <div
         className={cn(
-          "bg-light-section-background rounded-lg flex flex-col items-center justify-center p-6",
-          className
+          "flex flex-col items-center justify-center rounded-lg bg-light-section-background p-6",
+          className,
         )}
       >
-        <FiMapPin className="w-8 h-8 text-medium-gray mb-2" />
-        <p className="text-medium-gray text-sm text-center">Location not available for this property</p>
+        <FiMapPin className="mb-2 h-8 w-8 text-medium-gray" />
+        <p className="text-center text-sm text-medium-gray">
+          Location not available for this property
+        </p>
       </div>
     );
   }
 
   return (
     <>
-      <div className={cn("relative rounded-lg overflow-hidden border border-gray-200", className)}>
-        <div ref={setMapEl} className="w-full h-full min-h-64" />
+      <div className={cn("relative overflow-hidden rounded-lg border border-gray-200", className)}>
+        <div ref={setMapEl} className="h-full min-h-64 w-full" />
 
-        <div className="absolute top-3 left-15 bg-overlay-white backdrop-blur-sm rounded-lg px-3 py-2 shadow-sm z-[1000]">
+        <div className="absolute top-3 left-15 z-[1000] rounded-lg bg-overlay-white px-3 py-2 shadow-sm backdrop-blur-sm">
           <div className="flex items-center space-x-2">
-            <div className="w-2 h-2 bg-main-gold rounded-full" />
+            <div className="h-2 w-2 rounded-full bg-main-gold" />
             <span className="text-xs font-medium text-primary-dark">Property Location</span>
           </div>
         </div>
@@ -156,9 +169,9 @@ export default function PropertyMap({ property, className = "" }: { property: Ma
           onClick={() => setIsFullscreen(true)}
           aria-label="View map fullscreen"
           title="View fullscreen"
-          className="absolute top-3 right-3 bg-overlay-white backdrop-blur-sm rounded-lg p-2 shadow-sm hover:bg-white hover:shadow-md transition-all duration-200 z-[1000]"
+          className="absolute top-3 right-3 z-[1000] rounded-lg bg-overlay-white p-2 shadow-sm backdrop-blur-sm transition-all duration-200 hover:bg-white hover:shadow-md"
         >
-          <FiMaximize2 className="w-4 h-4 text-primary-dark" />
+          <FiMaximize2 className="h-4 w-4 text-primary-dark" />
         </button>
       </div>
 
@@ -166,14 +179,14 @@ export default function PropertyMap({ property, className = "" }: { property: Ma
         <DialogContent
           showCloseButton={false}
           aria-describedby={undefined}
-          className="w-screen h-dvh max-w-none sm:max-w-none p-0 rounded-none border-0 gap-0"
+          className="h-dvh w-screen max-w-none gap-0 rounded-none border-0 p-0 sm:max-w-none"
         >
           <DialogTitle className="sr-only">Map: {property.name}</DialogTitle>
-          <div ref={setFullscreenEl} className="w-full h-full" />
+          <div ref={setFullscreenEl} className="h-full w-full" />
 
-          <div className="absolute w-3/5 sm:w-auto top-4 left-15 bg-overlay-white backdrop-blur-sm rounded-lg px-4 py-3 shadow-lg z-[1000]">
+          <div className="absolute top-4 left-15 z-[1000] w-3/5 rounded-lg bg-overlay-white px-4 py-3 shadow-lg backdrop-blur-sm sm:w-auto">
             <div className="flex items-center space-x-3">
-              <div className="w-3 h-3 bg-main-gold rounded-full" />
+              <div className="h-3 w-3 rounded-full bg-main-gold" />
               <div>
                 <h4 className="text-sm font-semibold text-primary-dark">{property.name}</h4>
                 <p className="text-xs text-medium-gray">{property.location.address}</p>
@@ -184,9 +197,9 @@ export default function PropertyMap({ property, className = "" }: { property: Ma
           <DialogClose
             aria-label="Close fullscreen map"
             title="Close fullscreen"
-            className="absolute top-4 right-4 bg-overlay-white backdrop-blur-sm rounded-lg p-3 shadow-lg hover:bg-white transition-colors z-[1000]"
+            className="absolute top-4 right-4 z-[1000] rounded-lg bg-overlay-white p-3 shadow-lg backdrop-blur-sm transition-colors hover:bg-white"
           >
-            <FiX className="w-5 h-5 text-primary-dark" />
+            <FiX className="h-5 w-5 text-primary-dark" />
           </DialogClose>
         </DialogContent>
       </Dialog>

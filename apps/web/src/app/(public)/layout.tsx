@@ -5,7 +5,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <>
       <Header />
-      <main className="mt-16 sm:mt-20 bg-off-white">{children}</main>
+      <main className="mt-16 bg-off-white sm:mt-20">{children}</main>
       <Footer />
     </>
   );

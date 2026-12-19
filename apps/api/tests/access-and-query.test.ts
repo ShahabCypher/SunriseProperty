@@ -5,14 +5,8 @@ import mongoose from "mongoose";
 import app from "../src/app.ts";
 import User from "../src/modules/users/users.model.ts";
 import Property from "../src/modules/properties/property.model.ts";
-import {
-  createProperty,
-  getAllProperties,
-} from "../src/modules/properties/property.service.ts";
-import {
-  validatePropertyQuery,
-  validateUserRegistration,
-} from "../src/middleware/validation.ts";
+import { createProperty, getAllProperties } from "../src/modules/properties/property.service.ts";
+import { validatePropertyQuery, validateUserRegistration } from "../src/middleware/validation.ts";
 import { listen, runMiddlewares } from "./helpers.ts";
 
 // Stands in for a mongoose query: chainable, then awaitable
@@ -47,17 +41,14 @@ describe("Access control & query fixes", () => {
 
     const srv = listen(app);
     try {
-      const res = await fetch(
-        `${srv.base}/api/properties`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ name: "Sneaky listing" }),
-        }
-      );
+      const res = await fetch(`${srv.base}/api/properties`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name: "Sneaky listing" }),
+      });
       assert.equal(res.status, 403);
     } finally {
       srv.close();
@@ -66,18 +57,17 @@ describe("Access control & query fixes", () => {
 
   it("does not let agents create featured listings", async () => {
     await assert.rejects(
-      createProperty(
-        { name: "Villa", isFeatured: true },
-        new mongoose.Types.ObjectId(),
-        "agent"
-      ),
-      { statusCode: 403 }
+      createProperty({ name: "Villa", isFeatured: true }, new mongoose.Types.ObjectId(), "agent"),
+      { statusCode: 403 },
     );
   });
 
   it("uses a count-safe geo filter for lat/lng searches", async () => {
     type GeoFilter = {
-      "location.coordinates"?: { $geoWithin?: { $centerSphere: [number[], number] }; $near?: unknown };
+      "location.coordinates"?: {
+        $geoWithin?: { $centerSphere: [number[], number] };
+        $near?: unknown;
+      };
     };
     let usedFilter: GeoFilter = {};
     mock.method(Property, "find", (filter: GeoFilter) => {

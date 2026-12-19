@@ -8,7 +8,12 @@ export type PropertyFormValues = {
   status: PropertyStatus;
   price: { amount: string; currency: Currency };
   location: { address: string; city: string; country: string; latitude: string; longitude: string };
-  details: { bedrooms: string; bathrooms: string; area: { value: string; unit: AreaUnit }; buildYear: string };
+  details: {
+    bedrooms: string;
+    bathrooms: string;
+    area: { value: string; unit: AreaUnit };
+    buildYear: string;
+  };
   features: { value: string }[];
   imageUrls: { url: string }[];
   isFeatured: boolean;
@@ -34,7 +39,10 @@ export const toFormValues = (property?: Property): PropertyFormValues => {
     details: {
       bedrooms: str(property?.details?.bedrooms),
       bathrooms: str(property?.details?.bathrooms),
-      area: { value: str(property?.details?.area?.value), unit: property?.details?.area?.unit ?? "sqft" },
+      area: {
+        value: str(property?.details?.area?.value),
+        unit: property?.details?.area?.unit ?? "sqft",
+      },
       buildYear: str(property?.details?.buildYear),
     },
     features: (property?.features ?? []).map((value) => ({ value })),
@@ -57,7 +65,10 @@ export const toPayload = (values: PropertyFormValues, includeFeatured: boolean) 
     city: values.location.city,
     country: values.location.country,
     // GeoJSON order: [longitude, latitude]
-    coordinates: { type: "Point", coordinates: [num(values.location.longitude), num(values.location.latitude)] },
+    coordinates: {
+      type: "Point",
+      coordinates: [num(values.location.longitude), num(values.location.latitude)],
+    },
   },
   details: {
     bedrooms: num(values.details.bedrooms) ?? 0,

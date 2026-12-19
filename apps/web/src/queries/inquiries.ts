@@ -14,7 +14,8 @@ export const useInquiries = (params: { status?: string; page?: number; limit?: n
 export const useUpdateInquiryStatus = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: InquiryStatus }) => inquiryService.updateStatus(id, status),
+    mutationFn: ({ id, status }: { id: string; status: InquiryStatus }) =>
+      inquiryService.updateStatus(id, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["inquiries"] }),
     onError: (error) => toast.error(getErrorMessage(error, "Failed to update inquiry")),
   });

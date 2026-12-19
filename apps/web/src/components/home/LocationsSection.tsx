@@ -12,27 +12,27 @@ export function LocationsSection() {
       className="w-full bg-primary-dark py-12 sm:py-16 lg:py-20 xl:py-24"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-4xl mx-auto">
-          <div className="text-sm sm:text-base lg:text-lg text-light-gray tracking-wider sm:tracking-widest uppercase font-medium">
+        <div className="mx-auto max-w-4xl text-center">
+          <div className="text-sm font-medium tracking-wider text-light-gray uppercase sm:text-base sm:tracking-widest lg:text-lg">
             Prime Destinations
           </div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold font-display text-coastal-tint mt-4 sm:mt-6 lg:mt-8">
+          <h2 className="mt-4 font-display text-3xl font-semibold text-coastal-tint sm:mt-6 sm:text-4xl md:text-5xl lg:mt-8 lg:text-6xl">
             Luxury{" "}
-            <span className="bg-gradient-to-r from-light-gold to-dark-gold text-transparent bg-clip-text">
+            <span className="bg-gradient-to-r from-light-gold to-dark-gold bg-clip-text text-transparent">
               Coastal
             </span>{" "}
             Markets
           </h2>
 
-          <p className="text-sm sm:text-base lg:text-lg text-light-gray font-serif mt-4 sm:mt-6 lg:mt-8 max-w-2xl mx-auto leading-relaxed">
-            Explore the world&apos;s most prestigious waterfront communities where
-            luxury meets lifestyle
+          <p className="mx-auto mt-4 max-w-2xl font-serif text-sm leading-relaxed text-light-gray sm:mt-6 sm:text-base lg:mt-8 lg:text-lg">
+            Explore the world&apos;s most prestigious waterfront communities where luxury meets
+            lifestyle
           </p>
         </div>
 
         <div className="mt-8 sm:mt-12 lg:mt-16">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 max-w-7xl mx-auto">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 lg:gap-10 xl:grid-cols-3">
             <CityCard
               city="Dubai"
               emoji="🏝️"
@@ -43,7 +43,7 @@ export function LocationsSection() {
               emoji="🌴"
               description="Malibu beach houses, Beverly Hills estates and Hollywood Hills views along the Pacific coast."
             />
-            <div className="md:col-span-2 xl:col-span-1 flex justify-center">
+            <div className="flex justify-center md:col-span-2 xl:col-span-1">
               <CityCard
                 city="Miami"
                 emoji="🏖️"
@@ -56,4 +56,3 @@ export function LocationsSection() {
     </motion.section>
   );
 }
-

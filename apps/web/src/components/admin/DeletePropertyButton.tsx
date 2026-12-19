@@ -22,9 +22,9 @@ export function DeletePropertyButton({ id, name }: { id: string; name: string })
       <AlertDialogTrigger
         title="Delete Property"
         aria-label={`Delete ${name}`}
-        className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors"
+        className="rounded-lg bg-red-100 p-2 text-red-600 transition-colors hover:bg-red-200"
       >
-        <FiTrash2 className="w-4 h-4" />
+        <FiTrash2 className="h-4 w-4" />
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

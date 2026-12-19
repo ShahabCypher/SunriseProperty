@@ -51,8 +51,7 @@ const propertySchema = new mongoose.Schema(
                 coords[1] <= 90
               ); // latitude
             },
-            message:
-              "Coordinates must be [longitude, latitude] with valid ranges",
+            message: "Coordinates must be [longitude, latitude] with valid ranges",
           },
         },
       },
@@ -68,18 +67,7 @@ const propertySchema = new mongoose.Schema(
         required: [true, "Currency is required"],
         default: "USD",
         uppercase: true,
-        enum: [
-          "USD",
-          "EUR",
-          "GBP",
-          "CAD",
-          "AUD",
-          "JPY",
-          "CHF",
-          "SEK",
-          "NOK",
-          "DKK",
-        ],
+        enum: ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "CHF", "SEK", "NOK", "DKK"],
       },
     },
     details: {
@@ -113,10 +101,7 @@ const propertySchema = new mongoose.Schema(
         type: Number,
         required: [true, "Build year is required"],
         min: [1800, "Build year must be after 1800"],
-        max: [
-          new Date().getFullYear() + 2,
-          "Build year cannot be more than 2 years in the future",
-        ],
+        max: [new Date().getFullYear() + 2, "Build year cannot be more than 2 years in the future"],
       },
     },
     images: [
@@ -155,16 +140,7 @@ const propertySchema = new mongoose.Schema(
     },
     propertyType: {
       type: String,
-      enum: [
-        "house",
-        "apartment",
-        "condo",
-        "townhouse",
-        "villa",
-        "studio",
-        "commercial",
-        "land",
-      ],
+      enum: ["house", "apartment", "condo", "townhouse", "villa", "studio", "commercial", "land"],
       required: [true, "Property type is required"],
     },
     features: [
@@ -255,7 +231,7 @@ const propertySchema = new mongoose.Schema(
         return this.images.find((img) => img.isPrimary) || this.images[0] || null;
       },
     },
-  }
+  },
 );
 
 // Indexes for performance

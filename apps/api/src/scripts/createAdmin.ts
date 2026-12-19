@@ -1,4 +1,3 @@
-
 import connectDB from "../config/connectDB.ts";
 import User from "../modules/users/users.model.ts";
 

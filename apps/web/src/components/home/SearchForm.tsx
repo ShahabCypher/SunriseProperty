@@ -17,24 +17,32 @@ export function SearchForm() {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const params = new URLSearchParams(
-      Object.entries({ city, propertyType, minPrice }).filter(([, v]) => v)
+      Object.entries({ city, propertyType, minPrice }).filter(([, v]) => v),
     );
     router.push(`/properties?${params}`);
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto">
+    <div className="mx-auto w-full max-w-6xl">
       <form
         onSubmit={handleSubmit}
         role="search"
-        className="bg-pure-white/90 sm:bg-off-white/75 backdrop-blur-md rounded-2xl lg:rounded-3xl p-4 sm:p-6 lg:p-8 shadow-2xl border border-white/20"
+        className="rounded-2xl border border-white/20 bg-pure-white/90 p-4 shadow-2xl backdrop-blur-md sm:bg-off-white/75 sm:p-6 lg:rounded-3xl lg:p-8"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
           <div className="space-y-2 sm:space-y-3">
-            <label htmlFor="location" className="block text-sm sm:text-base font-medium text-secondary-dark">
+            <label
+              htmlFor="location"
+              className="block text-sm font-medium text-secondary-dark sm:text-base"
+            >
               Luxury Location
             </label>
-            <select id="location" value={city} onChange={(e) => setCity(e.target.value)} className={selectClass}>
+            <select
+              id="location"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className={selectClass}
+            >
               <option value="">Select City</option>
               <option value="Miami">🏖️ Miami, FL</option>
               <option value="Los Angeles">🌴 Los Angeles, CA</option>
@@ -43,7 +51,10 @@ export function SearchForm() {
           </div>
 
           <div className="space-y-2 sm:space-y-3">
-            <label htmlFor="propertyType" className="block text-sm sm:text-base font-medium text-secondary-dark">
+            <label
+              htmlFor="propertyType"
+              className="block text-sm font-medium text-secondary-dark sm:text-base"
+            >
               Property Type
             </label>
             <select
@@ -61,11 +72,19 @@ export function SearchForm() {
             </select>
           </div>
 
-          <div className="space-y-2 sm:space-y-3 sm:col-span-2 lg:col-span-1">
-            <label htmlFor="priceRange" className="block text-sm sm:text-base font-medium text-secondary-dark">
+          <div className="space-y-2 sm:col-span-2 sm:space-y-3 lg:col-span-1">
+            <label
+              htmlFor="priceRange"
+              className="block text-sm font-medium text-secondary-dark sm:text-base"
+            >
               Price Range
             </label>
-            <select id="priceRange" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} className={selectClass}>
+            <select
+              id="priceRange"
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+              className={selectClass}
+            >
               <option value="">Luxury Budget</option>
               <option value="20000000">$20M+</option>
               <option value="50000000">$50M+</option>
@@ -75,10 +94,10 @@ export function SearchForm() {
           </div>
         </div>
 
-        <div className="mt-6 sm:mt-8 flex justify-center">
+        <div className="mt-6 flex justify-center sm:mt-8">
           <button
             type="submit"
-            className="w-full sm:w-auto bg-gradient-to-r from-light-gold to-dark-gold text-white text-sm sm:text-base lg:text-lg font-bold px-6 sm:px-8 lg:px-12 py-3 sm:py-4 rounded-lg transform hover:-translate-y-[3px] hover:shadow-xl transition-all duration-300 ease-in-out min-w-[200px]"
+            className="w-full min-w-[200px] transform rounded-lg bg-gradient-to-r from-light-gold to-dark-gold px-6 py-3 text-sm font-bold text-white transition-all duration-300 ease-in-out hover:-translate-y-[3px] hover:shadow-xl sm:w-auto sm:px-8 sm:py-4 sm:text-base lg:px-12 lg:text-lg"
           >
             Explore Properties
           </button>

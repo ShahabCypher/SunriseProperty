@@ -80,7 +80,7 @@ const userSchema = new mongoose.Schema(
       removeRefreshToken(token: string) {
         this.set(
           "refreshTokens",
-          this.refreshTokens.filter((t) => t.token !== token)
+          this.refreshTokens.filter((t) => t.token !== token),
         );
         return this.save();
       },
@@ -91,7 +91,7 @@ const userSchema = new mongoose.Schema(
         return this.save();
       },
     },
-  }
+  },
 );
 
 // Index for performance (email already has unique: true index)

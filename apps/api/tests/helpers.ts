@@ -11,7 +11,7 @@ export type ChainResult = { status: number; body: unknown; passed: boolean };
 // Runs middlewares in order, stopping at the first one that responds instead of calling next
 export const runMiddlewares = async (
   middlewares: Middleware[],
-  req: object
+  req: object,
 ): Promise<ChainResult> => {
   let status = 200;
   let body: unknown = null;

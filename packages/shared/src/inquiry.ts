@@ -6,9 +6,15 @@ export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
 
 export const inquirySchema = z.object({
   name: text(2, 80, "Name must be between 2 and 80 characters"),
-  email: z.string({ error: "Please provide a valid email" }).trim().pipe(z.email({ error: "Please provide a valid email" })),
+  email: z
+    .string({ error: "Please provide a valid email" })
+    .trim()
+    .pipe(z.email({ error: "Please provide a valid email" })),
   phone: optionalFalsy(
-    z.string().trim().regex(/^[+\d\s().-]{5,30}$/, "Please provide a valid phone number")
+    z
+      .string()
+      .trim()
+      .regex(/^[+\d\s().-]{5,30}$/, "Please provide a valid phone number"),
   ),
   subject: text(2, 150, "Subject must be between 2 and 150 characters"),
   message: text(10, 5000, "Message must be between 10 and 5000 characters"),

@@ -12,7 +12,13 @@ import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const INTERESTS = [
   { value: "villa", label: "Luxury Villa" },
@@ -61,20 +67,20 @@ export function ContactForm({ subject = "", property }: Props) {
     <div
       ref={ref}
       id="contact-form"
-      className="scroll-mt-24 bg-pure-white p-6 sm:p-8 lg:p-10 rounded-2xl shadow-[0_0_10px_rgba(0,0,0,0.1)] order-2"
+      className="order-2 scroll-mt-24 rounded-2xl bg-pure-white p-6 shadow-[0_0_10px_rgba(0,0,0,0.1)] sm:p-8 lg:p-10"
     >
-      <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-display text-primary-dark mb-6 sm:mb-8">
+      <h2 className="mb-6 font-display text-2xl font-bold text-primary-dark sm:mb-8 sm:text-3xl lg:text-4xl">
         Send us a Message
       </h2>
 
       {property && (
-        <p className="mb-6 text-sm sm:text-base text-medium-gray">
+        <p className="mb-6 text-sm text-medium-gray sm:text-base">
           About: <span className="font-semibold text-primary-dark">{property.name}</span>
         </p>
       )}
 
       <form onSubmit={onSubmit} noValidate className="space-y-6 sm:space-y-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
           <FormField id="contact-name" label="Full Name *" error={errors.name}>
             <Input
               id="contact-name"
@@ -98,7 +104,7 @@ export function ContactForm({ subject = "", property }: Props) {
           </FormField>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
           <FormField id="contact-phone" label="Phone" error={errors.phone}>
             <Input
               id="contact-phone"
@@ -110,13 +116,20 @@ export function ContactForm({ subject = "", property }: Props) {
               {...register("phone")}
             />
           </FormField>
-          <FormField id="contact-propertyInterest" label="Property Interest" error={errors.propertyInterest}>
+          <FormField
+            id="contact-propertyInterest"
+            label="Property Interest"
+            error={errors.propertyInterest}
+          >
             <Controller
               control={control}
               name="propertyInterest"
               render={({ field }) => (
                 <Select value={(field.value as string) ?? ""} onValueChange={field.onChange}>
-                  <SelectTrigger id="contact-propertyInterest" className={`${fieldClass} w-full h-12!`}>
+                  <SelectTrigger
+                    id="contact-propertyInterest"
+                    className={`${fieldClass} h-12! w-full`}
+                  >
                     <SelectValue placeholder="Select property type" />
                   </SelectTrigger>
                   <SelectContent>
@@ -148,7 +161,7 @@ export function ContactForm({ subject = "", property }: Props) {
             rows={5}
             placeholder="Tell us about your property requirements..."
             aria-invalid={!!errors.message}
-            className="rounded-xl border-2 border-gray-200 px-4 py-3 text-base md:text-base min-h-32"
+            className="min-h-32 rounded-xl border-2 border-gray-200 px-4 py-3 text-base md:text-base"
             {...register("message")}
           />
         </FormField>
@@ -156,13 +169,13 @@ export function ContactForm({ subject = "", property }: Props) {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="w-full h-14 rounded-xl bg-gradient-to-r from-main-gold to-dark-gold font-semibold text-base lg:text-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
+          className="h-14 w-full rounded-xl bg-gradient-to-r from-main-gold to-dark-gold text-base font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl lg:text-lg"
         >
           {isSubmitting ? (
             "Sending..."
           ) : (
             <>
-              <FiSend className="w-5 h-5" /> Send Message
+              <FiSend className="h-5 w-5" /> Send Message
             </>
           )}
         </Button>

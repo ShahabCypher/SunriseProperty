@@ -21,10 +21,7 @@ export const getInquiries = asyncHandler(async (req, res) => {
 });
 
 export const updateInquiryStatus = asyncHandler(async (req, res) => {
-  const inquiry = await inquiryService.updateInquiryStatus(
-    req.params.id,
-    req.body.status
-  );
+  const inquiry = await inquiryService.updateInquiryStatus(req.params.id, req.body.status);
 
   res.status(200).json({
     success: true,

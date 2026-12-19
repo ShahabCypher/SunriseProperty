@@ -19,5 +19,10 @@ export default async function AuthPage({ params, searchParams }: Props) {
   if (!isAuthType(type)) redirect("/");
   const { from } = await searchParams;
 
-  return <AuthCard type={type as "signin" | "signup"} from={typeof from === "string" ? from : undefined} />;
+  return (
+    <AuthCard
+      type={type as "signin" | "signup"}
+      from={typeof from === "string" ? from : undefined}
+    />
+  );
 }

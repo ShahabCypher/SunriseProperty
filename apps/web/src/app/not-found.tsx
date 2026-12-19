@@ -2,14 +2,14 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-4 bg-off-white px-4 text-center">
-      <p className="text-sm uppercase tracking-widest text-medium-gray">404</p>
-      <h1 className="text-3xl sm:text-4xl font-bold font-display text-primary-dark">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-off-white px-4 text-center">
+      <p className="text-sm tracking-widest text-medium-gray uppercase">404</p>
+      <h1 className="font-display text-3xl font-bold text-primary-dark sm:text-4xl">
         This page doesn&apos;t exist
       </h1>
       <Link
         href="/"
-        className="mt-2 bg-gradient-to-r from-light-gold to-dark-gold text-white px-6 py-3 rounded-full font-medium hover:shadow-lg transition-shadow"
+        className="mt-2 rounded-full bg-gradient-to-r from-light-gold to-dark-gold px-6 py-3 font-medium text-white transition-shadow hover:shadow-lg"
       >
         Back to home
       </Link>

@@ -43,10 +43,7 @@ describe("Property validation, ownership & Express 5 security", () => {
       },
     };
 
-    const res = await runMiddlewares(
-      [preprocessPropertyData, validatePropertyCreation],
-      req
-    );
+    const res = await runMiddlewares([preprocessPropertyData, validatePropertyCreation], req);
     assert.equal(res.passed, true, JSON.stringify(res.body));
     assert.deepEqual(req.body.location.coordinates.coordinates, [-80.1918, 25.7617]);
   });
@@ -69,7 +66,7 @@ describe("Property validation, ownership & Express 5 security", () => {
       [
         ["location.country", "Country cannot be empty"],
         ["details.bedrooms", "Bedrooms must be between 0 and 50"],
-      ]
+      ],
     );
   });
 
@@ -119,13 +116,8 @@ describe("Property validation, ownership & Express 5 security", () => {
     const otherId = new mongoose.Types.ObjectId();
     const property = { owner: ownerId, agent: null };
 
-    assert.doesNotThrow(() =>
-      assertPropertyAccess(property, ownerId, "user")
-    );
-    assert.throws(
-      () => assertPropertyAccess(property, otherId, "user"),
-      { statusCode: 403 }
-    );
+    assert.doesNotThrow(() => assertPropertyAccess(property, ownerId, "user"));
+    assert.throws(() => assertPropertyAccess(property, otherId, "user"), { statusCode: 403 });
   });
 
   it("pickPropertyUpdates strips mass-assignment fields and restricts isFeatured to admin", () => {
@@ -136,14 +128,11 @@ describe("Property validation, ownership & Express 5 security", () => {
         views: 9999,
         isActive: false,
       },
-      "user"
+      "user",
     );
     assert.deepEqual(updates, { name: "Updated Name" });
 
-    assert.throws(
-      () => pickPropertyUpdates({ isFeatured: true }, "agent"),
-      { statusCode: 403 }
-    );
+    assert.throws(() => pickPropertyUpdates({ isFeatured: true }, "agent"), { statusCode: 403 });
     assert.deepEqual(pickPropertyUpdates({ isFeatured: true }, "admin"), {
       isFeatured: true,
     });

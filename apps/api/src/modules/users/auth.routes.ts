@@ -12,19 +12,9 @@ import {
 const router = express.Router();
 
 // Public routes
-router.post(
-  "/register",
-  authLimiter,
-  validateUserRegistration,
-  authController.register
-);
+router.post("/register", authLimiter, validateUserRegistration, authController.register);
 router.post("/login", authLimiter, validateUserLogin, authController.login);
-router.post(
-  "/refresh-token",
-  refreshLimiter,
-  validateRefreshToken,
-  authController.refreshToken
-);
+router.post("/refresh-token", refreshLimiter, validateRefreshToken, authController.refreshToken);
 
 // Protected routes (require authentication)
 router.use(authenticateToken);
@@ -33,10 +23,6 @@ router.get("/me", authController.getMe);
 router.get("/check", authController.checkAuth);
 router.post("/logout", authController.logout);
 router.post("/logout-all", authController.logoutAll);
-router.post(
-  "/change-password",
-  validatePasswordChange,
-  authController.changePassword
-);
+router.post("/change-password", validatePasswordChange, authController.changePassword);
 
 export default router;

@@ -7,7 +7,13 @@ import { cn } from "cn";
 import { capitalize } from "@/lib/format";
 import { useAuth } from "@/stores/auth";
 import { useToggleFeatured, useUpdatePropertyStatus } from "@/queries/properties";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { DeletePropertyButton } from "./DeletePropertyButton";
 
 const iconButton = "p-2 rounded-lg transition-colors";
@@ -24,9 +30,11 @@ export function PropertyActions({ property }: { property: Property }) {
       <Select
         value={property.status}
         disabled={busy}
-        onValueChange={(status) => updateStatus.mutate({ id: property._id, status: status as PropertyStatus })}
+        onValueChange={(status) =>
+          updateStatus.mutate({ id: property._id, status: status as PropertyStatus })
+        }
       >
-        <SelectTrigger size="sm" aria-label="Status" className="text-xs w-32">
+        <SelectTrigger size="sm" aria-label="Status" className="w-32 text-xs">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -49,10 +57,12 @@ export function PropertyActions({ property }: { property: Property }) {
             aria-pressed={property.isFeatured}
             className={cn(
               iconButton,
-              property.isFeatured ? "bg-main-gold text-pure-white" : "bg-gray-100 text-medium-gray hover:bg-gray-200"
+              property.isFeatured
+                ? "bg-main-gold text-pure-white"
+                : "bg-gray-100 text-medium-gray hover:bg-gray-200",
             )}
           >
-            <FiStar className="w-4 h-4" />
+            <FiStar className="h-4 w-4" />
           </button>
         )}
         <Link
@@ -61,7 +71,7 @@ export function PropertyActions({ property }: { property: Property }) {
           aria-label={`View ${property.name}`}
           className={cn(iconButton, "bg-gray-100 text-medium-gray hover:bg-gray-200")}
         >
-          <FiEye className="w-4 h-4" />
+          <FiEye className="h-4 w-4" />
         </Link>
         <Link
           href={`/admin/properties/${property._id}/edit`}
@@ -69,7 +79,7 @@ export function PropertyActions({ property }: { property: Property }) {
           aria-label={`Edit ${property.name}`}
           className={cn(iconButton, "bg-blue-100 text-blue-600 hover:bg-blue-200")}
         >
-          <FiEdit className="w-4 h-4" />
+          <FiEdit className="h-4 w-4" />
         </Link>
         <DeletePropertyButton id={property._id} name={property.name} />
       </div>

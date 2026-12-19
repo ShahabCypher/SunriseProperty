@@ -12,7 +12,18 @@ export const PROPERTY_TYPES = [
   "land",
 ] as const;
 export const PROPERTY_STATUSES = ["available", "sold", "rented", "pending", "off-market"] as const;
-export const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "CHF", "SEK", "NOK", "DKK"] as const;
+export const CURRENCIES = [
+  "USD",
+  "EUR",
+  "GBP",
+  "CAD",
+  "AUD",
+  "JPY",
+  "CHF",
+  "SEK",
+  "NOK",
+  "DKK",
+] as const;
 export const AREA_UNITS = ["sqm", "sqft"] as const;
 export const PROPERTY_SORT_FIELDS = [
   "createdAt",
@@ -36,8 +47,11 @@ const coordinate = (message: string, limit: number) =>
 
 // GeoJSON order: [longitude, latitude]
 export const coordinatesSchema = z.tuple(
-  [coordinate("Longitude must be between -180 and 180", 180), coordinate("Latitude must be between -90 and 90", 90)],
-  { error: "Coordinates must be an array with exactly 2 elements" }
+  [
+    coordinate("Longitude must be between -180 and 180", 180),
+    coordinate("Latitude must be between -90 and 90", 90),
+  ],
+  { error: "Coordinates must be an array with exactly 2 elements" },
 );
 
 const httpUrl = z.string({ error: "Each image URL must be a string" }).superRefine((url, ctx) => {
@@ -81,12 +95,12 @@ const propertyShape = (update: boolean) => {
                 type: z.literal("Point", { error: "Coordinate type must be 'Point'" }).optional(),
                 coordinates: opt(coordinatesSchema),
               },
-              { error: "Coordinates are required" }
-            )
+              { error: "Coordinates are required" },
+            ),
           ),
         },
-        { error: "Location is required" }
-      )
+        { error: "Location is required" },
+      ),
     ),
     price: opt(
       z.object(
@@ -94,8 +108,8 @@ const propertyShape = (update: boolean) => {
           amount: opt(num("Price must be a positive number", { min: 0 })),
           currency: z.enum(CURRENCIES, { error: "Invalid currency" }).optional(),
         },
-        { error: "Price is required" }
-      )
+        { error: "Price is required" },
+      ),
     ),
     details: opt(
       z.object(
@@ -106,15 +120,17 @@ const propertyShape = (update: boolean) => {
             z.object(
               {
                 value: opt(num("Area must be at least 1", { min: 1 })),
-                unit: opt(z.enum(AREA_UNITS, { error: "Area unit must be either 'sqm' or 'sqft'" })),
+                unit: opt(
+                  z.enum(AREA_UNITS, { error: "Area unit must be either 'sqm' or 'sqft'" }),
+                ),
               },
-              { error: "Area is required" }
-            )
+              { error: "Area is required" },
+            ),
           ),
           buildYear: opt(num(BUILD_YEAR_MESSAGE, { min: 1800, max: MAX_BUILD_YEAR, int: true })),
         },
-        { error: "Property details are required" }
-      )
+        { error: "Property details are required" },
+      ),
     ),
     propertyType: opt(z.enum(PROPERTY_TYPES, { error: "Invalid property type" })),
     status: propertyStatusSchema.optional(),
@@ -143,7 +159,7 @@ export const addImagesSchema = z.object({
         issue.input === undefined
           ? "At least one image URL is required"
           : "Each image URL must be a string",
-    })
+    }),
   ),
 });
 
@@ -166,8 +182,14 @@ export const propertyQuerySchema = z.object({
   buildYear: queryNum(BUILD_YEAR_MESSAGE, { min: 1800, max: MAX_BUILD_YEAR, int: true }).optional(),
   latitude: queryNum("Latitude must be between -90 and 90", { min: -90, max: 90 }).optional(),
   longitude: queryNum("Longitude must be between -180 and 180", { min: -180, max: 180 }).optional(),
-  radius: queryNum("Radius must be between 100 and 100000 meters", { min: 100, max: 100000, int: true }).optional(),
-  isFeatured: z.enum(["true", "false", "0", "1"], { error: "isFeatured must be a boolean" }).optional(),
+  radius: queryNum("Radius must be between 100 and 100000 meters", {
+    min: 100,
+    max: 100000,
+    int: true,
+  }).optional(),
+  isFeatured: z
+    .enum(["true", "false", "0", "1"], { error: "isFeatured must be a boolean" })
+    .optional(),
   sortBy: z.enum(PROPERTY_SORT_FIELDS, { error: "Invalid sort field" }).optional(),
   sortOrder: z.enum(["asc", "desc"], { error: "Sort order must be 'asc' or 'desc'" }).optional(),
 });

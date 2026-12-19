@@ -1,4 +1,10 @@
-import type { ApiResponse, Inquiry, InquiryInput, InquiryStatus, Pagination } from "@sunrise/shared";
+import type {
+  ApiResponse,
+  Inquiry,
+  InquiryInput,
+  InquiryStatus,
+  Pagination,
+} from "@sunrise/shared";
 import api from "@/lib/api";
 
 export type InquiryList = { inquiries: Inquiry[]; newCount: number; pagination: Pagination };

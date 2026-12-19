@@ -10,9 +10,25 @@ const EARTH_RADIUS_METERS = 6378100;
 type Id = string | Types.ObjectId;
 type Role = string;
 type PropertyQueryField =
-  | "page" | "limit" | "search" | "country" | "city" | "propertyType" | "status"
-  | "minPrice" | "maxPrice" | "bedrooms" | "bathrooms" | "minArea" | "maxArea"
-  | "buildYear" | "isFeatured" | "sortBy" | "sortOrder" | "latitude" | "longitude"
+  | "page"
+  | "limit"
+  | "search"
+  | "country"
+  | "city"
+  | "propertyType"
+  | "status"
+  | "minPrice"
+  | "maxPrice"
+  | "bedrooms"
+  | "bathrooms"
+  | "minArea"
+  | "maxArea"
+  | "buildYear"
+  | "isFeatured"
+  | "sortBy"
+  | "sortOrder"
+  | "latitude"
+  | "longitude"
   | "radius";
 // Query strings after validation: scalar values, except repeatable features
 export type PropertyQuery = Partial<Record<PropertyQueryField, string>> & {
@@ -39,7 +55,7 @@ export const assertPropertyAccess = (
   property: { owner?: unknown; agent?: unknown },
   userId: Id,
   userRole: Role,
-  { allowAgent = true, message = "Not authorized to modify this property" } = {}
+  { allowAgent = true, message = "Not authorized to modify this property" } = {},
 ) => {
   const uid = String(userId);
   const isOwner = String(property.owner) === uid;
@@ -74,10 +90,7 @@ const buildImageEntries = (imageUrls: string[] = [], propertyName = "") =>
     };
   });
 
-export const pickPropertyUpdates = (
-  updateData: Record<string, unknown>,
-  userRole: Role
-) => {
+export const pickPropertyUpdates = (updateData: Record<string, unknown>, userRole: Role) => {
   const updates: Record<string, unknown> = {};
   for (const field of ALLOWED_UPDATE_FIELDS) {
     if (updateData[field] !== undefined) {
@@ -236,10 +249,7 @@ export const getAllProperties = async (queryParams: PropertyQuery) => {
 // Get property by ID; countView skips admins and the owner so staff browsing doesn't inflate views
 export const getPropertyById = async (
   propertyId: Id,
-  {
-    countView = false,
-    viewer = null,
-  }: { countView?: boolean; viewer?: UserDocument | null } = {}
+  { countView = false, viewer = null }: { countView?: boolean; viewer?: UserDocument | null } = {},
 ) => {
   try {
     const property = await Property.findOne({
@@ -277,7 +287,7 @@ export const createProperty = async (
   propertyData: Record<string, unknown>,
   ownerId: Id,
   userRole: Role,
-  imageUrls: string[] = []
+  imageUrls: string[] = [],
 ) => {
   if (imageUrls.length > 10) {
     throw new AppError("Maximum 10 images allowed per property", 400);
@@ -309,7 +319,7 @@ export const updateProperty = async (
   propertyId: Id,
   updateData: Record<string, unknown>,
   userId: Id,
-  userRole: Role
+  userRole: Role,
 ) => {
   try {
     const property = await Property.findOne({
@@ -380,11 +390,7 @@ export const deleteProperty = async (propertyId: Id, userId: Id, userRole: Role)
 };
 
 // Permanently delete property
-export const permanentlyDeleteProperty = async (
-  propertyId: Id,
-  _userId: Id,
-  userRole: Role
-) => {
+export const permanentlyDeleteProperty = async (propertyId: Id, _userId: Id, userRole: Role) => {
   try {
     const property = await Property.findById(propertyId);
 
@@ -394,10 +400,7 @@ export const permanentlyDeleteProperty = async (
 
     // Check authorization (admin only for permanent delete)
     if (userRole !== "admin") {
-      throw new AppError(
-        "Not authorized to permanently delete properties",
-        403
-      );
+      throw new AppError("Not authorized to permanently delete properties", 403);
     }
 
     // Delete images from local storage (skip URL-based images)
@@ -405,7 +408,7 @@ export const permanentlyDeleteProperty = async (
       await Promise.allSettled(
         property.images
           .filter((image) => image.filename)
-          .map((image) => deleteFromLocal(image.filename!))
+          .map((image) => deleteFromLocal(image.filename!)),
       );
     }
 
@@ -425,7 +428,7 @@ export const addPropertyImages = async (
   propertyId: Id,
   userId: Id,
   userRole: Role,
-  imageUrls: string[] = []
+  imageUrls: string[] = [],
 ) => {
   const property = await Property.findOne({
     _id: propertyId,
@@ -453,7 +456,7 @@ export const removePropertyImage = async (
   propertyId: Id,
   imageId: Id,
   userId: Id,
-  userRole: Role
+  userRole: Role,
 ) => {
   try {
     const property = await Property.findOne({
@@ -497,12 +500,7 @@ export const removePropertyImage = async (
 };
 
 // Set primary image
-export const setPrimaryImage = async (
-  propertyId: Id,
-  imageId: Id,
-  userId: Id,
-  userRole: Role
-) => {
+export const setPrimaryImage = async (propertyId: Id, imageId: Id, userId: Id, userRole: Role) => {
   try {
     const property = await Property.findOne({
       _id: propertyId,
@@ -572,7 +570,7 @@ export const getNearbyProperties = async (
   latitude: number,
   longitude: number,
   maxDistance = 10000,
-  limit = 10
+  limit = 10,
 ) => {
   try {
     const properties = await Property.find({
@@ -666,7 +664,7 @@ export const updatePropertyStatus = async (
   propertyId: Id,
   status: PropertyDocument["status"],
   userId: Id,
-  userRole: Role
+  userRole: Role,
 ) => {
   try {
     const property = await Property.findOne({

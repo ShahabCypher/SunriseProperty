@@ -46,7 +46,7 @@ export const createProperty = asyncHandler(async (req, res) => {
     propertyData,
     req.user!._id,
     req.user!.role,
-    imageUrls
+    imageUrls,
   );
 
   res.status(201).json({
@@ -64,7 +64,7 @@ export const updateProperty = asyncHandler(async (req, res) => {
     req.params.id,
     req.body,
     req.user!._id,
-    req.user!.role
+    req.user!.role,
   );
 
   res.status(200).json({
@@ -78,11 +78,7 @@ export const updateProperty = asyncHandler(async (req, res) => {
 
 // Delete property (soft delete)
 export const deleteProperty = asyncHandler(async (req, res) => {
-  const result = await propertyService.deleteProperty(
-    req.params.id,
-    req.user!._id,
-    req.user!.role
-  );
+  const result = await propertyService.deleteProperty(req.params.id, req.user!._id, req.user!.role);
 
   res.status(200).json({
     success: true,
@@ -95,7 +91,7 @@ export const permanentlyDeleteProperty = asyncHandler(async (req, res) => {
   const result = await propertyService.permanentlyDeleteProperty(
     req.params.id,
     req.user!._id,
-    req.user!.role
+    req.user!.role,
   );
 
   res.status(200).json({
@@ -116,7 +112,7 @@ export const addPropertyImages = asyncHandler(async (req, res) => {
     req.params.id,
     req.user!._id,
     req.user!.role,
-    imageUrls
+    imageUrls,
   );
 
   res.status(200).json({
@@ -134,7 +130,7 @@ export const removePropertyImage = asyncHandler(async (req, res) => {
     req.params.id,
     req.params.imageId,
     req.user!._id,
-    req.user!.role
+    req.user!.role,
   );
 
   res.status(200).json({
@@ -152,7 +148,7 @@ export const setPrimaryImage = asyncHandler(async (req, res) => {
     req.params.id,
     req.params.imageId,
     req.user!._id,
-    req.user!.role
+    req.user!.role,
   );
 
   res.status(200).json({
@@ -166,10 +162,7 @@ export const setPrimaryImage = asyncHandler(async (req, res) => {
 
 // Get properties by owner
 export const getPropertiesByOwner = asyncHandler(async (req, res) => {
-  const result = await propertyService.getPropertiesByOwner(
-    req.params.ownerId,
-    q(req.query)
-  );
+  const result = await propertyService.getPropertiesByOwner(req.params.ownerId, q(req.query));
 
   res.status(200).json({
     success: true,
@@ -180,10 +173,7 @@ export const getPropertiesByOwner = asyncHandler(async (req, res) => {
 
 // Get current user's properties
 export const getMyProperties = asyncHandler(async (req, res) => {
-  const result = await propertyService.getPropertiesByOwner(
-    req.user!._id,
-    q(req.query)
-  );
+  const result = await propertyService.getPropertiesByOwner(req.user!._id, q(req.query));
 
   res.status(200).json({
     success: true,
@@ -207,7 +197,7 @@ export const getNearbyProperties = asyncHandler(async (req, res) => {
     parseFloat(latitude),
     parseFloat(longitude),
     radius ? parseInt(radius) : 10000,
-    limit ? parseInt(limit) : 10
+    limit ? parseInt(limit) : 10,
   );
 
   res.status(200).json({
@@ -249,7 +239,7 @@ export const updatePropertyStatus = asyncHandler(async (req, res) => {
     req.params.id,
     status,
     req.user!._id,
-    req.user!.role
+    req.user!.role,
   );
 
   res.status(200).json({
@@ -285,14 +275,12 @@ export const toggleFeaturedStatus = asyncHandler(async (req, res) => {
     req.params.id,
     { isFeatured: !property.isFeatured },
     req.user!._id,
-    req.user!.role
+    req.user!.role,
   );
 
   res.status(200).json({
     success: true,
-    message: `Property ${
-      updatedProperty.isFeatured ? "added to" : "removed from"
-    } featured`,
+    message: `Property ${updatedProperty.isFeatured ? "added to" : "removed from"} featured`,
     data: {
       property: updatedProperty,
     },
@@ -361,17 +349,13 @@ export const bulkUpdateProperties = asyncHandler(async (req, res) => {
   }
 
   const updatePromises = propertyIds.map((id: string) =>
-    propertyService.updateProperty(id, updateData, req.user!._id, req.user!.role)
+    propertyService.updateProperty(id, updateData, req.user!._id, req.user!.role),
   );
 
   const results = await Promise.allSettled(updatePromises);
 
-  const successful = results.filter(
-    (result) => result.status === "fulfilled"
-  ).length;
-  const failed = results.filter(
-    (result) => result.status === "rejected"
-  ).length;
+  const successful = results.filter((result) => result.status === "fulfilled").length;
+  const failed = results.filter((result) => result.status === "rejected").length;
 
   res.status(200).json({
     success: true,

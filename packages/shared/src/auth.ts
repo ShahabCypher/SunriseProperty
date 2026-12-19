@@ -23,7 +23,7 @@ const strongPassword = (label: string) =>
     .min(6, `${label} must be at least 6 characters long`)
     .regex(
       STRONG_PASSWORD,
-      `${label} must contain at least one lowercase letter, one uppercase letter, and one number`
+      `${label} must contain at least one lowercase letter, one uppercase letter, and one number`,
     );
 
 export const registerSchema = z.object({
@@ -64,7 +64,9 @@ export const userQuerySchema = z.object({
   search: searchText.optional(),
   q: searchText.optional(),
   role: z.enum(USER_ROLES, { error: "Invalid role filter" }).optional(),
-  isActive: z.enum(["true", "false", "0", "1"], { error: "isActive must be a boolean value" }).optional(),
+  isActive: z
+    .enum(["true", "false", "0", "1"], { error: "isActive must be a boolean value" })
+    .optional(),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

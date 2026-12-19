@@ -9,14 +9,22 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 // Same string the client builds from useSearchParams, so the server result can seed its cache
 const toQuery = (params: Record<string, string | string[] | undefined>) =>
   new URLSearchParams(
-    Object.entries(params).filter((entry): entry is [string, string] => typeof entry[1] === "string")
+    Object.entries(params).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
   );
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { city } = await searchParams;
   return typeof city === "string" && city
-    ? { title: `Luxury Properties in ${city}`, description: `Browse luxury homes for sale in ${city}.` }
-    : { title: "Properties", description: "Browse luxury villas, penthouses and waterfront homes." };
+    ? {
+        title: `Luxury Properties in ${city}`,
+        description: `Browse luxury homes for sale in ${city}.`,
+      }
+    : {
+        title: "Properties",
+        description: "Browse luxury villas, penthouses and waterfront homes.",
+      };
 }
 
 export default async function PropertiesPage({ searchParams }: Props) {
@@ -25,7 +33,7 @@ export default async function PropertiesPage({ searchParams }: Props) {
   const initialData = await serverGet<PropertyList>(
     "/properties",
     { limit: PAGE_SIZE, ...SORT_DEFAULTS, ...Object.fromEntries(query) },
-    0
+    0,
   );
 
   return <PropertiesBrowser initialQuery={query.toString()} initialData={initialData} />;

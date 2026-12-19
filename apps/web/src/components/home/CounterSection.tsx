@@ -38,11 +38,11 @@ export function CounterSection() {
       className="bg-gradient-to-r from-light-gold/5 to-main-gold/5 py-12 sm:py-16 lg:py-20 xl:py-24"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 lg:gap-12">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:gap-12">
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="text-center p-6 sm:p-8 lg:p-10 bg-pure-white/50 backdrop-blur-sm rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:transform hover:-translate-y-1 group"
+              className="group rounded-2xl bg-pure-white/50 p-6 text-center shadow-lg backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:transform hover:shadow-xl sm:p-8 lg:p-10"
             >
               <div className="mb-4 sm:mb-6 lg:mb-8">
                 <CountUp
@@ -54,10 +54,10 @@ export function CounterSection() {
                   suffix={stat.suffix}
                   enableScrollSpy={true}
                   scrollSpyOnce={true}
-                  className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-main-gold group-hover:scale-110 transition-transform duration-300 inline-block"
+                  className="inline-block text-3xl font-bold text-main-gold transition-transform duration-300 group-hover:scale-110 sm:text-4xl lg:text-5xl xl:text-6xl"
                 />
               </div>
-              <p className="text-medium-gray text-sm sm:text-base lg:text-lg xl:text-xl font-medium leading-relaxed">
+              <p className="text-sm leading-relaxed font-medium text-medium-gray sm:text-base lg:text-lg xl:text-xl">
                 {stat.label}
               </p>
             </div>
@@ -67,4 +67,3 @@ export function CounterSection() {
     </motion.section>
   );
 }
-

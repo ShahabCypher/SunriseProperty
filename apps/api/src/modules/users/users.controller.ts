@@ -57,11 +57,7 @@ export const updateProfile = asyncHandler(async (req, res) => {
 
 // Update user by admin
 export const updateUser = asyncHandler(async (req, res) => {
-  const user = await userService.updateUserByAdmin(
-    req.params.id,
-    req.body,
-    req.user!._id
-  );
+  const user = await userService.updateUserByAdmin(req.params.id, req.body, req.user!._id);
 
   res.status(200).json({
     success: true,
@@ -84,10 +80,7 @@ export const deleteUser = asyncHandler(async (req, res) => {
 
 // Permanently delete user (super admin only)
 export const permanentlyDeleteUser = asyncHandler(async (req, res) => {
-  const result = await userService.permanentlyDeleteUser(
-    req.params.id,
-    req.user!._id
-  );
+  const result = await userService.permanentlyDeleteUser(req.params.id, req.user!._id);
 
   res.status(200).json({
     success: true,
@@ -179,9 +172,7 @@ export const getUsersByRole = asyncHandler(async (req, res) => {
 
   res.status(200).json({
     success: true,
-    message: `${
-      role.charAt(0).toUpperCase() + role.slice(1)
-    }s retrieved successfully`,
+    message: `${role.charAt(0).toUpperCase() + role.slice(1)}s retrieved successfully`,
     data: result,
   });
 });
@@ -193,14 +184,12 @@ export const toggleUserStatus = asyncHandler(async (req, res) => {
   const updatedUser = await userService.updateUserByAdmin(
     req.params.id,
     { isActive: !user.isActive },
-    req.user!._id
+    req.user!._id,
   );
 
   res.status(200).json({
     success: true,
-    message: `User ${
-      updatedUser.isActive ? "activated" : "deactivated"
-    } successfully`,
+    message: `User ${updatedUser.isActive ? "activated" : "deactivated"} successfully`,
     data: {
       user: updatedUser,
     },
