@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { IconType } from "react-icons";
 import { FiDollarSign, FiEye, FiHome, FiMail, FiStar } from "react-icons/fi";
-import { formatPrice } from "@/lib/format";
+import { formatDate, formatPrice } from "@/lib/format";
 import { useAdminProperties, usePropertyStats } from "@/queries/properties";
 import { useInquiries } from "@/queries/inquiries";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -196,7 +196,7 @@ export default function AdminDashboard() {
                     </TableCell>
                     <TableCell className="text-medium-gray">{property.views || 0}</TableCell>
                     <TableCell className="text-medium-gray">
-                      {new Date(property.createdAt).toLocaleDateString()}
+                      {formatDate(property.createdAt)}
                     </TableCell>
                   </TableRow>
                 ))}

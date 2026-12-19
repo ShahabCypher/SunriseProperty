@@ -19,7 +19,13 @@ import { DeletePropertyButton } from "./DeletePropertyButton";
 const iconButton = "p-2 rounded-lg transition-colors";
 
 // Status picker plus feature/view/edit/delete, shared by the card and the table row
-export function PropertyActions({ property }: { property: Property }) {
+export function PropertyActions({
+  property,
+  onDeleted,
+}: {
+  property: Property;
+  onDeleted?: () => void;
+}) {
   const isAdmin = useAuth((s) => s.user?.role === "admin");
   const updateStatus = useUpdatePropertyStatus();
   const toggleFeatured = useToggleFeatured();
@@ -81,7 +87,7 @@ export function PropertyActions({ property }: { property: Property }) {
         >
           <FiEdit className="h-4 w-4" />
         </Link>
-        <DeletePropertyButton id={property._id} name={property.name} />
+        <DeletePropertyButton id={property._id} name={property.name} onDeleted={onDeleted} />
       </div>
     </div>
   );

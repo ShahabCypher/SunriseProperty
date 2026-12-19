@@ -15,6 +15,15 @@ export const formatDate = (date: string | Date) =>
     day: "numeric",
   });
 
+export const formatDateTime = (date: string | Date) =>
+  new Date(date).toLocaleString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
 export const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 // "off-market" reads "Off market" everywhere it is shown

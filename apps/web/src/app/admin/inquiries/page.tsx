@@ -5,6 +5,7 @@ import { FiCheck, FiMail, FiPhone, FiRotateCcw } from "react-icons/fi";
 import type { Inquiry } from "@sunrise/shared";
 import { cn } from "cn";
 import { getErrorMessage } from "@/lib/errors";
+import { formatDateTime } from "@/lib/format";
 import { useInquiries, useUpdateInquiryStatus } from "@/queries/inquiries";
 import { AdminLoadingState } from "@/components/admin/AdminLoadingState";
 import { Badge } from "@/components/ui/badge";
@@ -98,7 +99,7 @@ export default function AdminInquiries() {
                     {inq.status === "new" && <Badge className="rounded-full">New</Badge>}
                   </div>
                   <p className="mt-1 text-sm text-medium-gray">
-                    {inq.name} · {new Date(inq.createdAt).toLocaleString()}
+                    {inq.name} · {formatDateTime(inq.createdAt)}
                   </p>
                 </div>
                 <Button

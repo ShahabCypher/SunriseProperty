@@ -9,10 +9,10 @@ import { PropertyNotFound } from "@/components/admin/PropertyNotFound";
 
 export default function AdminPropertyEdit({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { data: property, isPending } = useProperty(id);
+  const { data: property, isPending, error, refetch } = useProperty(id);
 
   if (isPending) return <AdminLoadingState message="Loading property..." />;
-  if (!property) return <PropertyNotFound />;
+  if (!property) return <PropertyNotFound error={error} retry={() => refetch()} />;
 
   return (
     <div className="space-y-6">

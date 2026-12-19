@@ -14,7 +14,15 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-export function DeletePropertyButton({ id, name }: { id: string; name: string }) {
+export function DeletePropertyButton({
+  id,
+  name,
+  onDeleted,
+}: {
+  id: string;
+  name: string;
+  onDeleted?: () => void;
+}) {
   const remove = useDeleteProperty();
 
   return (
@@ -36,7 +44,7 @@ export function DeletePropertyButton({ id, name }: { id: string; name: string })
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            onClick={() => remove.mutate(id)}
+            onClick={() => remove.mutate(id, { onSuccess: onDeleted })}
             className="bg-destructive text-white hover:bg-destructive/90"
           >
             Delete

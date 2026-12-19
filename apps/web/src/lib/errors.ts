@@ -1,5 +1,7 @@
 import { isAxiosError } from "axios";
 
+export const isNotFound = (error: unknown) => isAxiosError(error) && error.response?.status === 404;
+
 // Turns an API/axios error into the most specific message the user can act on
 export const getErrorMessage = (
   error: unknown,

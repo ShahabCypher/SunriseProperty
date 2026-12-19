@@ -2,12 +2,14 @@
 
 import { use } from "react";
 import Link from "next/link";
-import { FiEdit, FiMapPin, FiStar } from "react-icons/fi";
-import { formatPrice } from "@/lib/format";
+import { useRouter } from "next/navigation";
+import { FiEdit, FiExternalLink, FiMapPin, FiStar } from "react-icons/fi";
+import { formatDate, formatPrice } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { getImageSrc } from "@/lib/image";
 import { useProperty } from "@/queries/properties";
 import { AdminLoadingState } from "@/components/admin/AdminLoadingState";
+import { PropertyActions } from "@/components/admin/PropertyActions";
 import { PageHeading } from "@/components/admin/PageHeading";
 import { PropertyNotFound } from "@/components/admin/PropertyNotFound";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -15,7 +17,6 @@ import { PropertyMap } from "@/components/properties/PropertyMapLazy";
 
 const card = "bg-pure-white rounded-lg shadow-md border border-gray-200 p-6";
 const title = "text-lg font-semibold text-primary-dark mb-4";
-const date = (value: string) => new Date(value).toLocaleDateString();
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -28,20 +29,31 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 export default function AdminPropertyView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { data: property, isPending } = useProperty(id);
+  const router = useRouter();
+  const { data: property, isPending, error, refetch } = useProperty(id);
 
   if (isPending) return <AdminLoadingState message="Loading property..." />;
-  if (!property) return <PropertyNotFound />;
+  if (!property) return <PropertyNotFound error={error} retry={() => refetch()} />;
 
   const { details, location } = property;
 
   return (
     <div className="space-y-6">
       <PageHeading title={property.name} subtitle="Property Details">
-        <Link href={`/admin/properties/${id}/edit`} className={buttonVariants()}>
-          <FiEdit />
-          Edit Property
-        </Link>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link
+            href={`/properties/${id}`}
+            target="_blank"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <FiExternalLink />
+            View on site
+          </Link>
+          <Link href={`/admin/properties/${id}/edit`} className={buttonVariants()}>
+            <FiEdit />
+            Edit Property
+          </Link>
+        </div>
       </PageHeading>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -125,6 +137,12 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
               </Row>
               <Row label="Views">{property.views || 0}</Row>
             </div>
+            <div className="mt-4 border-t border-gray-200 pt-4">
+              <PropertyActions
+                property={property}
+                onDeleted={() => router.push("/admin/properties")}
+              />
+            </div>
           </div>
 
           <div className={card}>
@@ -155,9 +173,9 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
           <div className={card}>
             <h3 className={title}>Timeline</h3>
             <div className="space-y-3">
-              <Row label="Listed">{date(property.listedAt)}</Row>
-              <Row label="Created">{date(property.createdAt)}</Row>
-              {property.soldAt && <Row label="Sold">{date(property.soldAt)}</Row>}
+              <Row label="Listed">{formatDate(property.listedAt)}</Row>
+              <Row label="Created">{formatDate(property.createdAt)}</Row>
+              {property.soldAt && <Row label="Sold">{formatDate(property.soldAt)}</Row>}
             </div>
           </div>
         </div>
