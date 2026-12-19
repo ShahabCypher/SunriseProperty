@@ -17,7 +17,7 @@ export function HeroSection({ images }: { images: string[] }) {
               </span>{" "}
               Coastal Properties
             </h1>
-            <p className="mt-5 text-xl font-medium text-pure-white text-shadow-lg/60 md:text-2xl">
+            <p className="mt-5 text-xl font-light text-pure-white text-shadow-md/50 md:text-2xl">
               Waterfront living, curated by Sunrise Properties
             </p>
           </div>
