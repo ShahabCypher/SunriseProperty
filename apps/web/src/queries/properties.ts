@@ -18,7 +18,7 @@ export const usePropertyStats = () =>
   useQuery({ queryKey: ["properties", "stats"], queryFn: propertyService.stats });
 
 // Any property change can move lists, stats and the detail view, so all of them refetch
-const usePropertyMutation = <T>(mutationFn: (input: T) => Promise<unknown>, success?: string) => {
+const usePropertyMutation = <T, R>(mutationFn: (input: T) => Promise<R>, success?: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
@@ -49,12 +49,23 @@ type Save = {
   payload: Record<string, unknown>;
   imageUrls: string[];
   removedImageIds: string[];
+  // The chosen cover: an existing image, or one of imageUrls once it has an id
+  coverImageId?: string;
+  coverImageUrl?: string;
 };
 
 export const useSaveProperty = () =>
-  usePropertyMutation(async ({ id, payload, imageUrls, removedImageIds }: Save) => {
-    if (!id) return propertyService.create({ ...payload, imageUrls });
-    await propertyService.update(id, payload);
-    for (const imageId of removedImageIds) await propertyService.removeImage(id, imageId);
-    if (imageUrls.length > 0) await propertyService.addImages(id, imageUrls);
-  });
+  usePropertyMutation(
+    async ({ id, payload, imageUrls, removedImageIds, coverImageId, coverImageUrl }: Save) => {
+      if (!id) return propertyService.create({ ...payload, imageUrls });
+      let saved = await propertyService.update(id, payload);
+      for (const imageId of removedImageIds) saved = await propertyService.removeImage(id, imageId);
+      if (imageUrls.length > 0) saved = await propertyService.addImages(id, imageUrls);
+      const coverId =
+        coverImageId ?? saved.images.find((image) => image.url === coverImageUrl)?._id;
+      const current = saved.images.find((image) => image._id === coverId);
+      if (current && !current.isPrimary)
+        saved = await propertyService.setPrimaryImage(id, current._id);
+      return saved;
+    },
+  );
