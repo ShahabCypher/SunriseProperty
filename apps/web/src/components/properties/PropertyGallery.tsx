@@ -1,18 +1,21 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { FiChevronLeft, FiChevronRight, FiHome } from "react-icons/fi";
 import type { Property } from "@sunrise/shared";
 import { cn } from "cn";
 import { getImageSrc } from "@/lib/image";
 
-const SWIPE_PX = 40;
 const arrow =
   "absolute top-1/2 -translate-y-1/2 rounded-full bg-overlay-white p-2 shadow-md backdrop-blur-sm transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none sm:p-3";
 
+// shown on load and while hovered/focused; fades out 2s after the pointer leaves
+const fade =
+  "opacity-0 transition-opacity delay-2000 duration-300 group-focus-within:opacity-100 group-focus-within:delay-0 group-hover:opacity-100 group-hover:delay-0 starting:opacity-100";
+
 export function PropertyGallery({ name, images }: { name: string; images: Property["images"] }) {
   const [index, setIndex] = useState(0);
-  const swipeStart = useRef<number | null>(null);
+  const track = useRef<HTMLDivElement>(null);
   const count = images?.length ?? 0;
 
   if (count === 0) {
@@ -23,46 +26,51 @@ export function PropertyGallery({ name, images }: { name: string; images: Proper
     );
   }
 
-  const step = (delta: number) => setIndex((i) => (i + delta + count) % count);
+  // index follows the scroll position, so arrows, thumbnails and swipes all just scroll the track
+  const goTo = (i: number) => {
+    const el = track.current;
+    el?.scrollTo({ left: ((i + count) % count) * el.clientWidth, behavior: "smooth" });
+  };
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "ArrowLeft") step(-1);
-    if (e.key === "ArrowRight") step(1);
-  };
-  const onPointerDown = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse") swipeStart.current = e.clientX;
-  };
-  const onPointerUp = (e: PointerEvent) => {
-    if (swipeStart.current === null) return;
-    const dx = e.clientX - swipeStart.current;
-    swipeStart.current = null;
-    if (Math.abs(dx) > SWIPE_PX) step(dx < 0 ? 1 : -1);
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    goTo(index + (e.key === "ArrowRight" ? 1 : -1));
   };
 
   return (
     <section aria-roledescription="carousel" aria-label={`Photos of ${name}`}>
       <div
-        className="group relative touch-pan-y overflow-hidden rounded-2xl bg-light-section-background focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none"
+        className="group relative overflow-hidden rounded-2xl bg-light-section-background focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none"
         tabIndex={count > 1 ? 0 : undefined}
         onKeyDown={onKeyDown}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => (swipeStart.current = null)}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- images come from any host */}
-        <img
-          src={getImageSrc(images[index].url)}
-          alt={images[index].alt || `${name} – photo ${index + 1} of ${count}`}
-          fetchPriority={index === 0 ? "high" : "auto"}
-          draggable={false}
-          className="aspect-[16/10] w-full object-cover select-none"
-        />
+        <div
+          ref={track}
+          tabIndex={-1}
+          onScroll={(e) =>
+            setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))
+          }
+          className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto outline-none [&::-webkit-scrollbar]:hidden"
+        >
+          {images.map((image, i) => (
+            // eslint-disable-next-line @next/next/no-img-element -- images come from any host
+            <img
+              key={image._id}
+              src={getImageSrc(image.url)}
+              alt={image.alt || `${name} – photo ${i + 1} of ${count}`}
+              fetchPriority={i === 0 ? "high" : "auto"}
+              loading={i === 0 ? "eager" : "lazy"}
+              draggable={false}
+              className="aspect-[16/10] w-full flex-none snap-center snap-always object-cover select-none"
+            />
+          ))}
+        </div>
 
         {count > 1 && (
-          // shown on load and while hovered/focused; fades out 2s after the pointer leaves
-          <div className="opacity-0 transition-opacity delay-2000 duration-300 group-focus-within:opacity-100 group-focus-within:delay-0 group-hover:opacity-100 group-hover:delay-0 starting:opacity-100">
+          <div className={cn(fade, "pointer-coarse:hidden")}>
             <button
               type="button"
-              onClick={() => step(-1)}
+              onClick={() => goTo(index - 1)}
               aria-label="Previous photo"
               className={cn(arrow, "left-3")}
             >
@@ -70,18 +78,41 @@ export function PropertyGallery({ name, images }: { name: string; images: Proper
             </button>
             <button
               type="button"
-              onClick={() => step(1)}
+              onClick={() => goTo(index + 1)}
               aria-label="Next photo"
               className={cn(arrow, "right-3")}
             >
               <FiChevronRight className="h-5 w-5 text-primary-dark" />
             </button>
-            <p
-              aria-live="polite"
-              className="absolute right-3 bottom-3 rounded-full bg-primary-dark/80 px-3 py-1 text-sm text-pure-white"
-            >
-              {index + 1} / {count}
-            </p>
+          </div>
+        )}
+        {count > 1 && (
+          <p
+            aria-live="polite"
+            className={cn(
+              fade,
+              "absolute right-3 bottom-3 rounded-full bg-primary-dark/80 px-3 py-1 text-sm text-pure-white pointer-coarse:sr-only",
+            )}
+          >
+            {index + 1} / {count}
+          </p>
+        )}
+        {count > 1 && (
+          // touch screens swipe instead of using arrows, so dots stand in for the counter
+          // shortcut: one dot per photo, switch to a sliding window of dots if listings get ~15+ photos
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-3 hidden justify-center gap-1.5 pointer-coarse:flex"
+          >
+            {images.map((image, i) => (
+              <span
+                key={image._id}
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full shadow transition-colors",
+                  i === index ? "bg-pure-white" : "bg-pure-white/50",
+                )}
+              />
+            ))}
           </div>
         )}
       </div>
@@ -92,7 +123,7 @@ export function PropertyGallery({ name, images }: { name: string; images: Proper
             <li key={image._id} className="flex-shrink-0">
               <button
                 type="button"
-                onClick={() => setIndex(i)}
+                onClick={() => goTo(i)}
                 aria-label={`Show photo ${i + 1}`}
                 aria-current={i === index}
                 className={cn(
