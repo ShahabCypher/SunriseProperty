@@ -24,7 +24,12 @@ const AdminDashboard = () => {
     try {
       const [statsResponse, propertiesResponse] = await Promise.all([
         getPropertyStats(),
-        getAllProperties({ limit: 5, sortBy: "createdAt", sortOrder: "desc" }),
+        getAllProperties({
+          limit: 5,
+          status: "all",
+          sortBy: "createdAt",
+          sortOrder: "desc",
+        }),
       ]);
 
       setStats(statsResponse.data);

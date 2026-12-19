@@ -11,6 +11,7 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
     updateProperty,
     addPropertyImages,
     removePropertyImage,
+    isAdmin,
     loading,
     error: submitError,
   } = useAdmin();
@@ -137,10 +138,24 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
   const validateForm = () => {
     const newErrors = {};
 
-    if (!formData.name.trim()) newErrors.name = "Property name is required";
-    if (!formData.description.trim())
-      newErrors.description = "Description is required";
-    if (!formData.price.amount) newErrors.priceAmount = "Price is required";
+    // Mirrors the API's rules so problems show inline instead of as a 400
+    if (formData.name.trim().length < 3)
+      newErrors.name = "Property name must be at least 3 characters";
+    if (formData.description.trim().length < 10)
+      newErrors.description = "Description must be at least 10 characters";
+    if (formData.price.amount === "" || Number(formData.price.amount) < 0)
+      newErrors.priceAmount = "Price is required";
+    if (!(Number(formData.details.area.value) >= 1))
+      newErrors.area = "Area is required";
+    const year = formData.details.buildYear;
+    const maxYear = new Date().getFullYear() + 2;
+    if (year !== "" && !(year >= 1800 && year <= maxYear))
+      newErrors.buildYear = `Build year must be between 1800 and ${maxYear}`;
+    const { latitude, longitude } = formData.location.coordinates;
+    if (latitude === "" || !(latitude >= -90 && latitude <= 90))
+      newErrors.latitude = "Latitude between -90 and 90 is required";
+    if (longitude === "" || !(longitude >= -180 && longitude <= 180))
+      newErrors.longitude = "Longitude between -180 and 180 is required";
     if (!formData.location.address.trim())
       newErrors.address = "Address is required";
     if (!formData.location.city.trim()) newErrors.city = "City is required";
@@ -163,8 +178,11 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
         .map((f) => f.trim())
         .filter((f) => f.length > 0);
 
+      const { isFeatured, ...fields } = formData;
       const propertyData = {
-        ...formData,
+        ...fields,
+        // Only admins may set featured; sending it as an agent is rejected
+        ...(isAdmin && { isFeatured }),
         features: featuresArray,
         price: {
           ...formData.price,
@@ -187,8 +205,8 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
           coordinates: {
             type: "Point",
             coordinates: [
-              parseFloat(formData.location.coordinates.longitude) || 0,
-              parseFloat(formData.location.coordinates.latitude) || 0,
+              parseFloat(formData.location.coordinates.longitude),
+              parseFloat(formData.location.coordinates.latitude),
             ],
           },
         },
@@ -381,35 +399,57 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-secondary-dark mb-1">
-                Latitude (optional)
+              <label
+                htmlFor="property-latitude"
+                className="block text-sm font-medium text-secondary-dark mb-1"
+              >
+                Latitude *
               </label>
               <input
                 type="number"
                 step="any"
+                id="property-latitude"
                 name="location.coordinates.latitude"
                 value={formData.location.coordinates.latitude}
                 onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold"
-                placeholder="0.0"
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold ${
+                  errors.latitude ? "border-red-500" : "border-gray-300"
+                }`}
+                placeholder="25.7617"
               />
+              {errors.latitude && (
+                <p className="text-red-500 text-xs mt-1">{errors.latitude}</p>
+              )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-secondary-dark mb-1">
-                Longitude (optional)
+              <label
+                htmlFor="property-longitude"
+                className="block text-sm font-medium text-secondary-dark mb-1"
+              >
+                Longitude *
               </label>
               <input
                 type="number"
                 step="any"
+                id="property-longitude"
                 name="location.coordinates.longitude"
                 value={formData.location.coordinates.longitude}
                 onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold"
-                placeholder="0.0"
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold ${
+                  errors.longitude ? "border-red-500" : "border-gray-300"
+                }`}
+                placeholder="-80.1918"
               />
+              {errors.longitude && (
+                <p className="text-red-500 text-xs mt-1">{errors.longitude}</p>
+              )}
             </div>
           </div>
+          <p className="text-light-gray text-xs">
+            Tip: right-click the spot in Google Maps and click the numbers to
+            copy them (latitude first).
+          </p>
         </div>
 
         {/* Property Details */}
@@ -450,16 +490,21 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
 
             <div>
               <label className="block text-sm font-medium text-secondary-dark mb-1">
-                Area (sq ft)
+                Area ({formData.details.area.unit === "sqm" ? "m²" : "sq ft"})
               </label>
               <input
                 type="number"
                 name="details.area.value"
                 value={formData.details.area.value}
                 onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold"
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold ${
+                  errors.area ? "border-red-500" : "border-gray-300"
+                }`}
                 placeholder="0"
               />
+              {errors.area && (
+                <p className="text-red-500 text-xs mt-1">{errors.area}</p>
+              )}
             </div>
           </div>
 
@@ -473,9 +518,14 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
                 name="details.buildYear"
                 value={formData.details.buildYear}
                 onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold"
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold ${
+                  errors.buildYear ? "border-red-500" : "border-gray-300"
+                }`}
                 placeholder="YYYY"
               />
+              {errors.buildYear && (
+                <p className="text-red-500 text-xs mt-1">{errors.buildYear}</p>
+              )}
             </div>
 
             <div>
@@ -511,18 +561,24 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
             />
           </div>
 
-          <div className="flex items-center">
-            <input
-              type="checkbox"
-              name="isFeatured"
-              checked={formData.isFeatured}
-              onChange={handleInputChange}
-              className="h-4 w-4 text-main-gold focus:ring-main-gold border-gray-300 rounded"
-            />
-            <label className="ml-2 text-sm text-secondary-dark">
-              Featured Property
-            </label>
-          </div>
+          {isAdmin && (
+            <div className="flex items-center">
+              <input
+                type="checkbox"
+                id="property-isFeatured"
+                name="isFeatured"
+                checked={formData.isFeatured}
+                onChange={handleInputChange}
+                className="h-4 w-4 text-main-gold focus:ring-main-gold border-gray-300 rounded"
+              />
+              <label
+                htmlFor="property-isFeatured"
+                className="ml-2 text-sm text-secondary-dark"
+              >
+                Featured Property
+              </label>
+            </div>
+          )}
         </div>
 
         {/* Images */}
@@ -608,8 +664,20 @@ const PropertyForm = ({ property = null, onSuccess, onCancel }) => {
           )}
         </div>
 
+        {Object.keys(errors).length > 0 && (
+          <div
+            role="alert"
+            className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-600"
+          >
+            Please fix the highlighted fields.
+          </div>
+        )}
+
         {submitError && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-600">
+          <div
+            role="alert"
+            className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-600"
+          >
             {submitError}
           </div>
         )}

@@ -15,7 +15,7 @@ import { useAdmin } from "hooks/useAdmin";
 const PropertyCard = ({ property, onUpdate, onDelete }) => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
-  const { toggleFeaturedStatus, updatePropertyStatus } = useAdmin();
+  const { toggleFeaturedStatus, updatePropertyStatus, isAdmin } = useAdmin();
 
   const handleToggleFeatured = async () => {
     setIsLoading(true);
@@ -137,18 +137,22 @@ const PropertyCard = ({ property, onUpdate, onDelete }) => {
           </select>
 
           <div className="flex gap-2">
-            <button
-              onClick={handleToggleFeatured}
-              disabled={isLoading}
-              className={`p-2 rounded-lg transition-colors ${
-                property.isFeatured
-                  ? "bg-main-gold text-pure-white"
-                  : "bg-gray-100 text-medium-gray hover:bg-gray-200"
-              }`}
-              title="Toggle Featured"
-            >
-              <FiStar className="w-4 h-4" />
-            </button>
+            {isAdmin && (
+              <button
+                onClick={handleToggleFeatured}
+                disabled={isLoading}
+                className={`p-2 rounded-lg transition-colors ${
+                  property.isFeatured
+                    ? "bg-main-gold text-pure-white"
+                    : "bg-gray-100 text-medium-gray hover:bg-gray-200"
+                }`}
+                title={property.isFeatured ? "Remove from featured" : "Mark as featured"}
+                aria-label={property.isFeatured ? "Remove from featured" : "Mark as featured"}
+                aria-pressed={property.isFeatured}
+              >
+                <FiStar className="w-4 h-4" />
+              </button>
+            )}
 
             <button
               onClick={handleViewProperty}

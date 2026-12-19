@@ -18,6 +18,19 @@ const AdminProperties = () => {
     limit: 12,
   });
   const [viewMode, setViewMode] = useState("grid");
+  const [searchInput, setSearchInput] = useState("");
+
+  // Debounce typing so each keystroke doesn't hit the API
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setFilters((prev) =>
+        prev.search === searchInput.trim()
+          ? prev
+          : { ...prev, search: searchInput.trim(), page: 1 }
+      );
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   const { getAllProperties, deleteProperty, loading, error } = useAdmin();
 
@@ -27,13 +40,13 @@ const AdminProperties = () => {
 
   const loadProperties = async () => {
     try {
+      // status=all is sent on purpose: without it the API shows only available listings
       const cleanFilters = Object.fromEntries(
         Object.entries(filters).filter(
-          ([_key, value]) => value !== "" && value !== "all"
+          ([key, value]) => value !== "" && !(key === "propertyType" && value === "all")
         )
       );
 
-      // If no status is specified, don't filter by status at all (show all statuses)
       const response = await getAllProperties(cleanFilters);
       setProperties(response.data.properties);
       setPagination(response.data.pagination);
@@ -113,8 +126,9 @@ const AdminProperties = () => {
             <input
               type="text"
               placeholder="Search properties..."
-              value={filters.search}
-              onChange={(e) => handleFilterChange("search", e.target.value)}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              aria-label="Search properties"
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-main-gold focus:border-main-gold"
             />
           </div>
