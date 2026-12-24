@@ -20,9 +20,9 @@ export default function PropertiesLoading() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        <div className="-mx-4 grid grid-cols-1 divide-y divide-gray-200 sm:mx-0 sm:grid-cols-2 sm:gap-6 sm:divide-y-0 lg:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-80 rounded-2xl" />
+            <Skeleton key={i} className="h-80 rounded-none sm:rounded-2xl" />
           ))}
         </div>
       </div>

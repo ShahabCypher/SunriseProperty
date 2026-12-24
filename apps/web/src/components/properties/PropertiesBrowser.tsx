@@ -640,12 +640,17 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
               <div
                 className={
                   viewMode === "grid"
-                    ? "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
-                    : "space-y-4 sm:space-y-6"
+                    ? "-mx-4 grid grid-cols-1 divide-y divide-gray-200 sm:mx-0 sm:grid-cols-2 sm:gap-6 sm:divide-y-0 lg:grid-cols-3"
+                    : "-mx-4 divide-y divide-gray-200 sm:mx-0 sm:space-y-6 sm:divide-y-0"
                 }
               >
                 {properties.map((property) => (
-                  <PropertyCard key={property._id} property={property} viewMode={viewMode} />
+                  <PropertyCard
+                    key={property._id}
+                    property={property}
+                    viewMode={viewMode}
+                    flushOnMobile
+                  />
                 ))}
               </div>
               {pagination && <Pager pagination={pagination} onPage={goToPage} />}
@@ -700,7 +705,7 @@ function Pager({ pagination, onPage }: PagerProps) {
   return (
     <nav
       aria-label="Pagination"
-      className="mt-8 flex items-center justify-center gap-1 sm:mt-10 sm:gap-1.5"
+      className="-mx-4 mt-0 flex items-center justify-center gap-1 border-t border-gray-200 px-4 pt-6 sm:mx-0 sm:mt-10 sm:gap-1.5 sm:border-t-0 sm:px-0 sm:pt-0"
     >
       <button
         type="button"

@@ -6,7 +6,7 @@ import { cn } from "cn";
 import { getImageSrc } from "@/lib/image";
 import { formatPrice, primaryImage } from "@/lib/format";
 
-type Props = { property: Property; viewMode?: "grid" | "list" };
+type Props = { property: Property; viewMode?: "grid" | "list"; flushOnMobile?: boolean };
 
 // Only the facts the listing actually has, so a plot of land never reads "0 beds"
 const specs = ({ details }: Property) =>
@@ -21,8 +21,11 @@ const specs = ({ details }: Property) =>
       : null,
   ].filter((spec) => spec !== null);
 
-const focusRing =
-  "focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:ring-offset-2 focus-visible:outline-none";
+const focusRing = (flushOnMobile: boolean) =>
+  cn(
+    "focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none",
+    flushOnMobile ? "sm:focus-visible:ring-offset-2" : "focus-visible:ring-offset-2",
+  );
 
 function Photo({ property, className }: { property: Property; className: string }) {
   const image = primaryImage(property);
@@ -56,7 +59,7 @@ function FeaturedBadge() {
   );
 }
 
-export function PropertyCard({ property, viewMode = "grid" }: Props) {
+export function PropertyCard({ property, viewMode = "grid", flushOnMobile = false }: Props) {
   const href = `/properties/${property._id}`;
   const location = `${property.location?.city}, ${property.location?.country}`;
 
@@ -65,8 +68,10 @@ export function PropertyCard({ property, viewMode = "grid" }: Props) {
       <Link
         href={href}
         className={cn(
-          "flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-pure-white shadow-md transition-shadow duration-200 hover:shadow-lg sm:flex-row",
-          focusRing,
+          flushOnMobile
+            ? "flex flex-col overflow-hidden bg-transparent transition-colors hover:bg-light-section-background/60 sm:flex-row sm:rounded-lg sm:border sm:border-gray-200 sm:bg-pure-white sm:shadow-md sm:transition-shadow sm:duration-200 sm:hover:bg-pure-white sm:hover:shadow-lg"
+            : "flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-pure-white shadow-md transition-shadow duration-200 hover:shadow-lg sm:flex-row",
+          focusRing(flushOnMobile),
         )}
       >
         <div className="h-48 w-full flex-shrink-0 sm:w-80">
@@ -121,12 +126,17 @@ export function PropertyCard({ property, viewMode = "grid" }: Props) {
     <Link
       href={href}
       className={cn(
-        "block rounded-2xl bg-white shadow-[0_0_10px_rgba(0,0,0,0.1)] transition-all duration-300 ease-in-out hover:-translate-y-2 hover:shadow-[0_0_30px_5px_rgba(0,0,0,0.2)]",
-        focusRing,
+        flushOnMobile
+          ? "block bg-transparent transition-colors hover:bg-light-section-background/60 sm:rounded-2xl sm:bg-white sm:shadow-[0_0_10px_rgba(0,0,0,0.1)] sm:transition-all sm:duration-300 sm:ease-in-out sm:hover:-translate-y-2 sm:hover:bg-white sm:hover:shadow-[0_0_30px_5px_rgba(0,0,0,0.2)]"
+          : "block rounded-2xl bg-white shadow-[0_0_10px_rgba(0,0,0,0.1)] transition-all duration-300 ease-in-out hover:-translate-y-2 hover:shadow-[0_0_30px_5px_rgba(0,0,0,0.2)]",
+        focusRing(flushOnMobile),
       )}
     >
       <div className="relative h-48 sm:h-56 md:h-64">
-        <Photo property={property} className="rounded-t-2xl" />
+        <Photo
+          property={property}
+          className={flushOnMobile ? "sm:rounded-t-2xl" : "rounded-t-2xl"}
+        />
         {property.isFeatured && (
           <div className="absolute top-3 right-3">
             <FeaturedBadge />
