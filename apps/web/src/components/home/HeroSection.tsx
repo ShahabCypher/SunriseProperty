@@ -1,33 +1,25 @@
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
-import { HeroSlideshow } from "./HeroSlideshow";
+import type { Property } from "@sunrise/shared";
+import { formatPrice, primaryImage } from "@/lib/format";
+import { getImageSrc } from "@/lib/image";
+import { HeroSlideshow, type HeroSlide } from "./HeroSlideshow";
 
-export function HeroSection({ images }: { images: string[] }) {
+export function HeroSection({ properties }: { properties: Property[] }) {
+  const slides: HeroSlide[] = properties.map((p) => ({
+    id: p._id,
+    image: getImageSrc(primaryImage(p)?.url),
+    name: p.name,
+    location: [p.location?.city, p.location?.country].filter(Boolean).join(", "),
+    price: formatPrice(p.price),
+    size: p.details?.area?.value
+      ? `${p.details.area.value.toLocaleString("en-US")} ${p.details.area.unit}`
+      : null,
+  }));
+
   return (
     <section className="w-full animate-fade-in">
-      <div className="relative min-h-screen bg-[url('/images/hero-bg.webp')] bg-cover bg-center px-5 pt-16 pb-5 md:pt-24">
-        <HeroSlideshow images={images} />
-        <div className="relative container mx-auto flex justify-center">
-          {/* Dark glass panel, same look as the old search form */}
-          <div className="flex flex-col items-center rounded-2xl border border-white/25 bg-black/25 p-6 text-center shadow-2xl backdrop-blur-sm lg:rounded-3xl text-shadow-[0_2px_6px_rgb(0_0_0/0.3),0_0_16px_rgb(0_0_0/0.4)] md:w-3/4 md:p-12">
-            <h1 className="font-display text-4xl font-extrabold text-pure-white md:text-6xl">
-              Discover{" "}
-              <span className="bg-gradient-to-r from-main-gold to-light-gold bg-clip-text text-transparent text-shadow-none drop-shadow-[0_0_8px_rgb(0_0_0/0.4)]">
-                Luxury
-              </span>{" "}
-              Coastal Properties
-            </h1>
-            <p className="mt-5 text-xl font-light text-pure-white md:text-2xl">
-              Waterfront living, curated by Sunrise Properties
-            </p>
-            <Link
-              href="/properties"
-              className={buttonVariants({ size: "xl", className: "mt-8 text-shadow-none" })}
-            >
-              Explore Properties
-            </Link>
-          </div>
-        </div>
+      <div className="relative flex min-h-screen flex-col justify-end overflow-hidden bg-[url('/images/hero-bg.webp')] bg-cover bg-center">
+        <h1 className="sr-only">Sunrise Property — Featured Luxury Coastal Properties</h1>
+        <HeroSlideshow slides={slides} />
       </div>
     </section>
   );
