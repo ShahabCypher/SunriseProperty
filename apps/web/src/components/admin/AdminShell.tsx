@@ -113,7 +113,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           Skip to content
         </a>
         <aside className="fixed top-0 left-0 z-30 hidden h-full w-64 border-r border-gray-200 bg-pure-white lg:block">
-          <div className="border-b border-gray-200 p-6">
+          <div className="flex h-16 flex-col justify-center border-b border-gray-200 px-6">
             <GuardedLink
               href="/admin"
               className="font-display text-xl leading-normal font-extrabold text-gold-text"
@@ -127,7 +127,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         <Sheet open={isSidebarOpen} onOpenChange={setIsSidebarOpen}>
           <SheetContent side="left" className="w-64 gap-0 bg-pure-white p-0">
-            <SheetHeader className="border-b border-gray-200 p-6">
+            <SheetHeader className="h-16 justify-center gap-0 border-b border-gray-200 px-6 py-0">
               <SheetTitle className="font-display text-xl leading-normal font-extrabold text-gold-text">
                 Sunrise Property
               </SheetTitle>
