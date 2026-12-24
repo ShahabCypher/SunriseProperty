@@ -4,13 +4,15 @@ import { use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FiEdit, FiExternalLink, FiMapPin, FiStar } from "react-icons/fi";
-import { formatDate, formatPrice } from "@/lib/format";
+import { capitalize, formatArea, formatDate, formatPrice } from "@/lib/format";
+import { canEditProperty } from "@/lib/permissions";
+import { useAuth } from "@/stores/auth";
 import { buttonVariants } from "@/components/ui/button";
-import { getImageSrc } from "@/lib/image";
 import { useProperty } from "@/queries/properties";
 import { PropertyActions } from "@/components/admin/PropertyActions";
 import { PageHeading } from "@/components/admin/PageHeading";
 import { PropertyNotFound } from "@/components/admin/PropertyNotFound";
+import { PropertyPhoto } from "@/components/PropertyPhoto";
 import { StatusBadge } from "@/components/StatusBadge";
 import { PropertyMap } from "@/components/properties/PropertyMapLazy";
 import PropertyViewLoading from "./loading";
@@ -30,6 +32,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 export default function AdminPropertyView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
+  const user = useAuth((s) => s.user);
   const { data: property, isPending, error, refetch } = useProperty(id);
 
   if (isPending) return <PropertyViewLoading />;
@@ -41,18 +44,23 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
     <div className="space-y-6">
       <PageHeading title={property.name} subtitle="Property Details">
         <div className="flex shrink-0 flex-wrap gap-2">
-          <Link
-            href={`/properties/${id}`}
-            target="_blank"
-            className={buttonVariants({ variant: "outline" })}
-          >
-            <FiExternalLink />
-            View on site
-          </Link>
-          <Link href={`/admin/properties/${id}/edit`} className={buttonVariants()}>
-            <FiEdit />
-            Edit Property
-          </Link>
+          {/* Off market homes have no public page */}
+          {property.status !== "off-market" && (
+            <Link
+              href={`/properties/${id}`}
+              target="_blank"
+              className={buttonVariants({ variant: "outline" })}
+            >
+              <FiExternalLink />
+              View on site
+            </Link>
+          )}
+          {canEditProperty(user, property) && (
+            <Link href={`/admin/properties/${id}/edit`} className={buttonVariants()}>
+              <FiEdit />
+              Edit Property
+            </Link>
+          )}
         </div>
       </PageHeading>
 
@@ -64,15 +72,15 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
                 {property.images.map((image, index) => (
                   <div key={image._id} className="relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- images come from any host */}
-                    <img
-                      src={getImageSrc(image.url)}
+                    <PropertyPhoto
+                      url={image.url}
+                      loading="lazy"
                       alt={image.alt || `${property.name} image ${index + 1}`}
                       className="h-32 w-full rounded-lg object-cover"
                     />
                     {image.isPrimary && (
                       <span className="absolute top-2 left-2 rounded bg-main-gold px-2 py-1 text-xs text-primary-dark">
-                        Primary
+                        Cover
                       </span>
                     )}
                   </div>
@@ -83,7 +91,9 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
 
           <div className={card}>
             <h2 className={title}>Description</h2>
-            <p className="leading-relaxed text-medium-gray">{property.description}</p>
+            <p className="leading-relaxed whitespace-pre-line text-medium-gray">
+              {property.description}
+            </p>
           </div>
 
           {location?.coordinates?.coordinates && (
@@ -132,14 +142,13 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
                   {formatPrice(property.price)}
                 </span>
               </Row>
-              <Row label="Type">
-                <span className="capitalize">{property.propertyType}</span>
-              </Row>
+              <Row label="Type">{capitalize(property.propertyType)}</Row>
               <Row label="Views">{property.views || 0}</Row>
             </div>
             <div className="mt-4 border-t border-gray-200 pt-4">
               <PropertyActions
                 property={property}
+                onViewPage
                 onDeleted={() => router.push("/admin/properties")}
               />
             </div>
@@ -163,9 +172,7 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
             <div className="space-y-3">
               <Row label="Bedrooms">{details?.bedrooms || 0}</Row>
               <Row label="Bathrooms">{details?.bathrooms || 0}</Row>
-              <Row label="Area">
-                {details?.area?.value || 0} {details?.area?.unit === "sqm" ? "m²" : "sq ft"}
-              </Row>
+              <Row label="Area">{details?.area ? formatArea(details.area) : "N/A"}</Row>
               <Row label="Build Year">{details?.buildYear || "N/A"}</Row>
             </div>
           </div>

@@ -1,20 +1,22 @@
 "use client";
 
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { FiGrid, FiPlus } from "react-icons/fi";
+import { FiGrid, FiPlus, FiStar } from "react-icons/fi";
 import { PROPERTY_STATUSES, PROPERTY_TYPES } from "@sunrise/shared";
 import { cn } from "cn";
-import { capitalize, formatPrice, statusLabel } from "@/lib/format";
-import { getErrorMessage } from "@/lib/errors";
+import { capitalize, formatPrice, primaryImage, statusLabel } from "@/lib/format";
+import { useLastPage } from "@/lib/use-last-page";
+import { useSearchInput } from "@/lib/use-search-input";
 import { useStoredState } from "@/lib/stored-state";
 import { useAdminProperties } from "@/queries/properties";
 import { rememberListQuery } from "@/components/BackLink";
 import { Pager } from "@/components/Pager";
 import { AdminPropertyCard, AdminPropertyCardSkeleton } from "@/components/admin/AdminPropertyCard";
 import { PropertyActions } from "@/components/admin/PropertyActions";
-import { StatusBadge } from "@/components/StatusBadge";
+import { LoadError } from "@/components/admin/LoadError";
+import { PropertyPhoto } from "@/components/PropertyPhoto";
 import {
   ClearFiltersButton,
   countLabel,
@@ -55,6 +57,7 @@ const PAGE_SIZE = 12;
 const SORT_OPTIONS = [
   { value: "createdAt-desc", label: "Newest First" },
   { value: "createdAt-asc", label: "Oldest First" },
+  { value: "views-desc", label: "Most Viewed" },
   { value: "price.amount-desc", label: "Price: High to Low" },
   { value: "price.amount-asc", label: "Price: Low to High" },
   { value: "name-asc", label: "Name: A to Z" },
@@ -127,20 +130,9 @@ function AdminProperties() {
 
   useEffect(() => rememberListQuery("admin-properties-list", queryString), [queryString]);
 
-  // The search box follows the URL when it changes from outside (Back, a link)
-  const [searchInput, setSearchInput] = useState(filters.search);
-  const [syncedSearch, setSyncedSearch] = useState(filters.search);
-  if (syncedSearch !== filters.search) {
-    setSyncedSearch(filters.search);
-    if (searchInput.trim() !== filters.search) setSearchInput(filters.search);
-  }
-
-  // Debounce typing so each keystroke doesn't hit the API
-  useEffect(() => {
-    if (searchInput.trim() === filters.search) return;
-    const timer = setTimeout(() => updateFilters({ search: searchInput.trim() }), 300);
-    return () => clearTimeout(timer);
-  }, [searchInput, filters.search]);
+  const [searchInput, setSearchInput] = useSearchInput(filters.search, (search) =>
+    updateFilters({ search }),
+  );
 
   const params = {
     ...filters,
@@ -150,7 +142,7 @@ function AdminProperties() {
     isFeatured: filters.isFeatured === "all" ? undefined : filters.isFeatured,
   };
   // Placeholder data means the filters or page changed; background refreshes stay silent
-  const { data, isPending, isPlaceholderData, error } = useAdminProperties(params);
+  const { data, isPending, isPlaceholderData, error, refetch } = useAdminProperties(params);
   const properties = data?.properties ?? [];
   const pagination = data?.pagination;
 
@@ -197,6 +189,8 @@ function AdminProperties() {
     setSearchInput("");
     window.history.pushState(null, "", window.location.pathname);
   };
+  useLastPage(Number(filters.page), isPlaceholderData ? undefined : pagination?.totalPages);
+
   const goToPage = (page: number) => {
     updateFilters({ page: String(page) }, { resetPage: false });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -221,7 +215,7 @@ function AdminProperties() {
         <div className="mt-3 flex items-center justify-between gap-3 text-sm">
           <div className="flex min-w-0 items-center gap-3">
             <p className="truncate text-medium-gray" aria-live="polite">
-              {isPending ? "Loading..." : countLabel(count)}
+              {isPending ? "Loading..." : data && countLabel(count)}
               {isPlaceholderData && <span className="ml-2 italic">Updating…</span>}
             </p>
             {isFiltered && <ClearFiltersButton onClick={resetFilters} />}
@@ -238,14 +232,10 @@ function AdminProperties() {
         </div>
       </form>
 
-      {error && (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-600">
-          {getErrorMessage(error, "Failed to load properties")}
-        </div>
-      )}
-
       {isPending ? (
         <PropertiesSkeleton viewMode={viewMode} />
+      ) : !data ? (
+        <LoadError title="Couldn't load the properties" error={error} retry={() => refetch()} />
       ) : properties.length === 0 ? (
         <div className="surface py-12 text-center">
           <FiGrid className="mx-auto mb-4 h-16 w-16 text-medium-gray" />
@@ -273,34 +263,51 @@ function AdminProperties() {
         </div>
       ) : (
         <div className={cn("surface", isPlaceholderData && "opacity-60")}>
-          <Table className="min-w-[860px]">
+          <Table className="min-w-[960px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="pl-4">Property</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Price</TableHead>
-                <TableHead>Status</TableHead>
                 <TableHead>Views</TableHead>
-                <TableHead className="pr-4">Actions</TableHead>
+                <TableHead className="pr-4">Status and actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {properties.map((property) => (
                 <TableRow key={property._id}>
                   <TableCell className="pl-4">
-                    <p className="line-clamp-1 font-semibold text-primary-dark">{property.name}</p>
-                    <p className="text-xs text-medium-gray">
-                      {property.location?.city}, {property.location?.country}
-                    </p>
+                    <Link
+                      href={`/admin/properties/${property._id}/view`}
+                      className="group flex items-center gap-3"
+                    >
+                      <PropertyPhoto
+                        url={primaryImage(property)?.url}
+                        loading="lazy"
+                        className="h-12 w-16 shrink-0 rounded-md object-cover"
+                      />
+                      <span className="min-w-0">
+                        <span className="flex items-center gap-1.5 font-semibold text-primary-dark group-hover:underline">
+                          {property.name}
+                          {property.isFeatured && (
+                            <FiStar
+                              role="img"
+                              aria-label="Featured"
+                              className="h-3.5 w-3.5 shrink-0 fill-main-gold text-dark-gold"
+                            />
+                          )}
+                        </span>
+                        <span className="block text-xs text-medium-gray">
+                          {property.location?.city}, {property.location?.country}
+                        </span>
+                      </span>
+                    </Link>
                   </TableCell>
-                  <TableCell className="text-medium-gray capitalize">
-                    {property.propertyType}
+                  <TableCell className="text-medium-gray">
+                    {capitalize(property.propertyType)}
                   </TableCell>
                   <TableCell className="font-semibold text-gold-text">
                     {formatPrice(property.price)}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={property.status} />
                   </TableCell>
                   <TableCell className="text-medium-gray">{property.views || 0}</TableCell>
                   <TableCell className="pr-4">

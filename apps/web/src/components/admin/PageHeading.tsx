@@ -10,7 +10,7 @@ export function PageHeading({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-4">
         <BackLink
           href="/admin/properties"
@@ -20,8 +20,8 @@ export function PageHeading({
           className="rounded-lg p-2 text-medium-gray transition-colors hover:bg-light-section-background hover:text-primary-dark"
         />
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold text-primary-dark">{title}</h1>
-          <p className="mt-1 text-medium-gray">{subtitle}</p>
+          <h1 className="text-2xl font-bold break-words text-primary-dark">{title}</h1>
+          <p className="mt-1 break-words text-medium-gray">{subtitle}</p>
         </div>
       </div>
       {children}

@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { FiTrash2 } from "react-icons/fi";
 import { useDeleteProperty } from "@/queries/properties";
 import {
   AlertDialog,
@@ -12,30 +10,25 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-export function DeletePropertyButton({
+export function DeletePropertyDialog({
   id,
   name,
+  open,
+  onOpenChange,
   onDeleted,
 }: {
   id: string;
   name: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   onDeleted?: () => void;
 }) {
   const remove = useDeleteProperty();
-  const [open, setOpen] = useState(false);
 
   return (
-    <AlertDialog open={open} onOpenChange={(next) => !remove.isPending && setOpen(next)}>
-      <AlertDialogTrigger
-        title="Delete Property"
-        aria-label={`Delete ${name}`}
-        className="rounded-lg bg-red-100 p-2 text-red-600 transition-colors hover:bg-red-200"
-      >
-        <FiTrash2 className="h-4 w-4" />
-      </AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={(next) => !remove.isPending && onOpenChange(next)}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this property?</AlertDialogTitle>
@@ -52,7 +45,7 @@ export function DeletePropertyButton({
               event.preventDefault();
               remove.mutate(id, {
                 onSuccess: () => {
-                  setOpen(false);
+                  onOpenChange(false);
                   onDeleted?.();
                 },
               });
