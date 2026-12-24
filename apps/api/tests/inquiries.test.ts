@@ -72,6 +72,33 @@ describe("Inquiries API", () => {
     assert.equal(res.status, 403);
   });
 
+  it("searches the inbox by every typed word and rejects an endless search", async () => {
+    const userId = new mongoose.Types.ObjectId();
+    mock.method(User, "findById", async () => ({ _id: userId, role: "agent", isActive: true }));
+    type Filter = { status?: string; $and?: { $or: Record<string, RegExp>[] }[] };
+    let used: Filter = {};
+    const query = { populate: () => query, sort: () => query, skip: () => query, limit: () => [] };
+    mock.method(Inquiry, "find", (filter: Filter) => {
+      used = filter;
+      return query;
+    });
+    mock.method(Inquiry, "countDocuments", async () => 0);
+    const headers = {
+      Authorization: `Bearer ${jwt.sign({ userId }, process.env.JWT_SECRET!)}`,
+    };
+
+    const search = encodeURIComponent("  stone +1 (305)  ");
+    const res = await fetch(`${base}?status=new&search=${search}`, { headers });
+    assert.equal(res.status, 200);
+    assert.equal(used.status, "new");
+    assert.equal(used.$and?.length, 3);
+    // Typed symbols are plain text, not regex syntax
+    assert.ok(used.$and?.[2].$or.some(({ phone }) => phone?.test("+1 (305) 555-0123")));
+
+    const tooLong = await fetch(`${base}?search=${"a".repeat(101)}`, { headers });
+    assert.equal(tooLong.status, 400);
+  });
+
   it("rate limits repeated submissions", async () => {
     mock.method(Inquiry, "create", async (data: unknown) => data);
     let lastStatus = 0;

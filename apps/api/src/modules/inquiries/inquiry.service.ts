@@ -1,6 +1,7 @@
 import type { Types } from "mongoose";
 import Inquiry from "./inquiry.model.ts";
 import { AppError } from "../../middleware/errorHandler.ts";
+import { matchEveryWord } from "../../middleware/security.ts";
 
 const PUBLIC_FIELDS = [
   "name",
@@ -11,6 +12,8 @@ const PUBLIC_FIELDS = [
   "propertyInterest",
   "property",
 ];
+
+const SEARCH_FIELDS = ["name", "email", "phone", "subject", "message"];
 
 export const createInquiry = async (data: Record<string, unknown>) => {
   const fields: Record<string, unknown> = {};
@@ -24,8 +27,12 @@ export const getInquiries = async ({
   page = "1",
   limit = "20",
   status,
+  search,
 }: Record<string, string | undefined> = {}) => {
-  const filter = status && status !== "all" ? { status: status as "new" | "handled" } : {};
+  const filter = {
+    ...(status && status !== "all" && { status: status as "new" | "handled" }),
+    ...(search && { $and: matchEveryWord(search.split(/\s+/), SEARCH_FIELDS) }),
+  };
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
 

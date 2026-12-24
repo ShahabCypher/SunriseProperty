@@ -3,15 +3,18 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { FiCheck, FiMail, FiPhone, FiRotateCcw } from "react-icons/fi";
+import { FiCheck, FiMail, FiPhone, FiRotateCcw, FiSearch } from "react-icons/fi";
 import type { Inquiry } from "@sunrise/shared";
 import { cn } from "cn";
-import { getErrorMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
+import { useLastPage } from "@/lib/use-last-page";
+import { useSearchInput } from "@/lib/use-search-input";
 import { useInquiries, useUpdateInquiryStatus } from "@/queries/inquiries";
+import { LoadError } from "@/components/admin/LoadError";
 import { Pager } from "@/components/Pager";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const FILTERS = [
@@ -19,6 +22,12 @@ const FILTERS = [
   { value: "handled", label: "Handled" },
   { value: "all", label: "All" },
 ];
+
+const EMPTY: Record<string, string> = {
+  new: "No new inquiries. You're all caught up.",
+  handled: "No handled inquiries yet.",
+  all: "No inquiries yet.",
+};
 
 export default function AdminInquiriesPage() {
   // useSearchParams needs a Suspense boundary for the static build
@@ -66,28 +75,39 @@ function InquiriesSkeleton() {
   );
 }
 
-// Filter and page live in the URL, so a reload or Back keeps the same view
+// Filter, search and page live in the URL, so a reload or Back keeps the same view
 function AdminInquiries() {
   const searchParams = useSearchParams();
   const status = searchParams.get("status") || "new";
   const page = Number(searchParams.get("page")) || 1;
-  const setView = (next: { status?: string; page?: number }) => {
+  const search = searchParams.get("search") ?? "";
+  const setView = (next: { status?: string; search?: string; page?: number }) => {
     const params = new URLSearchParams();
     const nextStatus = next.status ?? status;
+    const nextSearch = next.search ?? search;
     if (nextStatus !== "new") params.set("status", nextStatus);
+    if (nextSearch) params.set("search", nextSearch);
     if (next.page && next.page > 1) params.set("page", String(next.page));
-    const search = params.toString();
-    window.history.pushState(null, "", search ? `?${search}` : window.location.pathname);
+    const query = params.toString();
+    window.history.pushState(null, "", query ? `?${query}` : window.location.pathname);
   };
   const goToPage = (next: number) => {
     setView({ page: next });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  const { data, isPending, isPlaceholderData, error } = useInquiries({ status, page, limit: 20 });
+  const [searchInput, setSearchInput] = useSearchInput(search, (next) => setView({ search: next }));
+  const { data, isPending, isPlaceholderData, error, refetch } = useInquiries({
+    status,
+    search: search || undefined,
+    page,
+    limit: 20,
+  });
   const updateStatus = useUpdateInquiryStatus();
 
   const inquiries = data?.inquiries ?? [];
   const pagination = data?.pagination;
+  useLastPage(page, isPlaceholderData ? undefined : pagination?.totalPages);
+
   const toggleHandled = (inquiry: Inquiry) =>
     updateStatus.mutate({ id: inquiry._id, status: inquiry.status === "new" ? "handled" : "new" });
 
@@ -112,7 +132,7 @@ function AdminInquiries() {
               aria-pressed={status === f.value}
               onClick={() => setView({ status: f.value })}
               className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                "rounded-full px-4 py-2.5 text-sm font-medium transition-colors md:py-1.5",
                 status === f.value
                   ? "bg-main-gold text-primary-dark"
                   : "text-medium-gray hover:text-primary-dark",
@@ -124,23 +144,39 @@ function AdminInquiries() {
         </div>
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600"
-        >
-          {getErrorMessage(error, "Failed to load inquiries")}
-        </div>
-      )}
+      <div role="search" className="relative">
+        <FiSearch
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-medium-gray"
+        />
+        <Input
+          type="search"
+          aria-label="Search inquiries"
+          placeholder="Search by name, email, phone or message"
+          maxLength={100}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          className="pl-10"
+        />
+      </div>
 
       {isPending ? (
         <InquiriesSkeleton />
+      ) : !data ? (
+        <LoadError title="Couldn't load the inquiries" error={error} retry={() => refetch()} />
       ) : inquiries.length === 0 ? (
         <div className="surface p-12 text-center">
           <FiMail className="mx-auto mb-3 h-10 w-10 text-medium-gray" />
-          <p className="text-medium-gray">
-            {status === "new" ? "No new inquiries. You're all caught up." : "No inquiries yet."}
+          <p className="break-words text-medium-gray">
+            {search
+              ? `No ${status === "all" ? "" : `${status} `}inquiries match “${search}”.`
+              : EMPTY[status]}
           </p>
+          {search && status !== "all" && (
+            <Button variant="outline" className="mt-4" onClick={() => setView({ status: "all" })}>
+              Search all inquiries
+            </Button>
+          )}
         </div>
       ) : (
         <ul className={cn("space-y-4", isPlaceholderData && "opacity-60")}>

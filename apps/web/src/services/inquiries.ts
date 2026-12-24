@@ -9,9 +9,11 @@ import api from "@/lib/api";
 
 export type InquiryList = { inquiries: Inquiry[]; newCount: number; pagination: Pagination };
 
+export type InquiryParams = { status?: string; search?: string; page?: number; limit?: number };
+
 export const inquiryService = {
   submit: (body: InquiryInput) => api.post("/inquiries", body),
-  async list(params: { status?: string; page?: number; limit?: number } = {}) {
+  async list(params: InquiryParams = {}) {
     const { data } = await api.get<ApiResponse<InquiryList>>("/inquiries", { params });
     return data.data;
   },
