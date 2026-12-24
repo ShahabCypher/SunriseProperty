@@ -2,6 +2,7 @@ import { FiHome, FiMapPin, FiStar } from "react-icons/fi";
 import type { Property } from "@sunrise/shared";
 import { getImageSrc } from "@/lib/image";
 import { formatPrice, primaryImage } from "@/lib/format";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PropertySpecs } from "@/components/properties/PropertyCard";
 import { PropertyActions } from "./PropertyActions";
 
@@ -52,6 +53,27 @@ export function AdminPropertyCard({ property }: { property: Property }) {
 
         <div className="border-t border-gray-200 pt-3">
           <PropertyActions property={property} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function AdminPropertyCardSkeleton() {
+  return (
+    <div className="overflow-hidden bg-pure-white sm:rounded-lg sm:border sm:border-gray-200 sm:shadow-md">
+      <Skeleton className="aspect-[16/10] w-full rounded-none sm:aspect-auto sm:h-48" />
+      <div className="p-4">
+        <Skeleton className="mb-3 h-6 w-3/4" />
+        <Skeleton className="mb-4 h-4 w-1/3" />
+        <div className="mb-4 flex items-center justify-between">
+          <Skeleton className="h-7 w-32" />
+          <Skeleton className="h-4 w-12" />
+        </div>
+        <Skeleton className="mb-4 h-4 w-2/3" />
+        <div className="flex items-center justify-between border-t border-gray-200 pt-3">
+          <Skeleton className="h-8 w-28" />
+          <Skeleton className="h-8 w-36" />
         </div>
       </div>
     </div>

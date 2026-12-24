@@ -12,14 +12,14 @@ import { useStoredState } from "@/lib/stored-state";
 import { useAdminProperties } from "@/queries/properties";
 import { rememberListQuery } from "@/components/BackLink";
 import { Pager } from "@/components/Pager";
-import { AdminLoadingState } from "@/components/admin/AdminLoadingState";
-import { AdminPropertyCard } from "@/components/admin/AdminPropertyCard";
+import { AdminPropertyCard, AdminPropertyCardSkeleton } from "@/components/admin/AdminPropertyCard";
 import { PropertyActions } from "@/components/admin/PropertyActions";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import {
   ClearFiltersButton,
   countLabel,
   FilterBar,
+  FilterBarSkeleton,
   FilterChips,
   filterChips,
   FilterSelects,
@@ -64,9 +64,45 @@ const SORT_OPTIONS = [
 export default function AdminPropertiesPage() {
   // useSearchParams needs a Suspense boundary for the static build
   return (
-    <Suspense fallback={<AdminLoadingState message="Loading properties..." />}>
-      <AdminProperties />
-    </Suspense>
+    <div className="space-y-6">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-primary-dark">Properties</h1>
+          <p className="mt-1 text-medium-gray">Manage all property listings</p>
+        </div>
+        <Link href="/admin/properties/create" className={buttonVariants()}>
+          <FiPlus />
+          Add Property
+        </Link>
+      </div>
+
+      <Suspense
+        fallback={
+          <>
+            <FilterBarSkeleton />
+            <PropertiesSkeleton />
+          </>
+        }
+      >
+        <AdminProperties />
+      </Suspense>
+    </div>
+  );
+}
+
+function PropertiesSkeleton({ viewMode = "grid" }: { viewMode?: "grid" | "list" }) {
+  return viewMode === "grid" ? (
+    <div className="-mx-4 grid grid-cols-1 divide-y divide-gray-200 sm:mx-0 sm:gap-6 sm:divide-y-0 md:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }, (_, i) => (
+        <AdminPropertyCardSkeleton key={i} />
+      ))}
+    </div>
+  ) : (
+    <div className="space-y-4 rounded-lg border border-gray-200 bg-pure-white p-4 shadow-md">
+      {Array.from({ length: 8 }, (_, i) => (
+        <Skeleton key={i} className="h-10" />
+      ))}
+    </div>
   );
 }
 
@@ -167,18 +203,7 @@ function AdminProperties() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-primary-dark">Properties</h1>
-          <p className="mt-1 text-medium-gray">Manage all property listings ({count} total)</p>
-        </div>
-        <Link href="/admin/properties/create" className={buttonVariants()}>
-          <FiPlus />
-          Add Property
-        </Link>
-      </div>
-
+    <>
       <form onSubmit={submitSearch} role="search">
         <FilterBar search={searchInput} onSearch={setSearchInput}>
           <FilterSheet
@@ -220,11 +245,7 @@ function AdminProperties() {
       )}
 
       {isPending ? (
-        <div className="-mx-4 grid grid-cols-1 gap-6 sm:mx-0 md:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-96 rounded-none sm:rounded-lg" />
-          ))}
-        </div>
+        <PropertiesSkeleton viewMode={viewMode} />
       ) : properties.length === 0 ? (
         <div className="rounded-lg border border-gray-200 bg-pure-white py-12 text-center shadow-md">
           <FiGrid className="mx-auto mb-4 h-16 w-16 text-medium-gray" />
@@ -298,6 +319,6 @@ function AdminProperties() {
       )}
 
       {pagination && <Pager pagination={pagination} onPage={goToPage} className="-mt-6" />}
-    </div>
+    </>
   );
 }

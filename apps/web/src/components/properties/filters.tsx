@@ -17,6 +17,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Filter controls shared by the public properties page and the admin list
 
@@ -312,6 +313,27 @@ export function LayoutToggle({
           <Icon className="h-3.5 w-3.5" />
         </button>
       ))}
+    </div>
+  );
+}
+
+// Stands in for the bar and the results row while a page loads
+export function FilterBarSkeleton() {
+  return (
+    <div>
+      <div className="flex items-center gap-2 md:hidden">
+        <Skeleton className="h-11 flex-1 rounded-full" />
+        <Skeleton className="h-11 w-24 rounded-full" />
+      </div>
+      <Skeleton className="hidden h-12 w-full rounded-full md:block" />
+
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <Skeleton className="h-4 w-24" />
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Skeleton className="h-8 w-28 rounded-full" />
+          <Skeleton className="hidden h-8 w-16 rounded-full sm:block" />
+        </div>
+      </div>
     </div>
   );
 }

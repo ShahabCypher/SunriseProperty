@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FiLoader } from "react-icons/fi";
 import { safeRedirect } from "@/lib/redirect";
 import { isStaff, useAuth } from "@/stores/auth";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SigninForm } from "./SigninForm";
 import { SignupForm } from "./SignupForm";
 
@@ -39,8 +39,17 @@ export function AuthCard({ type, from }: Props) {
 
         {/* Signed-in visitors are on their way out; don't flash a form at them */}
         {!initialized || user ? (
-          <div className="flex h-48 items-center justify-center" aria-busy="true">
-            <FiLoader className="h-8 w-8 animate-spin text-main-gold" aria-label="Loading" />
+          <div className="space-y-4" aria-busy="true">
+            <span role="status" className="sr-only">
+              Loading
+            </span>
+            {Array.from({ length: isSignin ? 2 : 3 }, (_, i) => (
+              <div key={i} className="space-y-3">
+                <Skeleton className="h-5 w-24" />
+                <Skeleton className="h-9" />
+              </div>
+            ))}
+            <Skeleton className="h-11" />
           </div>
         ) : isSignin ? (
           <SigninForm />

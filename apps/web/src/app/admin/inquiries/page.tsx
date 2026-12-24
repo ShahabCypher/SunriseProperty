@@ -10,9 +10,9 @@ import { getErrorMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { useInquiries, useUpdateInquiryStatus } from "@/queries/inquiries";
 import { Pager } from "@/components/Pager";
-import { AdminLoadingState } from "@/components/admin/AdminLoadingState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const FILTERS = [
   { value: "new", label: "New" },
@@ -23,9 +23,49 @@ const FILTERS = [
 export default function AdminInquiriesPage() {
   // useSearchParams needs a Suspense boundary for the static build
   return (
-    <Suspense fallback={<AdminLoadingState message="Loading inquiries..." />}>
+    <Suspense
+      fallback={
+        <div className="space-y-6">
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <h1 className="text-2xl font-bold text-primary-dark">Inquiries</h1>
+              <p className="mt-1 text-medium-gray">Messages from the contact form</p>
+            </div>
+            <Skeleton className="h-9 w-52 rounded-full" />
+          </div>
+          <InquiriesSkeleton />
+        </div>
+      }
+    >
       <AdminInquiries />
     </Suspense>
+  );
+}
+
+function InquiriesSkeleton() {
+  return (
+    <div className="space-y-4" aria-busy="true">
+      <span role="status" className="sr-only">
+        Loading inquiries
+      </span>
+      {Array.from({ length: 4 }, (_, i) => (
+        <div
+          key={i}
+          className="rounded-lg border border-gray-200 bg-pure-white p-4 shadow-md sm:p-6"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-5 w-1/2" />
+              <Skeleton className="h-4 w-1/3" />
+            </div>
+            <Skeleton className="h-8 w-28" />
+          </div>
+          <Skeleton className="mt-4 h-4 w-full" />
+          <Skeleton className="mt-2 h-4 w-2/3" />
+          <Skeleton className="mt-4 h-4 w-40" />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -46,7 +86,7 @@ function AdminInquiries() {
     setView({ page: next });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  const { data, isPending, isFetching, error } = useInquiries({ status, page, limit: 20 });
+  const { data, isPending, isPlaceholderData, error } = useInquiries({ status, page, limit: 20 });
   const updateStatus = useUpdateInquiryStatus();
 
   const inquiries = data?.inquiries ?? [];
@@ -60,7 +100,7 @@ function AdminInquiries() {
         <div>
           <h1 className="text-2xl font-bold text-primary-dark">Inquiries</h1>
           <p className="mt-1 text-medium-gray">
-            Messages from the contact form ({data?.newCount ?? 0} new)
+            Messages from the contact form{data && ` (${data.newCount} new)`}
           </p>
         </div>
         <div
@@ -97,7 +137,7 @@ function AdminInquiries() {
       )}
 
       {isPending ? (
-        <AdminLoadingState message="Loading inquiries..." />
+        <InquiriesSkeleton />
       ) : inquiries.length === 0 ? (
         <div className="rounded-lg border border-gray-200 bg-pure-white p-12 text-center shadow-md">
           <FiMail className="mx-auto mb-3 h-10 w-10 text-medium-gray" />
@@ -106,7 +146,7 @@ function AdminInquiries() {
           </p>
         </div>
       ) : (
-        <ul className={cn("space-y-4", isFetching && "opacity-60")}>
+        <ul className={cn("space-y-4", isPlaceholderData && "opacity-60")}>
           {inquiries.map((inq) => (
             <li
               key={inq._id}

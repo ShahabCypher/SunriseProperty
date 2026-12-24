@@ -12,6 +12,7 @@ import { CITIES } from "@/lib/site";
 import { useStoredState } from "@/lib/stored-state";
 import { propertyService, type PropertyList } from "@/services/properties";
 import { PropertyCard } from "./PropertyCard";
+import { PropertyGridSkeleton } from "./PropertyGridSkeleton";
 import {
   activePillClass,
   ClearFiltersButton,
@@ -406,9 +407,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
 
         <div ref={resultsRef} className="scroll-mt-24">
           {isPending ? (
-            <div className="flex h-48 items-center justify-center sm:h-64">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-main-gold border-t-transparent sm:h-8 sm:w-8" />
-            </div>
+            <PropertyGridSkeleton />
           ) : isError ? (
             <div className="px-4 py-12 text-center sm:py-16">
               <p className="mb-4 font-semibold text-primary-dark">

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { FiExternalLink, FiGrid, FiHome, FiLogOut, FiMail, FiMenu, FiUser } from "react-icons/fi";
+import { IsRestoringProvider } from "@tanstack/react-query";
 import { cn } from "cn";
 import { isStaff, useAuth } from "@/stores/auth";
 import {
@@ -21,7 +22,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { AdminLoadingState } from "./AdminLoadingState";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const NAV_ITEMS = [
   { name: "Dashboard", href: "/admin", Icon: FiHome },
@@ -84,14 +85,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     else if (!allowed) router.replace("/");
   }, [initialized, user, allowed, pathname, router]);
 
-  if (!initialized || !allowed) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-light-section-background">
-        <AdminLoadingState message="Loading admin panel..." />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-light-section-background">
       <a
@@ -146,14 +139,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <span className="sr-only sm:hidden">View site</span>
             </Link>
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center space-x-2 rounded-lg p-2 transition-colors hover:bg-light-section-background sm:space-x-3">
+              <DropdownMenuTrigger
+                aria-label={user ? undefined : "Account"}
+                className="flex items-center space-x-2 rounded-lg p-2 transition-colors hover:bg-light-section-background sm:space-x-3"
+              >
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-main-gold">
                   <FiUser className="h-4 w-4 text-primary-dark" />
                 </span>
-                <span className="hidden text-left sm:block">
-                  <span className="block text-sm font-medium text-primary-dark">{user?.name}</span>
-                  <span className="block text-xs text-medium-gray capitalize">{user?.role}</span>
-                </span>
+                {user ? (
+                  <span className="hidden text-left sm:block">
+                    <span className="block text-sm font-medium text-primary-dark">{user.name}</span>
+                    <span className="block text-xs text-medium-gray capitalize">{user.role}</span>
+                  </span>
+                ) : (
+                  <Skeleton className="hidden h-8 w-20 sm:block" />
+                )}
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuLabel className="font-normal sm:hidden">
@@ -170,7 +170,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main id="main" tabIndex={-1} className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
-          {children}
+          {/* Until the session is confirmed, queries stay idle and each page shows its own skeleton */}
+          <IsRestoringProvider value={!initialized || !allowed}>{children}</IsRestoringProvider>
         </main>
       </div>
     </div>
