@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { XIcon } from "lucide-react";
 import { FiChevronDown, FiLogIn, FiLogOut, FiMenu, FiSettings, FiUserPlus } from "react-icons/fi";
 
 import { cn } from "cn";
@@ -17,7 +18,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 const mobileButton = (variant: "gold" | "default") =>
   cn(buttonVariants({ variant, size: "xl" }), "w-full");
@@ -213,11 +221,15 @@ function HeaderView({ search }: { search: string }) {
                 )}
               />
             </SheetTrigger>
-            <SheetContent side="right" className="w-72 bg-off-white">
-              <SheetHeader>
+            <SheetContent side="right" showCloseButton={false} className="w-72 bg-off-white">
+              <SheetHeader className="flex-row items-center justify-between">
                 <SheetTitle className="bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text font-display text-2xl text-transparent">
                   Sunrise Property
                 </SheetTitle>
+                <SheetClose className="rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none">
+                  <XIcon className="size-4" />
+                  <span className="sr-only">Close</span>
+                </SheetClose>
               </SheetHeader>
               <nav aria-label="Mobile" className="space-y-1 px-2">
                 {NAV_LINKS.map((link) => (
