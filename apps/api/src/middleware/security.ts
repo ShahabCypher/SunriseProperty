@@ -130,3 +130,10 @@ export const helmetOptions: HelmetOptions = {
   crossOriginEmbedderPolicy: false,
   crossOriginResourcePolicy: { policy: "cross-origin" },
 };
+
+// Conditions for $and: every word has to match part of at least one of the fields
+export const matchEveryWord = (words: string[], fields: string[]) =>
+  words.map((word) => {
+    const pattern = new RegExp(escapeRegex(word), "i");
+    return { $or: fields.map((field) => ({ [field]: pattern })) };
+  });

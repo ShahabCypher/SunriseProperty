@@ -2,10 +2,45 @@ import type { Types } from "mongoose";
 import Property, { type PropertyDocument } from "./property.model.ts";
 import type { UserDocument } from "../users/users.model.ts";
 import { AppError } from "../../middleware/errorHandler.ts";
-import { escapeRegex } from "../../middleware/security.ts";
+import { escapeRegex, matchEveryWord } from "../../middleware/security.ts";
 import { deleteFromLocal } from "../../middleware/upload.ts";
 
 const EARTH_RADIUS_METERS = 6378100;
+
+// City centres, [longitude, latitude]. A home belongs to a city by name or by being near its centre,
+// so Malibu and Beverly Hills show up under Los Angeles
+const CITY_CENTERS: Record<string, [number, number]> = {
+  dubai: [55.27, 25.2],
+  "los angeles": [-118.24, 34.05],
+  miami: [-80.19, 25.76],
+};
+const CITY_RADIUS_METERS = 60000;
+
+const withinRadius = (center: [number, number], meters: number) => ({
+  $geoWithin: { $centerSphere: [center, meters / EARTH_RADIUS_METERS] },
+});
+
+const SEARCH_FIELDS = [
+  "name",
+  "location.address",
+  "location.city",
+  "location.country",
+  "propertyType",
+  "features",
+];
+const FILLER_WORDS = /^(a|an|and|at|by|for|in|near|of|on|the|to|with)$/i;
+
+// Every typed word has to match part of at least one field; plurals match the singular too.
+// Descriptions mention other towns and homes, so they only count when nothing else matches.
+// shortcut: reads every listing, move to a search index once there are thousands
+const searchConditions = (search: string, inDescription: boolean) =>
+  matchEveryWord(
+    search
+      .split(/\s+/)
+      .filter((word) => word && !FILLER_WORDS.test(word))
+      .map((word) => (word.length > 3 ? word.replace(/s$/i, "") : word)),
+    inDescription ? [...SEARCH_FIELDS, "description"] : SEARCH_FIELDS,
+  );
 
 type Id = string | Types.ObjectId;
 type Role = string;
@@ -126,7 +161,7 @@ export const pickPropertyUpdates = (updateData: Record<string, unknown>, userRol
 };
 
 // Get all properties with filtering, pagination, and search
-export const getAllProperties = async (queryParams: PropertyQuery) => {
+const findProperties = async (queryParams: PropertyQuery, inDescription = false) => {
   const {
     page = 1,
     limit = 12,
@@ -153,6 +188,7 @@ export const getAllProperties = async (queryParams: PropertyQuery) => {
 
   // Build filter object
   const filter: MongoFilter = { isActive: true };
+  const conditions: MongoFilter[] = search ? searchConditions(search, inDescription) : [];
 
   if (status && status !== "all") {
     filter.status = status;
@@ -163,7 +199,13 @@ export const getAllProperties = async (queryParams: PropertyQuery) => {
   }
 
   if (city) {
-    filter["location.city"] = new RegExp(escapeRegex(city), "i");
+    const byName = { "location.city": new RegExp(escapeRegex(city), "i") };
+    const center = CITY_CENTERS[city.toLowerCase()];
+    conditions.push(
+      center
+        ? { $or: [byName, { "location.coordinates": withinRadius(center, CITY_RADIUS_METERS) }] }
+        : byName,
+    );
   }
 
   if (propertyType) {
@@ -180,7 +222,7 @@ export const getAllProperties = async (queryParams: PropertyQuery) => {
 
   // Property details filtering
   if (bedrooms) {
-    filter["details.bedrooms"] = parseInt(bedrooms, 10);
+    filter["details.bedrooms"] = { $gte: parseInt(bedrooms, 10) };
   }
 
   if (bathrooms) {
@@ -207,34 +249,22 @@ export const getAllProperties = async (queryParams: PropertyQuery) => {
     filter.isFeatured = isFeatured === "true";
   }
 
-  // Text search
-  if (search) {
-    filter.$text = { $search: search };
-  }
-
   // Geospatial search ($geoWithin, unlike $near, works with countDocuments)
   if (latitude && longitude) {
-    filter["location.coordinates"] = {
-      $geoWithin: {
-        $centerSphere: [
-          [parseFloat(longitude), parseFloat(latitude)],
-          parseInt(String(radius), 10) / EARTH_RADIUS_METERS,
-        ],
-      },
-    };
+    filter["location.coordinates"] = withinRadius(
+      [parseFloat(longitude), parseFloat(latitude)],
+      parseInt(String(radius), 10),
+    );
   }
+
+  if (conditions.length > 0) filter.$and = conditions;
 
   const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
   const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 12));
   const skip = (pageNum - 1) * limitNum;
 
   // Build sort object
-  const sort: Record<string, 1 | -1 | { $meta: "textScore" }> = {};
-  if (search && !queryParams.sortBy) {
-    sort.score = { $meta: "textScore" };
-  } else {
-    sort[sortBy] = sortOrder === "desc" ? -1 : 1;
-  }
+  const sort: Record<string, 1 | -1> = { [sortBy]: sortOrder === "desc" ? -1 : 1 };
 
   try {
     // Execute query with aggregation for better performance
@@ -263,6 +293,13 @@ export const getAllProperties = async (queryParams: PropertyQuery) => {
   } catch {
     throw new AppError("Failed to fetch properties", 500);
   }
+};
+
+export const getAllProperties = async (queryParams: PropertyQuery) => {
+  const result = await findProperties(queryParams);
+  return queryParams.search && result.pagination.totalCount === 0
+    ? findProperties(queryParams, true)
+    : result;
 };
 
 // Get property by ID; countView skips admins and the owner so staff browsing doesn't inflate views

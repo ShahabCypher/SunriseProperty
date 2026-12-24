@@ -26,6 +26,20 @@ const chainable = (result: unknown) => {
   return q;
 };
 
+type Filter = Record<string, unknown> & { $and?: { $or: Record<string, unknown>[] }[] };
+
+// Runs a list query against a stubbed model and returns the filter it would send to MongoDB
+const filterFor = async (query: Parameters<typeof getAllProperties>[0]) => {
+  let used: Filter = {};
+  mock.method(Property, "find", (filter: Filter) => {
+    used = filter;
+    return chainable([]);
+  });
+  mock.method(Property, "countDocuments", async () => 1);
+  await getAllProperties(query);
+  return used;
+};
+
 describe("Access control & query fixes", () => {
   before(() => {
     process.env.JWT_SECRET = "test-secret";
@@ -86,6 +100,53 @@ describe("Access control & query fixes", () => {
     assert.ok(geo?.$geoWithin, "expected $geoWithin");
     assert.equal(geo.$near, undefined);
     assert.deepEqual(geo.$geoWithin.$centerSphere[0], [-80.19, 25.76]);
+  });
+
+  it("matches every search word against part of a field", async () => {
+    const { $and = [] } = await filterFor({ search: "villas in Mali (new" });
+
+    // "in" is filler, "villas" also finds "villa", and typed symbols are not regex syntax
+    const patterns = $and.map(({ $or }) => $or[0].name as RegExp);
+    assert.deepEqual(
+      patterns.map((pattern) => pattern.source),
+      ["villa", "Mali", "\\(new"],
+    );
+    assert.ok($and[1].$or.some((field) => (field["location.city"] as RegExp)?.test("Malibu")));
+  });
+
+  it("looks in descriptions only when nothing else matches", async () => {
+    const searched: string[][] = [];
+    let found = 0;
+    mock.method(Property, "find", ({ $and = [] }: Filter) => {
+      searched.push($and[0].$or.flatMap(Object.keys));
+      return chainable([]);
+    });
+    mock.method(Property, "countDocuments", async () => found);
+
+    await getAllProperties({ search: "rooftop" });
+    assert.deepEqual(
+      searched.map((fields) => fields.includes("description")),
+      [false, true],
+    );
+
+    found = 1;
+    await getAllProperties({ search: "Malibu" });
+    assert.equal(searched.length, 3);
+  });
+
+  it("counts nearby towns as part of a known city, and only the name for others", async () => {
+    const known = await filterFor({ city: "Los Angeles" });
+    assert.ok(
+      (known.$and?.[0].$or[1]["location.coordinates"] as { $geoWithin: unknown }).$geoWithin,
+    );
+
+    const other = await filterFor({ city: "Malibu" });
+    assert.deepEqual(other.$and, [{ "location.city": /Malibu/i }]);
+  });
+
+  it("treats bedrooms as a minimum", async () => {
+    const filter = await filterFor({ bedrooms: "3" });
+    assert.deepEqual(filter["details.bedrooms"], { $gte: 3 });
   });
 
   it("keeps drafts away from visitors but not from staff", async () => {

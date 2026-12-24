@@ -248,15 +248,6 @@ propertySchema.index({ views: -1 });
 // Geospatial index for location-based queries
 propertySchema.index({ "location.coordinates": "2dsphere" });
 
-// Text index for search functionality
-propertySchema.index({
-  name: "text",
-  description: "text",
-  "location.address": "text",
-  "location.city": "text",
-  features: "text",
-});
-
 // Pre-save middleware to ensure only one primary image
 propertySchema.pre("save", function () {
   if (this.images && this.images.length > 0) {
