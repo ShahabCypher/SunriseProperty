@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { FiChevronDown, FiLogIn, FiLogOut, FiMenu, FiSettings, FiUserPlus } from "react-icons/fi";
@@ -39,16 +39,30 @@ function HeaderView({ search }: { search: string }) {
   const { isAuthenticated, user, logout, initialized } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isOverHero, setIsOverHero] = useState(true);
+  const headerRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
   // Lets the sign-in page send the user back here afterwards
   const from = encodeURIComponent(pathname + (search ? `?${search}` : ""));
   const canAccessAdmin = isStaff(user);
+  const transparent = pathname === "/" && isOverHero;
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    const update = () => {
+      setIsScrolled(window.scrollY > 10);
+      if (pathname !== "/") return;
+      const hero = document.getElementById("hero");
+      const headerHeight = headerRef.current?.offsetHeight ?? 80;
+      setIsOverHero(hero ? hero.getBoundingClientRect().bottom > headerHeight : false);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [pathname]);
 
   const handleLogout = async () => {
     setIsMenuOpen(false);
@@ -59,9 +73,14 @@ function HeaderView({ search }: { search: string }) {
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         "fixed top-0 right-0 left-0 z-50 w-full transition-all duration-300",
-        isScrolled ? "bg-pure-white/95 shadow-lg backdrop-blur-md" : "bg-off-white",
+        transparent
+          ? "bg-transparent"
+          : isScrolled
+            ? "bg-pure-white/95 shadow-lg backdrop-blur-md"
+            : "bg-off-white",
       )}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -70,7 +89,12 @@ function HeaderView({ search }: { search: string }) {
           <div className="flex-shrink-0 md:flex-1">
             <Link
               href="/"
-              className="inline-block bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text font-display text-xl leading-normal font-extrabold text-transparent drop-shadow-[0_0_5px_rgba(0,0,0,0.1)] sm:text-2xl lg:text-3xl xl:text-4xl"
+              className={cn(
+                "inline-block bg-gradient-to-r bg-clip-text font-display text-xl leading-normal font-extrabold text-transparent sm:text-2xl lg:text-3xl xl:text-4xl",
+                transparent
+                  ? "from-main-gold to-light-gold drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]"
+                  : "from-dark-gold to-gold-text drop-shadow-[0_0_5px_rgba(0,0,0,0.1)]",
+              )}
             >
               Sunrise Property
             </Link>
@@ -84,10 +108,20 @@ function HeaderView({ search }: { search: string }) {
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
                 className={cn(
-                  "border-b-2 py-1 text-sm font-medium transition-all duration-300 hover:text-primary-dark lg:text-base",
-                  isActive(link.href)
-                    ? "border-main-gold text-gold-text"
-                    : "border-transparent text-secondary-dark",
+                  "border-b-2 py-1 text-sm font-medium transition-all duration-300 lg:text-base",
+                  transparent
+                    ? cn(
+                        "drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]",
+                        isActive(link.href)
+                          ? "border-main-gold text-main-gold"
+                          : "border-transparent text-pure-white/90 hover:text-pure-white",
+                      )
+                    : cn(
+                        "hover:text-primary-dark",
+                        isActive(link.href)
+                          ? "border-main-gold text-gold-text"
+                          : "border-transparent text-secondary-dark",
+                      ),
                 )}
               >
                 {link.label}
@@ -98,11 +132,20 @@ function HeaderView({ search }: { search: string }) {
           {/* Desktop Authentication */}
           <div className="hidden items-center justify-end space-x-3 md:flex md:flex-1">
             {!initialized ? (
-              <div className="h-9 w-24 animate-pulse rounded-md bg-gray-200" />
+              <div
+                className={cn(
+                  "h-9 w-24 animate-pulse rounded-md",
+                  transparent ? "bg-white/25" : "bg-gray-200",
+                )}
+              />
             ) : isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  className={cn(buttonVariants({ variant: "gold" }), "max-w-48")}
+                  className={cn(
+                    buttonVariants({ variant: "gold" }),
+                    "max-w-48",
+                    transparent && "text-pure-white",
+                  )}
                 >
                   <span className="truncate">{user?.name}</span>
                   <FiChevronDown className="h-4 w-4 flex-shrink-0" />
@@ -129,7 +172,10 @@ function HeaderView({ search }: { search: string }) {
               <div className="flex items-center space-x-2 lg:space-x-3">
                 <Link
                   href={`/auth/signin?from=${from}`}
-                  className={buttonVariants({ variant: "gold" })}
+                  className={cn(
+                    buttonVariants({ variant: "gold" }),
+                    transparent && "text-pure-white",
+                  )}
                 >
                   Sign In
                 </Link>
@@ -143,10 +189,20 @@ function HeaderView({ search }: { search: string }) {
           {/* Mobile Navigation */}
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger
-              className="rounded-lg p-2 transition-colors hover:bg-gray-100 md:hidden"
+              className={cn(
+                "rounded-lg p-2 transition-colors md:hidden",
+                transparent ? "hover:bg-white/15" : "hover:bg-gray-100",
+              )}
               aria-label="Open menu"
             >
-              <FiMenu className="h-6 w-6 text-secondary-dark" />
+              <FiMenu
+                className={cn(
+                  "h-6 w-6",
+                  transparent
+                    ? "text-pure-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]"
+                    : "text-secondary-dark",
+                )}
+              />
             </SheetTrigger>
             <SheetContent side="right" className="w-72 bg-off-white">
               <SheetHeader>
