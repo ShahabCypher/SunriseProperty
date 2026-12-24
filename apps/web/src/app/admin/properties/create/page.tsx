@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { PageHeading } from "@/components/admin/PageHeading";
 import { PropertyForm } from "@/components/admin/PropertyForm";
+
+export const metadata: Metadata = { title: "Add property" };
 
 export default function AdminPropertyCreate() {
   return (
