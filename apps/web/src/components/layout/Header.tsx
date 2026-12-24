@@ -22,6 +22,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 const mobileButton = (variant: "gold" | "default") =>
   cn(buttonVariants({ variant, size: "xl" }), "w-full");
 
+const transparentShadow =
+  "[filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.95))_drop-shadow(0_2px_6px_rgb(0_0_0/0.75))]";
+
 // Static pages render the header without the query string; the client fills it in
 export function Header() {
   return (
@@ -92,7 +95,7 @@ function HeaderView({ search }: { search: string }) {
               className={cn(
                 "inline-block bg-gradient-to-r bg-clip-text font-display text-xl leading-normal font-extrabold text-transparent sm:text-2xl lg:text-3xl xl:text-4xl",
                 transparent
-                  ? "from-main-gold to-light-gold drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]"
+                  ? cn("from-main-gold to-light-gold", transparentShadow)
                   : "from-dark-gold to-gold-text drop-shadow-[0_0_5px_rgba(0,0,0,0.1)]",
               )}
             >
@@ -111,10 +114,10 @@ function HeaderView({ search }: { search: string }) {
                   "border-b-2 py-1 text-sm font-medium transition-all duration-300 lg:text-base",
                   transparent
                     ? cn(
-                        "drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]",
+                        transparentShadow,
                         isActive(link.href)
                           ? "border-main-gold text-main-gold"
-                          : "border-transparent text-pure-white/90 hover:text-pure-white",
+                          : "border-transparent text-pure-white/95 hover:text-pure-white",
                       )
                     : cn(
                         "hover:text-primary-dark",
@@ -144,7 +147,8 @@ function HeaderView({ search }: { search: string }) {
                   className={cn(
                     buttonVariants({ variant: "gold" }),
                     "max-w-48",
-                    transparent && "text-pure-white",
+                    transparent &&
+                      "text-pure-white shadow-[0_2px_6px_rgb(0_0_0/0.6)] text-shadow-[0_1px_2px_rgb(0_0_0/0.95)]",
                   )}
                 >
                   <span className="truncate">{user?.name}</span>
@@ -174,12 +178,19 @@ function HeaderView({ search }: { search: string }) {
                   href={`/auth/signin?from=${from}`}
                   className={cn(
                     buttonVariants({ variant: "gold" }),
-                    transparent && "text-pure-white",
+                    transparent &&
+                      "text-pure-white shadow-[0_2px_6px_rgb(0_0_0/0.6)] text-shadow-[0_1px_2px_rgb(0_0_0/0.95)]",
                   )}
                 >
                   Sign In
                 </Link>
-                <Link href={`/auth/signup?from=${from}`} className={buttonVariants()}>
+                <Link
+                  href={`/auth/signup?from=${from}`}
+                  className={cn(
+                    buttonVariants(),
+                    transparent && "shadow-[0_2px_6px_rgb(0_0_0/0.6)]",
+                  )}
+                >
                   Sign Up
                 </Link>
               </div>
@@ -198,9 +209,7 @@ function HeaderView({ search }: { search: string }) {
               <FiMenu
                 className={cn(
                   "h-6 w-6",
-                  transparent
-                    ? "text-pure-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]"
-                    : "text-secondary-dark",
+                  transparent ? cn("text-pure-white", transparentShadow) : "text-secondary-dark",
                 )}
               />
             </SheetTrigger>
