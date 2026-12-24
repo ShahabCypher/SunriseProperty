@@ -11,6 +11,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { useStoredState } from "@/lib/stored-state";
 import { useAdminProperties } from "@/queries/properties";
 import { rememberListQuery } from "@/components/BackLink";
+import { Pager } from "@/components/Pager";
 import { AdminLoadingState } from "@/components/admin/AdminLoadingState";
 import { AdminPropertyCard } from "@/components/admin/AdminPropertyCard";
 import { PropertyActions } from "@/components/admin/PropertyActions";
@@ -295,29 +296,7 @@ function AdminProperties() {
         </div>
       )}
 
-      {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => goToPage(pagination.currentPage - 1)}
-            disabled={!pagination.hasPrevPage}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-medium-gray hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Previous
-          </button>
-          <span className="text-sm text-medium-gray">
-            Page {pagination.currentPage} of {pagination.totalPages}
-          </span>
-          <button
-            type="button"
-            onClick={() => goToPage(pagination.currentPage + 1)}
-            disabled={!pagination.hasNextPage}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-medium-gray hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Next
-          </button>
-        </div>
-      )}
+      {pagination && <Pager pagination={pagination} onPage={goToPage} className="-mt-6" />}
     </div>
   );
 }

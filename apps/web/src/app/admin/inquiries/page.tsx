@@ -9,6 +9,7 @@ import { cn } from "cn";
 import { getErrorMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { useInquiries, useUpdateInquiryStatus } from "@/queries/inquiries";
+import { Pager } from "@/components/Pager";
 import { AdminLoadingState } from "@/components/admin/AdminLoadingState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,10 @@ function AdminInquiries() {
     if (next.page && next.page > 1) params.set("page", String(next.page));
     const search = params.toString();
     window.history.pushState(null, "", search ? `?${search}` : window.location.pathname);
+  };
+  const goToPage = (next: number) => {
+    setView({ page: next });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const { data, isPending, isFetching, error } = useInquiries({ status, page, limit: 20 });
   const updateStatus = useUpdateInquiryStatus();
@@ -181,27 +186,7 @@ function AdminInquiries() {
         </ul>
       )}
 
-      {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3">
-          <Button
-            variant="outline"
-            disabled={!pagination.hasPrevPage || isFetching}
-            onClick={() => setView({ page: page - 1 })}
-          >
-            Previous
-          </Button>
-          <span className="text-sm text-medium-gray">
-            Page {pagination.currentPage} of {pagination.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            disabled={!pagination.hasNextPage || isFetching}
-            onClick={() => setView({ page: page + 1 })}
-          >
-            Next
-          </Button>
-        </div>
-      )}
+      {pagination && <Pager pagination={pagination} onPage={goToPage} />}
     </div>
   );
 }
