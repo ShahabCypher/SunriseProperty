@@ -156,7 +156,7 @@ function HeaderView({ search }: { search: string }) {
                     buttonVariants({ variant: "gold" }),
                     "max-w-48",
                     transparent &&
-                      "text-pure-white shadow-[0_2px_6px_rgb(0_0_0/0.6)] text-shadow-[0_1px_2px_rgb(0_0_0/0.95)]",
+                      "text-pure-white shadow-[0_2px_6px_rgb(0_0_0/0.6)] text-shadow-[0_1px_2px_rgb(0_0_0/0.95)] hover:text-shadow-none",
                   )}
                 >
                   <span className="truncate">{user?.name}</span>
@@ -187,7 +187,7 @@ function HeaderView({ search }: { search: string }) {
                   className={cn(
                     buttonVariants({ variant: "gold" }),
                     transparent &&
-                      "text-pure-white shadow-[0_2px_6px_rgb(0_0_0/0.6)] text-shadow-[0_1px_2px_rgb(0_0_0/0.95)]",
+                      "text-pure-white shadow-[0_2px_6px_rgb(0_0_0/0.6)] text-shadow-[0_1px_2px_rgb(0_0_0/0.95)] hover:text-shadow-none",
                   )}
                 >
                   Sign In
