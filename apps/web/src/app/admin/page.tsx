@@ -1,12 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { IconType } from "react-icons";
+import { cn } from "cn";
 import { FiEye, FiHome, FiKey, FiMail, FiTag } from "react-icons/fi";
-import { formatDate, formatPrice } from "@/lib/format";
+import { capitalize, formatDate, formatDateTime, formatPrice, primaryImage } from "@/lib/format";
 import { useAdminProperties, usePropertyStats } from "@/queries/properties";
-import { useInquiries } from "@/queries/inquiries";
+import { useInquiries, useNewInquiryCount } from "@/queries/inquiries";
+import { LoadError } from "@/components/admin/LoadError";
+import { PropertyPhoto } from "@/components/PropertyPhoto";
 import { StatusBadge } from "@/components/StatusBadge";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -19,6 +24,7 @@ import {
 
 const panel = "surface p-4 sm:p-6";
 const RECENT = { limit: 5, status: "all", sortBy: "createdAt", sortOrder: "desc" };
+const MOST_VIEWED = { ...RECENT, sortBy: "views" };
 
 // A count on the dashboard; with href it opens the property list filtered to match
 function StatCard({
@@ -63,23 +69,80 @@ function StatCard({
   );
 }
 
+function Panel({
+  title,
+  href,
+  className,
+  children,
+}: {
+  title: string;
+  href?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={cn(panel, className)}>
+      <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
+        <h2 className="text-lg font-semibold text-primary-dark sm:text-xl">{title}</h2>
+        {href && (
+          <Link
+            href={href}
+            aria-label={`See all: ${title}`}
+            className="py-1 text-sm font-medium text-gold-text hover:underline"
+          >
+            See all
+          </Link>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const ListSkeleton = () => (
+  <div className="space-y-4">
+    {Array.from({ length: 5 }, (_, i) => (
+      <Skeleton key={i} className="h-10 w-full" />
+    ))}
+  </div>
+);
+
 export default function AdminDashboard() {
   const stats = usePropertyStats();
   const recent = useAdminProperties(RECENT);
-  const newInquiries = useInquiries({ status: "new", limit: 1 }).data?.newCount ?? 0;
+  const mostViewed = useAdminProperties(MOST_VIEWED);
+  const inquiries = useInquiries({ status: "all", limit: 5 });
+  const newInquiries = useNewInquiryCount();
 
   const overall = stats.data?.overall;
   const value = (n?: number) => (stats.isPending ? undefined : (n ?? 0));
   const recentProperties = recent.data?.properties ?? [];
 
+  const heading = (
+    <div>
+      <h1 className="text-2xl font-bold text-primary-dark">Dashboard</h1>
+      <p className="mt-1 text-medium-gray">Your listings and inquiries at a glance</p>
+    </div>
+  );
+
+  // Zeros and empty lists would be wrong numbers, not missing ones
+  const failed = [stats, recent, mostViewed, inquiries].filter((query) => query.isError);
+  if (failed.length > 0) {
+    return (
+      <div className="space-y-6">
+        {heading}
+        <LoadError
+          title="Couldn't load the dashboard"
+          error={failed[0].error}
+          retry={() => failed.forEach((query) => query.refetch())}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 sm:space-y-8">
-      <div className="text-center sm:text-left">
-        <h1 className="text-2xl font-bold text-primary-dark sm:text-3xl lg:text-4xl">Dashboard</h1>
-        <p className="mt-1 text-sm text-medium-gray sm:mt-2 sm:text-base">
-          Overview of your property management system
-        </p>
-      </div>
+      {heading}
 
       {newInquiries > 0 && (
         <Link
@@ -116,53 +179,82 @@ export default function AdminDashboard() {
         <StatCard title="Total Views" value={value(overall?.totalViews)} Icon={FiEye} />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:gap-8 xl:grid-cols-2">
-        <div className={panel}>
-          <h2 className="mb-4 text-lg font-semibold text-primary-dark sm:mb-6 sm:text-xl">
-            Property Types
-          </h2>
-          <div className="space-y-3 sm:space-y-4">
-            {stats.isPending
-              ? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-5 w-full" />)
-              : stats.data?.byType.map((type) => (
-                  <div
-                    key={type._id}
-                    className="flex items-center justify-between text-sm sm:text-base"
-                  >
-                    <span className="text-medium-gray capitalize">{type._id}</span>
-                    <span className="font-semibold text-primary-dark">{type.count}</span>
-                  </div>
-                ))}
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-2 2xl:grid-cols-3">
+        <Panel title="Latest Inquiries" href="/admin/inquiries?status=all">
+          {inquiries.isPending ? (
+            <ListSkeleton />
+          ) : inquiries.data?.inquiries.length ? (
+            <ul className="divide-y divide-gray-200">
+              {inquiries.data.inquiries.map((inquiry) => (
+                <li key={inquiry._id} className="py-3 first:pt-0 last:pb-0">
+                  <p className="flex items-center gap-2 font-semibold text-primary-dark">
+                    <span className="truncate">{inquiry.subject}</span>
+                    {inquiry.status === "new" && <Badge className="rounded-full">New</Badge>}
+                  </p>
+                  <p className="truncate text-sm text-medium-gray">
+                    {inquiry.name} · {formatDateTime(inquiry.createdAt)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-medium-gray">No inquiries yet.</p>
+          )}
+        </Panel>
 
-        <div className={panel}>
-          <h2 className="mb-4 text-lg font-semibold text-primary-dark sm:mb-6 sm:text-xl">
-            Quick Stats
-          </h2>
-          <div className="space-y-3 text-sm sm:space-y-4 sm:text-base">
-            <div className="flex items-center justify-between">
-              <span className="text-medium-gray">Average Price</span>
-              {stats.isPending ? (
-                <Skeleton className="h-5 w-24" />
-              ) : (
-                <span className="font-semibold text-primary-dark">
-                  {formatPrice({ amount: Math.round(overall?.averagePrice ?? 0) })}
-                </span>
-              )}
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-medium-gray">Rented Properties</span>
-              {stats.isPending ? (
-                <Skeleton className="h-5 w-10" />
-              ) : (
-                <span className="font-semibold text-primary-dark">
-                  {overall?.rentedProperties ?? 0}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
+        <Panel title="Most Viewed Homes" href="/admin/properties?sortBy=views">
+          {mostViewed.isPending ? (
+            <ListSkeleton />
+          ) : mostViewed.data?.properties.length ? (
+            <ul className="space-y-3">
+              {mostViewed.data.properties.map((property) => (
+                <li key={property._id}>
+                  <Link
+                    href={`/admin/properties/${property._id}/view`}
+                    className="group flex items-center gap-3"
+                  >
+                    <PropertyPhoto
+                      url={primaryImage(property)?.url}
+                      loading="lazy"
+                      className="h-12 w-16 shrink-0 rounded-md object-cover"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold text-primary-dark group-hover:underline">
+                        {property.name}
+                      </span>
+                      <span className="block text-sm text-medium-gray">
+                        {property.location?.city}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-sm text-medium-gray tabular-nums">
+                      {property.views || 0} {property.views === 1 ? "view" : "views"}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-medium-gray">No properties yet.</p>
+          )}
+        </Panel>
+
+        <Panel title="Property Types" className="lg:col-span-2 2xl:col-span-1">
+          {stats.isPending ? (
+            <ListSkeleton />
+          ) : (
+            <dl className="grid gap-x-12 gap-y-3 sm:gap-y-4 lg:grid-cols-2 2xl:grid-cols-1">
+              {stats.data?.byType.map((type) => (
+                <div
+                  key={type._id}
+                  className="flex items-center justify-between text-sm sm:text-base"
+                >
+                  <dt className="text-medium-gray">{capitalize(type._id)}</dt>
+                  <dd className="font-semibold text-primary-dark">{type.count}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </Panel>
       </div>
 
       <div className={panel}>
@@ -216,7 +308,7 @@ export default function AdminDashboard() {
         </Table>
         {!recent.isPending && recentProperties.length === 0 && (
           <p className="py-8 text-center text-sm text-medium-gray sm:text-base">
-            No properties found
+            No properties yet
           </p>
         )}
       </div>
