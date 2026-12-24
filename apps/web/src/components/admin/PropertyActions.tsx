@@ -40,7 +40,11 @@ export function PropertyActions({
         value={status}
         disabled={busy}
         onValueChange={(next) =>
-          updateStatus.mutate({ id: property._id, status: next as PropertyStatus })
+          updateStatus.mutate({
+            id: property._id,
+            status: next as PropertyStatus,
+            previous: property.status,
+          })
         }
       >
         <SelectTrigger size="sm" aria-label="Status" className="w-32 text-xs disabled:opacity-100">

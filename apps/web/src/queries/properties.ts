@@ -2,6 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { toast } from "sonner";
 import type { PropertyStatus } from "@sunrise/shared";
 import { getErrorMessage } from "@/lib/errors";
+import { statusLabel } from "@/lib/format";
+import { undoToast } from "@/lib/undo-toast";
 import { propertyService, type PropertyList, type PropertyParams } from "@/services/properties";
 
 export const useAdminProperties = (params: PropertyParams) =>
@@ -32,19 +34,22 @@ export const usePropertyStats = () =>
 // Any property change can move lists, stats and the detail view, so all of them refetch
 const usePropertyMutation = <T, R>(
   mutationFn: (input: T) => Promise<R>,
-  success?: string,
+  // Tells the user it worked; refresh reloads everything an undo would change back
+  announce?: (input: T, refresh: () => Promise<unknown>) => void,
   // Stay pending until the new data is on screen, so a control showing its new value never flips back
   { waitForRefetch = false } = {},
 ) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
-    onSuccess: () => {
-      const refetch = Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["properties"] }),
-        queryClient.invalidateQueries({ queryKey: ["property"] }),
-      ]);
-      if (success) toast.success(success);
+    onSuccess: (_result, input) => {
+      const refresh = () =>
+        Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["properties"] }),
+          queryClient.invalidateQueries({ queryKey: ["property"] }),
+        ]);
+      const refetch = refresh();
+      announce?.(input, refresh);
       if (waitForRefetch) return refetch;
     },
     onError: (error) => toast.error(getErrorMessage(error)),
@@ -52,13 +57,20 @@ const usePropertyMutation = <T, R>(
 };
 
 export const useDeleteProperty = () =>
-  usePropertyMutation((id: string) => propertyService.remove(id), "Property deleted");
+  usePropertyMutation(
+    (id: string) => propertyService.remove(id),
+    () => toast.success("Property deleted"),
+  );
 
 export const useUpdatePropertyStatus = () =>
   usePropertyMutation(
-    ({ id, status }: { id: string; status: PropertyStatus }) =>
+    ({ id, status }: { id: string; status: PropertyStatus; previous: PropertyStatus }) =>
       propertyService.updateStatus(id, status),
-    "Status updated",
+    ({ id, status, previous }, refresh) =>
+      undoToast(`Marked as ${statusLabel(status).toLowerCase()}`, async () => {
+        await propertyService.updateStatus(id, previous);
+        await refresh();
+      }),
     { waitForRefetch: true },
   );
 
