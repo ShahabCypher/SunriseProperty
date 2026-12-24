@@ -59,7 +59,7 @@ function AdminInquiries() {
           </p>
         </div>
         <div
-          className="flex overflow-hidden rounded-lg border border-gray-300"
+          className="flex items-center rounded-full border border-gray-200 bg-pure-white p-0.5"
           role="group"
           aria-label="Filter inquiries"
         >
@@ -70,10 +70,10 @@ function AdminInquiries() {
               aria-pressed={status === f.value}
               onClick={() => setView({ status: f.value })}
               className={cn(
-                "px-4 py-2 text-sm font-medium transition-colors",
+                "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
                 status === f.value
                   ? "bg-main-gold text-primary-dark"
-                  : "bg-pure-white text-medium-gray hover:bg-gray-50",
+                  : "text-medium-gray hover:text-primary-dark",
               )}
             >
               {f.label}
