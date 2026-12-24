@@ -4,39 +4,28 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import {
-  FiChevronDown,
-  FiChevronLeft,
-  FiChevronRight,
-  FiGrid,
-  FiHome,
-  FiList,
-  FiSearch,
-  FiSliders,
-  FiX,
-} from "react-icons/fi";
+import { FiChevronDown, FiChevronLeft, FiChevronRight, FiHome } from "react-icons/fi";
 import { PROPERTY_TYPES } from "@sunrise/shared";
 import { cn } from "cn";
 import { capitalize } from "@/lib/format";
 import { CITIES } from "@/lib/site";
 import { useStoredState } from "@/lib/stored-state";
 import { propertyService, type PropertyList } from "@/services/properties";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import { PropertyCard } from "./PropertyCard";
+import {
+  activePillClass,
+  ClearFiltersButton,
+  countLabel,
+  FilterBar,
+  FilterChips,
+  filterChips,
+  FilterDivider,
+  FilterSelects,
+  FilterSheet,
+  LayoutToggle,
+  SortSelect,
+  type Filter,
+} from "./filters";
 import { PAGE_SIZE, SORT_DEFAULTS } from "./query";
 import { buttonVariants } from "@/components/ui/button";
 import { rememberListQuery } from "@/components/BackLink";
@@ -67,9 +56,13 @@ const priceRangeLabel = (min: string, max: string) => {
 
 const priceInputClass =
   "h-10 w-full rounded-lg border border-gray-200 bg-pure-white pr-3 pl-7 text-sm text-primary-dark placeholder:text-light-gray focus:border-main-gold focus:ring-2 focus:ring-main-gold/30 focus:outline-none";
-const toolbarSelectClass =
-  "h-9 w-auto shrink-0 gap-1.5 rounded-full border-0 bg-transparent px-3.5 text-sm font-medium text-secondary-dark shadow-none hover:bg-light-section-background hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-main-gold/40";
-const activePillClass = "bg-main-gold/12 text-primary-dark hover:bg-main-gold/20";
+
+const SORT_OPTIONS = [
+  { value: "createdAt-desc", label: "Newest First" },
+  { value: "createdAt-asc", label: "Oldest First" },
+  { value: "price.amount-asc", label: "Price: Low to High" },
+  { value: "price.amount-desc", label: "Price: High to Low" },
+];
 
 type PriceFieldsProps = {
   minPrice: string;
@@ -248,16 +241,30 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
   const count = pagination?.totalCount ?? 0;
   const appliedPriceLabel = priceRangeLabel(urlTyped.minPrice, urlTyped.maxPrice);
   const draftPriceLabel = priceRangeLabel(typed.minPrice, typed.maxPrice);
+  const selectFilters: Filter[] = [
+    {
+      label: "City",
+      value: filters.city || ANY,
+      options: [
+        { value: ANY, label: "All Cities" },
+        ...CITIES.map((city) => ({ value: city, label: city })),
+      ],
+      onChange: (city) => updateParams({ city }),
+    },
+    {
+      label: "Property type",
+      value: filters.propertyType || ANY,
+      options: [
+        { value: ANY, label: "All Types" },
+        ...PROPERTY_TYPES.map((type) => ({ value: type, label: capitalize(type) })),
+      ],
+      onChange: (propertyType) => updateParams({ propertyType }),
+    },
+  ];
   const activeChips = [
-    filters.city ? { label: filters.city, onRemove: () => updateParams({ city: "" }) } : null,
-    filters.propertyType
-      ? {
-          label: capitalize(filters.propertyType),
-          onRemove: () => updateParams({ propertyType: "" }),
-        }
-      : null,
-    appliedPriceLabel ? { label: appliedPriceLabel, onRemove: clearPrice } : null,
-  ].filter((chip) => chip !== null);
+    ...filterChips(selectFilters),
+    ...(appliedPriceLabel ? [{ label: appliedPriceLabel, onRemove: clearPrice }] : []),
+  ];
 
   return (
     <div className="min-h-screen bg-off-white">
@@ -265,193 +272,37 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
 
       <div className="container mx-auto px-4 pt-6 pb-10 sm:px-6 sm:pt-8 sm:pb-12">
         <form onSubmit={submitTyped} role="search" className="mb-5 sm:mb-6">
-          <div className="flex items-center gap-2 md:h-12 md:gap-0 md:rounded-full md:border md:border-gray-200 md:bg-pure-white md:px-1.5 md:shadow-xs md:transition-colors md:focus-within:border-main-gold/70 md:focus-within:ring-2 md:focus-within:ring-main-gold/25">
-            <div className="relative min-w-0 flex-1">
-              <FiSearch
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-medium-gray"
-              />
-              <input
-                type="search"
-                placeholder="Search properties..."
-                aria-label="Search properties"
-                value={typed.search}
-                onChange={(e) => setTyped({ ...typed, search: e.target.value })}
-                className="h-11 w-full rounded-full border border-gray-200 bg-pure-white pr-4 pl-10 text-sm text-primary-dark shadow-xs placeholder:text-light-gray focus:border-main-gold focus:ring-2 focus:ring-main-gold/30 focus:outline-none md:h-9 md:rounded-none md:border-0 md:bg-transparent md:shadow-none md:focus:ring-0"
-              />
-            </div>
-
-            {/* Mobile filter sheet trigger */}
-            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-              <SheetTrigger
-                className={cn(
-                  "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-main-gold/40 focus-visible:outline-none md:hidden",
-                  priceError
-                    ? "border-destructive/60 bg-destructive/5 text-destructive"
-                    : activeChips.length > 0
-                      ? "border-main-gold/60 bg-main-gold/10 text-primary-dark"
-                      : "border-gray-200 bg-pure-white text-secondary-dark shadow-xs hover:border-gray-300",
+          <FilterBar search={typed.search} onSearch={(search) => setTyped({ ...typed, search })}>
+            <FilterSheet
+              filters={selectFilters}
+              activeCount={activeChips.length}
+              invalid={!!priceError}
+              resultCount={count}
+              canClear={hasActiveFilters}
+              onClear={resetFilters}
+              open={sheetOpen}
+              onOpenChange={setSheetOpen}
+            >
+              <div>
+                <p className="mb-2.5 text-xs font-medium tracking-wide text-medium-gray uppercase">
+                  Price range
+                </p>
+                <PriceFields
+                  minPrice={typed.minPrice}
+                  maxPrice={typed.maxPrice}
+                  priceError={priceError}
+                  onChange={(field, value) => setTyped((prev) => ({ ...prev, [field]: value }))}
+                />
+                {priceError && (
+                  <p id="price-error" role="alert" className="mt-2 text-xs text-destructive">
+                    {priceError}
+                  </p>
                 )}
-              >
-                <FiSliders className="h-4 w-4" aria-hidden="true" />
-                <span>Filters</span>
-                {activeChips.length > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-main-gold px-1.5 text-xs font-semibold text-primary-dark">
-                    {activeChips.length}
-                  </span>
-                )}
-              </SheetTrigger>
-              <SheetContent
-                side="bottom"
-                className="max-h-[85vh] gap-5 overflow-y-auto rounded-t-2xl border-t-0 bg-pure-white px-5 pt-5 pb-6"
-              >
-                <SheetHeader className="p-0 text-left">
-                  <SheetTitle className="text-lg font-semibold text-primary-dark">
-                    Filters
-                  </SheetTitle>
-                </SheetHeader>
+              </div>
+            </FilterSheet>
 
-                <div className="space-y-5">
-                  <div>
-                    <p className="mb-2.5 text-xs font-medium tracking-wide text-medium-gray uppercase">
-                      City
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {[ANY, ...CITIES].map((city) => {
-                        const active = (filters.city || ANY) === city;
-                        return (
-                          <button
-                            key={city}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => updateParams({ city })}
-                            className={cn(
-                              "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
-                              active
-                                ? "border-main-gold bg-main-gold/15 text-primary-dark"
-                                : "border-gray-200 text-secondary-dark hover:border-gray-300",
-                            )}
-                          >
-                            {city === ANY ? "All" : city}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="mb-2.5 text-xs font-medium tracking-wide text-medium-gray uppercase">
-                      Property type
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {[ANY, ...PROPERTY_TYPES].map((type) => {
-                        const active = (filters.propertyType || ANY) === type;
-                        return (
-                          <button
-                            key={type}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => updateParams({ propertyType: type })}
-                            className={cn(
-                              "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
-                              active
-                                ? "border-main-gold bg-main-gold/15 text-primary-dark"
-                                : "border-gray-200 text-secondary-dark hover:border-gray-300",
-                            )}
-                          >
-                            {type === ANY ? "All" : capitalize(type)}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="mb-2.5 text-xs font-medium tracking-wide text-medium-gray uppercase">
-                      Price range
-                    </p>
-                    <PriceFields
-                      minPrice={typed.minPrice}
-                      maxPrice={typed.maxPrice}
-                      priceError={priceError}
-                      onChange={(field, value) => setTyped((prev) => ({ ...prev, [field]: value }))}
-                    />
-                    {priceError && (
-                      <p id="price-error" role="alert" className="mt-2 text-xs text-destructive">
-                        {priceError}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 border-t border-gray-100 pt-4">
-                  <button
-                    type="button"
-                    onClick={resetFilters}
-                    disabled={!hasActiveFilters}
-                    className="px-2 text-sm font-medium text-medium-gray hover:text-primary-dark disabled:opacity-40"
-                  >
-                    Clear all
-                  </button>
-                  <SheetClose
-                    className={cn(
-                      buttonVariants({ size: "lg" }),
-                      "ml-auto max-w-52 flex-1 rounded-full",
-                    )}
-                  >
-                    Show {count} {count === 1 ? "property" : "properties"}
-                  </SheetClose>
-                </div>
-              </SheetContent>
-            </Sheet>
-
-            {/* Desktop inline filter controls */}
-            <span aria-hidden="true" className="hidden h-5 w-px shrink-0 bg-gray-200 md:block" />
-
-            <div className="hidden shrink-0 md:block">
-              <Select value={filters.city || ANY} onValueChange={(city) => updateParams({ city })}>
-                <SelectTrigger
-                  aria-label="City"
-                  className={cn(toolbarSelectClass, filters.city && activePillClass)}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent position="popper" align="center">
-                  <SelectItem value={ANY}>All Cities</SelectItem>
-                  {CITIES.map((city) => (
-                    <SelectItem key={city} value={city}>
-                      {city}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <span aria-hidden="true" className="hidden h-5 w-px shrink-0 bg-gray-200 md:block" />
-
-            <div className="hidden shrink-0 md:block">
-              <Select
-                value={filters.propertyType || ANY}
-                onValueChange={(propertyType) => updateParams({ propertyType })}
-              >
-                <SelectTrigger
-                  aria-label="Property type"
-                  className={cn(toolbarSelectClass, filters.propertyType && activePillClass)}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent position="popper" align="center">
-                  <SelectItem value={ANY}>All Types</SelectItem>
-                  {PROPERTY_TYPES.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {capitalize(type)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <span aria-hidden="true" className="hidden h-5 w-px shrink-0 bg-gray-200 md:block" />
+            <FilterSelects filters={selectFilters} />
+            <FilterDivider />
 
             <div ref={priceRef} className="relative hidden shrink-0 md:block">
               <button
@@ -517,7 +368,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
                 </div>
               )}
             </div>
-          </div>
+          </FilterBar>
 
           {priceError && !priceOpen && !sheetOpen && (
             <p role="alert" className="mt-2 px-2 text-xs text-destructive">
@@ -525,94 +376,29 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
             </p>
           )}
 
-          {activeChips.length > 0 && (
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 md:hidden">
-              {activeChips.map(({ label, onRemove }) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={onRemove}
-                  className="inline-flex items-center gap-1 rounded-full bg-main-gold/12 px-2.5 py-1 text-xs font-medium text-primary-dark hover:bg-main-gold/20"
-                >
-                  <span>{label}</span>
-                  <FiX className="h-3 w-3 opacity-70" aria-hidden="true" />
-                  <span className="sr-only">Remove {label} filter</span>
-                </button>
-              ))}
-            </div>
-          )}
+          <FilterChips chips={activeChips} />
 
           <div className="mt-3 flex items-center justify-between gap-3 text-sm">
             <div className="flex min-w-0 items-center gap-3">
               <p className="truncate text-medium-gray" aria-live="polite">
-                {count} {count === 1 ? "property" : "properties"}
+                {countLabel(count)}
                 {filters.city && <span className="hidden sm:inline"> in {filters.city}</span>}
                 {isFetching && <span className="ml-2 italic">Updating…</span>}
               </p>
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="shrink-0 font-medium text-gold-text underline underline-offset-2 hover:text-primary-dark"
-                >
-                  Clear
-                </button>
-              )}
+              {hasActiveFilters && <ClearFiltersButton onClick={resetFilters} />}
             </div>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-              <Select
+              <SortSelect
                 value={`${filters.sortBy}-${filters.sortOrder}`}
-                onValueChange={(value) => {
-                  const [sortBy, sortOrder] = value.split("-");
+                options={SORT_OPTIONS}
+                onChange={(sortBy, sortOrder) => {
                   const isDefault =
                     sortBy === SORT_DEFAULTS.sortBy && sortOrder === SORT_DEFAULTS.sortOrder;
                   updateParams(isDefault ? { sortBy: "", sortOrder: "" } : { sortBy, sortOrder });
                 }}
-              >
-                <SelectTrigger
-                  aria-label="Sort by"
-                  size="sm"
-                  className="h-8 gap-1 rounded-full border-0 bg-transparent px-2 text-sm font-medium text-secondary-dark shadow-none hover:bg-gray-100/80 hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-main-gold/40"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent position="popper" align="end">
-                  <SelectItem value="createdAt-desc">Newest First</SelectItem>
-                  <SelectItem value="createdAt-asc">Oldest First</SelectItem>
-                  <SelectItem value="price.amount-asc">Price: Low to High</SelectItem>
-                  <SelectItem value="price.amount-desc">Price: High to Low</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <div
-                className="hidden items-center rounded-full border border-gray-200 bg-pure-white p-0.5 sm:flex"
-                role="group"
-                aria-label="Layout"
-              >
-                {(
-                  [
-                    { mode: "grid", Icon: FiGrid, label: "Grid view" },
-                    { mode: "list", Icon: FiList, label: "List view" },
-                  ] as const
-                ).map(({ mode, Icon, label }) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setViewMode(mode)}
-                    aria-label={label}
-                    aria-pressed={viewMode === mode}
-                    className={cn(
-                      "rounded-full p-1.5 transition-colors",
-                      viewMode === mode
-                        ? "bg-main-gold text-primary-dark"
-                        : "text-medium-gray hover:text-primary-dark",
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </button>
-                ))}
-              </div>
+              />
+              <LayoutToggle viewMode={viewMode} onChange={setViewMode} className="hidden sm:flex" />
             </div>
           </div>
         </form>
