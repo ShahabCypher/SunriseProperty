@@ -120,7 +120,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             >
               Admin Panel
             </GuardedLink>
-            <p className="mt-1 text-sm text-medium-gray">Property Management</p>
           </div>
           <SidebarNav />
         </aside>
@@ -129,7 +128,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <SheetContent side="left" className="w-64 gap-0 bg-pure-white p-0">
             <SheetHeader className="border-b border-gray-200 p-6">
               <SheetTitle className="text-xl font-bold text-primary-dark">Admin Panel</SheetTitle>
-              <SheetDescription>Property Management</SheetDescription>
+              <SheetDescription className="sr-only">Admin navigation</SheetDescription>
             </SheetHeader>
             <SidebarNav onNavigate={() => setIsSidebarOpen(false)} />
           </SheetContent>
