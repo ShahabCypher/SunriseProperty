@@ -18,7 +18,7 @@ export type HeroSlide = {
 
 const DOT_STEP = 16;
 
-// Crossfades through featured properties every 5s; holds the first one under reduced motion
+// Crossfades each featured slide (image + details as one layer) every 5s; holds first under reduced motion
 export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
   const [index, setIndex] = useState(0);
 
@@ -32,92 +32,81 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
 
   return (
     <>
-      {/* Keep all featured images mounted so wrap-around and dot jumps crossfade cleanly */}
-      <div className="absolute inset-0" aria-hidden="true">
-        {slides.map(
-          (slide, i) =>
-            slide.image && (
+      {slides.map((slide, i) => {
+        const active = i === index;
+        return (
+          <article
+            key={slide.id}
+            aria-hidden={!active}
+            className={cn(
+              "absolute inset-0 flex flex-col justify-end pt-16 transition-[opacity,visibility] duration-500 ease-in-out sm:pt-20",
+              active ? "visible z-10 opacity-100" : "invisible z-0 opacity-0",
+            )}
+          >
+            {slide.image && (
               // eslint-disable-next-line @next/next/no-img-element -- images come from any host
               <img
-                key={slide.id}
                 src={slide.image}
                 alt=""
                 decoding="async"
-                className={cn(
-                  "absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out",
-                  i === index ? "opacity-100" : "opacity-0",
-                )}
+                className="absolute inset-0 h-full w-full object-cover"
               />
-            ),
-        )}
-      </div>
+            )}
 
-      {/* Bottom scrim keeps featured property details readable over bright coastal photos */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/35 to-transparent"
-      />
-
-      {slides.length > 0 && (
-        <div className="relative z-10 container mx-auto flex items-end justify-between gap-8 px-4 pb-8 sm:px-6 sm:pb-12 lg:px-8 lg:pb-14">
-          {/* Stacked in one grid cell so height stays steady; out (300ms) + in (400ms after 300ms) matches the 700ms image fade */}
-          <div className="grid w-full max-w-xl">
-            {slides.map((slide, i) => {
-              const active = i === index;
-              return (
-                <div
-                  key={slide.id}
-                  aria-hidden={!active}
-                  className={cn(
-                    "col-start-1 row-start-1 space-y-2.5 self-end transition-[opacity,transform] ease-out sm:space-y-3",
-                    active
-                      ? "pointer-events-auto translate-y-0 opacity-100 duration-400 motion-safe:delay-300"
-                      : "pointer-events-none translate-y-2 opacity-0 duration-300",
-                  )}
-                >
-                  <p className="text-xs font-semibold tracking-[0.2em] text-main-gold uppercase sm:text-sm">
-                    Featured Property
-                  </p>
-                  <h2 className="font-display text-2xl leading-tight font-bold text-pure-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)] sm:text-4xl lg:text-5xl">
-                    {slide.name}
-                  </h2>
-                  {slide.location && (
-                    <p className="flex items-center gap-1.5 text-sm text-white/90 sm:text-base">
-                      <FiMapPin className="h-4 w-4 shrink-0 text-main-gold" aria-hidden="true" />
-                      <span>{slide.location}</span>
-                    </p>
-                  )}
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-0.5">
-                    <span className="text-xl font-bold text-main-gold sm:text-2xl lg:text-3xl">
-                      {slide.price}
-                    </span>
-                    {slide.size && (
-                      <span className="flex items-center gap-1.5 text-sm font-medium text-white/90 sm:text-base">
-                        <FiSquare
-                          className="h-3.5 w-3.5 shrink-0 text-main-gold"
-                          aria-hidden="true"
-                        />
-                        {slide.size}
-                      </span>
-                    )}
-                  </div>
-                  <div className="pt-2">
-                    <Link
-                      href={`/properties/${slide.id}`}
-                      tabIndex={active ? undefined : -1}
-                      className={buttonVariants({ size: "lg" })}
-                    >
-                      View Details
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {slides.length > 1 && (
+            {/* Bottom scrim keeps featured property details readable over bright coastal photos */}
             <div
-              className="hidden shrink-0 items-center overflow-hidden pb-2 md:flex"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/35 to-transparent"
+            />
+
+            <div className="relative z-10 container mx-auto px-4 pb-8 sm:px-6 sm:pb-12 lg:px-8 lg:pb-14">
+              <div className="max-w-xl space-y-2.5 sm:space-y-3 md:pr-28">
+                <p className="text-xs font-semibold tracking-[0.2em] text-main-gold uppercase sm:text-sm">
+                  Featured Property
+                </p>
+                <h2 className="font-display text-2xl leading-tight font-bold text-pure-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)] sm:text-4xl lg:text-5xl">
+                  {slide.name}
+                </h2>
+                {slide.location && (
+                  <p className="flex items-center gap-1.5 text-sm text-white/90 sm:text-base">
+                    <FiMapPin className="h-4 w-4 shrink-0 text-main-gold" aria-hidden="true" />
+                    <span>{slide.location}</span>
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-0.5">
+                  <span className="text-xl font-bold text-main-gold sm:text-2xl lg:text-3xl">
+                    {slide.price}
+                  </span>
+                  {slide.size && (
+                    <span className="flex items-center gap-1.5 text-sm font-medium text-white/90 sm:text-base">
+                      <FiSquare
+                        className="h-3.5 w-3.5 shrink-0 text-main-gold"
+                        aria-hidden="true"
+                      />
+                      {slide.size}
+                    </span>
+                  )}
+                </div>
+                <div className="pt-2">
+                  <Link
+                    href={`/properties/${slide.id}`}
+                    tabIndex={active ? undefined : -1}
+                    className={buttonVariants({ size: "lg" })}
+                  >
+                    View Details
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+
+      {slides.length > 1 && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden md:block">
+          <div className="container mx-auto flex justify-end px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8 lg:pb-16">
+            <div
+              className="pointer-events-auto flex shrink-0 items-center overflow-hidden"
               style={{ width: visible * DOT_STEP }}
               aria-label="Featured property slides"
             >
@@ -150,7 +139,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                 })}
               </div>
             </div>
-          )}
+          </div>
         </div>
       )}
     </>

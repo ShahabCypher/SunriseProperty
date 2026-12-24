@@ -1,4 +1,5 @@
 import type { Property } from "@sunrise/shared";
+import { cn } from "cn";
 import { formatPrice, primaryImage } from "@/lib/format";
 import { getImageSrc } from "@/lib/image";
 import { HeroSlideshow, type HeroSlide } from "./HeroSlideshow";
@@ -17,12 +18,17 @@ export function HeroSection({ properties }: { properties: Property[] }) {
 
   return (
     <section id="hero" className="-mt-16 w-full animate-fade-in sm:-mt-20">
-      <div className="relative flex min-h-screen flex-col justify-end overflow-hidden bg-[url('/images/hero-bg.webp')] bg-cover bg-center pt-16 sm:pt-20">
+      <div
+        className={cn(
+          "relative min-h-screen overflow-hidden bg-footer-dark",
+          slides.length === 0 && "bg-[url('/images/hero-bg.webp')] bg-cover bg-center",
+        )}
+      >
         <h1 className="sr-only">Sunrise Property — Featured Luxury Coastal Properties</h1>
         {/* Top scrim keeps the transparent navbar legible over bright skies and photos */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-black/55 via-black/20 to-transparent sm:h-32"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-gradient-to-b from-black/55 via-black/20 to-transparent sm:h-32"
         />
         <HeroSlideshow slides={slides} />
       </div>
