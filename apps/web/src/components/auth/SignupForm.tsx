@@ -29,9 +29,9 @@ export function SignupForm() {
       await registerUser(name, email, password);
       toast.success("Welcome aboard!");
     } catch (error) {
-      const message = (error as Error).message || "Registration failed. Please try again.";
-      setError("root", { message });
-      toast.error(message);
+      setError("root", {
+        message: (error as Error).message || "Registration failed. Please try again.",
+      });
     }
   });
 

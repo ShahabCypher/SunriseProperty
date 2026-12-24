@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { loginSchema } from "@sunrise/shared";
+import { CONTACT } from "@/lib/site";
 import { useAuth } from "@/stores/auth";
 import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
@@ -27,9 +27,9 @@ export function SigninForm() {
       const user = await login(email, password);
       toast.success(`Welcome back, ${user.name}`);
     } catch (error) {
-      const message = (error as Error).message || "Login failed. Please try again.";
-      setError("root", { message });
-      toast.error(message);
+      setError("root", {
+        message: (error as Error).message || "Login failed. Please try again.",
+      });
     }
   });
 
@@ -57,14 +57,21 @@ export function SigninForm() {
           {...register("password")}
         />
       </FormField>
-      <p className="-mt-2 text-right text-sm">
-        <Link
-          href={`/contact?${new URLSearchParams({ subject: "Password reset" })}`}
-          className="text-gold-text hover:underline"
-        >
+      <details className="-mt-1 text-sm">
+        <summary className="ml-auto w-fit cursor-pointer list-none rounded-sm py-1 text-gold-text hover:underline [&::-webkit-details-marker]:hidden">
           Forgot password?
-        </Link>
-      </p>
+        </summary>
+        <p className="mt-2 rounded-lg bg-light-section-background p-3 text-medium-gray">
+          Email{" "}
+          <a
+            href={`mailto:${CONTACT.email}?subject=${encodeURIComponent("Password reset")}`}
+            className="font-medium text-gold-text hover:underline"
+          >
+            {CONTACT.email}
+          </a>{" "}
+          from the address on your account and we&apos;ll help you get back in.
+        </p>
+      </details>
 
       <Button type="submit" disabled={isSubmitting} size="xl" className="w-full">
         {isSubmitting ? "Signing In..." : "Sign In"}
