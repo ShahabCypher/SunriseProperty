@@ -218,9 +218,9 @@ function AdminProperties() {
       )}
 
       {isPending ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="-mx-4 grid grid-cols-1 gap-6 sm:mx-0 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-96 rounded-lg" />
+            <Skeleton key={i} className="h-96 rounded-none sm:rounded-lg" />
           ))}
         </div>
       ) : properties.length === 0 ? (
@@ -240,7 +240,7 @@ function AdminProperties() {
       ) : viewMode === "grid" ? (
         <div
           className={cn(
-            "grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3",
+            "-mx-4 grid grid-cols-1 divide-y divide-gray-200 sm:mx-0 sm:gap-6 sm:divide-y-0 md:grid-cols-2 lg:grid-cols-3",
             isFetching && "opacity-60",
           )}
         >

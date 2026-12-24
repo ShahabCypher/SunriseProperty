@@ -9,17 +9,17 @@ export function AdminPropertyCard({ property }: { property: Property }) {
   const image = primaryImage(property);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-gray-200 bg-pure-white shadow-md transition-shadow duration-200 hover:shadow-lg">
+    <div className="overflow-hidden bg-pure-white sm:rounded-lg sm:border sm:border-gray-200 sm:shadow-md sm:transition-shadow sm:duration-200 sm:hover:shadow-lg">
       <div className="relative">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element -- images come from any host
           <img
             src={getImageSrc(image.url)}
             alt={property.name}
-            className="h-48 w-full object-cover"
+            className="aspect-[16/10] w-full object-cover sm:aspect-auto sm:h-48"
           />
         ) : (
-          <div className="flex h-48 w-full items-center justify-center bg-light-section-background">
+          <div className="flex aspect-[16/10] w-full items-center justify-center bg-light-section-background sm:aspect-auto sm:h-48">
             <FiHome className="h-12 w-12 text-medium-gray" />
           </div>
         )}
