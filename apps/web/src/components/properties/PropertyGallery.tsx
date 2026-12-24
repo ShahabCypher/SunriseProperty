@@ -1,36 +1,39 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
-import { FiChevronLeft, FiChevronRight, FiHome } from "react-icons/fi";
+import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { FiChevronLeft, FiChevronRight, FiMaximize2, FiX } from "react-icons/fi";
 import type { Property } from "@sunrise/shared";
 import { cn } from "cn";
-import { getImageSrc } from "@/lib/image";
+import { PropertyPhoto } from "@/components/PropertyPhoto";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
-const arrow =
-  "absolute top-1/2 -translate-y-1/2 rounded-full bg-overlay-white p-2 shadow-md backdrop-blur-sm transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-3";
+const control =
+  "rounded-full bg-overlay-white p-3 text-primary-dark shadow-card transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
-// shown on load and while hovered/focused; fades out 1s after the pointer leaves
-const fade =
-  "opacity-0 transition-opacity delay-1000 duration-300 group-focus-within:opacity-100 group-focus-within:delay-0 group-hover:opacity-100 group-hover:delay-0 starting:opacity-100";
+const scrollToPhoto = (track: HTMLElement | null, index: number, instant = false) => {
+  const still = instant || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  track?.scrollTo({ left: index * track.clientWidth, behavior: still ? "instant" : "smooth" });
+};
 
-export function PropertyGallery({ name, images }: { name: string; images: Property["images"] }) {
-  const [index, setIndex] = useState(0);
-  const track = useRef<HTMLDivElement>(null);
-  const count = images?.length ?? 0;
+type SliderProps = {
+  name: string;
+  images: Property["images"];
+  track: RefObject<HTMLDivElement | null>;
+  index: number;
+  onIndex: (index: number) => void;
+  // Set on the page; left out in the full-screen view itself
+  onExpand?: () => void;
+};
 
-  if (count === 0) {
-    return (
-      <div className="flex aspect-[16/10] items-center justify-center rounded-2xl bg-light-section-background">
-        <FiHome className="h-12 w-12 text-medium-gray" aria-hidden="true" />
-      </div>
-    );
-  }
+// One photo at a time. The index follows the scroll position, so arrows, thumbnails and swipes all just scroll
+function Slider({ name, images, track, index, onIndex, onExpand }: SliderProps) {
+  // The full-screen view opens on the photo the page was showing
+  const [first] = useState(index);
+  const count = images.length;
 
-  // index follows the scroll position, so arrows, thumbnails and swipes all just scroll the track
-  const goTo = (i: number) => {
-    const el = track.current;
-    el?.scrollTo({ left: ((i + count) % count) * el.clientWidth, behavior: "smooth" });
-  };
+  useEffect(() => scrollToPhoto(track.current, first, true), [track, first]);
+
+  const goTo = (next: number) => scrollToPhoto(track.current, (next + count) % count);
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
@@ -38,92 +41,112 @@ export function PropertyGallery({ name, images }: { name: string; images: Proper
   };
 
   return (
-    <section aria-roledescription="carousel" aria-label={`Photos of ${name}`}>
+    <div
+      className={cn(
+        "relative overflow-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        onExpand ? "rounded-2xl bg-light-section-background" : "h-full bg-black",
+      )}
+      tabIndex={count > 1 ? 0 : undefined}
+      onKeyDown={onKeyDown}
+    >
       <div
-        className="group relative overflow-hidden rounded-2xl bg-light-section-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        tabIndex={count > 1 ? 0 : undefined}
-        onKeyDown={onKeyDown}
+        ref={track}
+        tabIndex={-1}
+        onScroll={(e) =>
+          onIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))
+        }
+        className="flex h-full snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto outline-none [&::-webkit-scrollbar]:hidden"
       >
-        <div
-          ref={track}
-          tabIndex={-1}
-          onScroll={(e) =>
-            setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))
-          }
-          className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto outline-none [&::-webkit-scrollbar]:hidden"
-        >
-          {images.map((image, i) => (
-            // eslint-disable-next-line @next/next/no-img-element -- images come from any host
-            <img
-              key={image._id}
-              src={getImageSrc(image.url)}
-              alt={image.alt || `${name} – photo ${i + 1} of ${count}`}
-              fetchPriority={i === 0 ? "high" : "auto"}
-              loading={i === 0 ? "eager" : "lazy"}
-              draggable={false}
-              className="aspect-[16/10] w-full flex-none snap-center snap-always object-cover select-none"
-            />
-          ))}
-        </div>
-
-        {count > 1 && (
-          <div className={cn(fade, "pointer-coarse:hidden")}>
-            <button
-              type="button"
-              onClick={() => goTo(index - 1)}
-              aria-label="Previous photo"
-              className={cn(arrow, "left-3")}
-            >
-              <FiChevronLeft className="h-5 w-5 text-primary-dark" />
-            </button>
-            <button
-              type="button"
-              onClick={() => goTo(index + 1)}
-              aria-label="Next photo"
-              className={cn(arrow, "right-3")}
-            >
-              <FiChevronRight className="h-5 w-5 text-primary-dark" />
-            </button>
-          </div>
-        )}
-        {count > 1 && (
-          <p
-            aria-live="polite"
+        {images.map((image, i) => (
+          <PropertyPhoto
+            key={image._id}
+            url={image.url}
+            alt={image.alt || `${name} – photo ${i + 1} of ${count}`}
+            fetchPriority={i === 0 && onExpand ? "high" : "auto"}
+            loading={i === 0 ? "eager" : "lazy"}
+            draggable={false}
+            onClick={onExpand}
             className={cn(
-              fade,
-              "absolute right-3 bottom-3 rounded-full bg-primary-dark/80 px-3 py-1 text-sm text-pure-white pointer-coarse:sr-only",
+              "w-full flex-none snap-center snap-always select-none",
+              onExpand
+                ? "aspect-[16/10] cursor-zoom-in object-cover"
+                : "h-full bg-transparent object-contain",
             )}
-          >
-            {index + 1} / {count}
-          </p>
-        )}
-        {count > 1 && (
-          // touch screens swipe instead of using arrows, so dots stand in for the counter
-          // shortcut: one dot per photo, switch to a sliding window of dots if listings get ~15+ photos
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-3 hidden justify-center gap-1.5 pointer-coarse:flex"
-          >
-            {images.map((image, i) => (
-              <span
-                key={image._id}
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full shadow transition-colors",
-                  i === index ? "bg-pure-white" : "bg-pure-white/50",
-                )}
-              />
-            ))}
-          </div>
-        )}
+          />
+        ))}
       </div>
 
       {count > 1 && (
-        <ul className="mt-3 flex gap-2 overflow-x-auto pb-1">
+        // Touch screens swipe instead
+        <div className="pointer-coarse:hidden">
+          <button
+            type="button"
+            onClick={() => goTo(index - 1)}
+            aria-label="Previous photo"
+            className={cn(control, "absolute top-1/2 left-3 -translate-y-1/2")}
+          >
+            <FiChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => goTo(index + 1)}
+            aria-label="Next photo"
+            className={cn(control, "absolute top-1/2 right-3 -translate-y-1/2")}
+          >
+            <FiChevronRight className="h-5 w-5" />
+          </button>
+        </div>
+      )}
+      {count > 1 && (
+        <p
+          aria-live="polite"
+          className="absolute bottom-3 left-3 rounded-full bg-primary-dark/80 px-3 py-1 text-sm text-pure-white tabular-nums"
+        >
+          {index + 1} / {count}
+        </p>
+      )}
+      {onExpand && (
+        <button
+          type="button"
+          onClick={onExpand}
+          aria-label="View photos full screen"
+          title="View full screen"
+          className={cn(control, "absolute right-3 bottom-3")}
+        >
+          <FiMaximize2 className="h-5 w-5" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function PropertyGallery({ name, images }: { name: string; images: Property["images"] }) {
+  const [index, setIndex] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const pageTrack = useRef<HTMLDivElement>(null);
+  const fullTrack = useRef<HTMLDivElement>(null);
+  const count = images?.length ?? 0;
+
+  if (count === 0) return <PropertyPhoto className="aspect-[16/10] rounded-2xl" />;
+
+  return (
+    <section aria-roledescription="carousel" aria-label={`Photos of ${name}`}>
+      <Slider
+        name={name}
+        images={images}
+        track={pageTrack}
+        index={index}
+        onIndex={setIndex}
+        onExpand={() => setFullscreen(true)}
+      />
+
+      {count > 1 && (
+        <ul className="mt-3 flex gap-2 overflow-x-auto p-0.5 pb-1">
           {images.map((image, i) => (
             <li key={image._id} className="flex-shrink-0">
               <button
                 type="button"
-                onClick={() => goTo(i)}
+                onClick={() => scrollToPhoto(pageTrack.current, i)}
                 aria-label={`Show photo ${i + 1}`}
                 aria-current={i === index}
                 className={cn(
@@ -133,12 +156,9 @@ export function PropertyGallery({ name, images }: { name: string; images: Proper
                     : "border-transparent opacity-70 hover:opacity-100",
                 )}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- images come from any host */}
-                <img
-                  src={getImageSrc(image.url)}
-                  alt=""
+                <PropertyPhoto
+                  url={image.url}
                   loading="lazy"
-                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </button>
@@ -146,6 +166,27 @@ export function PropertyGallery({ name, images }: { name: string; images: Proper
           ))}
         </ul>
       )}
+
+      <Dialog
+        open={fullscreen}
+        onOpenChange={(open) => {
+          setFullscreen(open);
+          // Leave the page on the photo last seen full screen
+          if (!open) scrollToPhoto(pageTrack.current, index, true);
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          aria-describedby={undefined}
+          className="block h-dvh w-screen max-w-none gap-0 rounded-none border-0 bg-black p-0 on-dark sm:max-w-none"
+        >
+          <DialogTitle className="sr-only">Photos of {name}</DialogTitle>
+          <Slider name={name} images={images} track={fullTrack} index={index} onIndex={setIndex} />
+          <DialogClose aria-label="Close" className={cn(control, "absolute top-4 right-4")}>
+            <FiX className="h-5 w-5" />
+          </DialogClose>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

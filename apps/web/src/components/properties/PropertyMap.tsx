@@ -39,7 +39,7 @@ const createPopupNode = (property: MapProperty, large: boolean) => {
   address.textContent = property.location?.address || "";
 
   const cityCountry = document.createElement("p");
-  cityCountry.className = "text-xs text-light-gray";
+  cityCountry.className = "text-xs text-medium-gray";
   cityCountry.textContent = [property.location?.city, property.location?.country]
     .filter(Boolean)
     .join(", ");
@@ -65,17 +65,16 @@ const createPropertyMap = (
   container: HTMLElement,
   property: MapProperty,
   [longitude, latitude]: [number, number],
-  {
-    zoom,
-    scrollWheelZoom,
-    large = false,
-  }: { zoom: number; scrollWheelZoom: boolean; large?: boolean },
+  { zoom, large = false }: { zoom: number; large?: boolean },
 ) => {
   const map = L.map(container, {
     center: [latitude, longitude],
     zoom,
     zoomControl: true,
-    scrollWheelZoom,
+    // Inside the page the map must not swallow scrolling: no wheel zoom, and on touch screens
+    // one finger scrolls the page. The full-screen map does both
+    scrollWheelZoom: large,
+    dragging: large || !matchMedia("(pointer: coarse)").matches,
     doubleClickZoom: true,
     touchZoom: true,
   });
@@ -124,14 +123,13 @@ export default function PropertyMap({
 
   useEffect(() => {
     if (!mapEl || !valid) return;
-    return createPropertyMap(mapEl, property, [lng, lat], { zoom: 15, scrollWheelZoom: false });
+    return createPropertyMap(mapEl, property, [lng, lat], { zoom: 15 });
   }, [mapEl, property, valid, lng, lat]);
 
   useEffect(() => {
     if (!fullscreenEl || !valid) return;
     return createPropertyMap(fullscreenEl, property, [lng, lat], {
       zoom: 16,
-      scrollWheelZoom: true,
       large: true,
     });
   }, [fullscreenEl, property, valid, lng, lat]);
@@ -154,7 +152,12 @@ export default function PropertyMap({
 
   return (
     <>
-      <div className={cn("relative overflow-hidden rounded-lg border border-gray-200", className)}>
+      <div
+        className={cn(
+          "relative isolate overflow-hidden rounded-2xl border border-gray-200",
+          className,
+        )}
+      >
         <div ref={setMapEl} className="h-full min-h-64 w-full" />
 
         <div className="absolute top-3 left-15 z-[1000] rounded-lg bg-overlay-white px-3 py-2 shadow-sm backdrop-blur-sm">
@@ -169,7 +172,7 @@ export default function PropertyMap({
           onClick={() => setIsFullscreen(true)}
           aria-label="View map fullscreen"
           title="View fullscreen"
-          className="absolute top-3 right-3 z-[1000] rounded-lg bg-overlay-white p-2 shadow-sm backdrop-blur-sm transition-all duration-200 hover:bg-white hover:shadow-md"
+          className="absolute top-3 right-3 z-[1000] rounded-lg bg-overlay-white p-3 shadow-card transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <FiMaximize2 className="h-4 w-4 text-primary-dark" />
         </button>
@@ -188,7 +191,7 @@ export default function PropertyMap({
             <div className="flex items-center space-x-3">
               <div className="h-3 w-3 rounded-full bg-main-gold" />
               <div>
-                <h4 className="text-sm font-semibold text-primary-dark">{property.name}</h4>
+                <p className="text-sm font-semibold text-primary-dark">{property.name}</p>
                 <p className="text-xs text-medium-gray">{property.location.address}</p>
               </div>
             </div>

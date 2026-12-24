@@ -11,6 +11,7 @@ import { capitalize, formatArea, formatDate, formatPrice } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { BackLink } from "@/components/BackLink";
 import { StatusBadge } from "@/components/StatusBadge";
+import { PropertyDescription } from "@/components/properties/PropertyDescription";
 import { PropertyGallery } from "@/components/properties/PropertyGallery";
 import { PropertyMap } from "@/components/properties/PropertyMapLazy";
 import { SimilarHomes } from "@/components/properties/SimilarHomes";
@@ -138,9 +139,7 @@ export default async function PropertyPage({ params }: Props) {
           {property.description && (
             <section>
               <h2 className={sectionTitle}>Description</h2>
-              <p className="leading-relaxed whitespace-pre-line text-medium-gray">
-                {property.description}
-              </p>
+              <PropertyDescription text={property.description} />
             </section>
           )}
 
