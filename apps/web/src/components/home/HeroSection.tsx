@@ -17,7 +17,7 @@ export function HeroSection({ properties }: { properties: Property[] }) {
   }));
 
   return (
-    <section id="hero" className="-mt-16 w-full animate-fade-in sm:-mt-20">
+    <section id="hero" className="-mt-16 w-full on-dark sm:-mt-20">
       <div
         className={cn(
           "relative h-svh max-h-[520px] min-h-[440px] overflow-hidden bg-footer-dark sm:max-h-[640px] lg:max-h-[800px]",

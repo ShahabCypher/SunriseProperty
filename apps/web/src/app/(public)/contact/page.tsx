@@ -86,14 +86,11 @@ export default async function ContactPage({ searchParams }: Props) {
       : undefined;
 
   return (
-    <div className="min-h-screen animate-fade-in bg-off-white">
-      <div className="relative overflow-hidden bg-primary-dark py-12 text-pure-white sm:py-16">
-        <div className="absolute inset-0 bg-black/10" />
-        <div className="relative z-10 container mx-auto px-4 text-center sm:px-6 lg:px-8">
-          <h1 className="mb-4 font-display text-3xl font-bold sm:mb-6 sm:text-4xl md:text-5xl lg:text-6xl">
-            Get in Touch
-          </h1>
-          <p className="mx-auto max-w-3xl text-base leading-relaxed text-gray-100 sm:text-lg lg:text-xl">
+    <div className="min-h-screen bg-off-white">
+      <div className="bg-primary-dark py-12 text-pure-white sm:py-16">
+        <div className="container mx-auto px-4 text-center sm:px-6 lg:px-8">
+          <h1 className="mb-3 page-title sm:mb-4">Get in Touch</h1>
+          <p className="mx-auto max-w-2xl text-base leading-relaxed text-gray-200 sm:text-lg">
             Connect with our luxury property experts. We&apos;re here to help you find your perfect
             coastal investment.
           </p>
@@ -111,10 +108,7 @@ export default async function ContactPage({ searchParams }: Props) {
 
           <aside className="flex flex-col gap-6">
             {CONTACT_INFO.map(({ Icon, title, links, description }) => (
-              <div
-                key={title}
-                className="rounded-2xl bg-pure-white p-6 shadow-[0_0_10px_rgba(0,0,0,0.1)]"
-              >
+              <div key={title} className="surface p-6">
                 <h2 className="mb-3 flex items-center gap-3 text-lg font-semibold text-primary-dark">
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-main-gold">
                     <Icon className="h-5 w-5 text-primary-dark" aria-hidden="true" />
@@ -140,7 +134,7 @@ export default async function ContactPage({ searchParams }: Props) {
             {/* flex-1 stretches this card to the form's height so the column has no empty tail */}
             <div className="flex flex-1 flex-col rounded-2xl bg-primary-dark p-6 text-pure-white">
               <h2 className="mb-5 font-display text-xl font-bold">What happens next</h2>
-              <ol className="space-y-5">
+              <ol className="mb-5 space-y-5">
                 {NEXT_STEPS.map(({ title, text }, i) => (
                   <li key={title} className="flex gap-4">
                     <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-main-gold text-sm font-semibold text-main-gold">
@@ -164,15 +158,10 @@ export default async function ContactPage({ searchParams }: Props) {
         </div>
 
         <section className="mt-16 sm:mt-20">
-          <h2 className="mb-6 font-display text-2xl font-bold text-primary-dark sm:mb-8 sm:text-3xl lg:text-4xl">
-            Our Offices
-          </h2>
+          <h2 className="mb-6 section-title text-primary-dark sm:mb-8">Our Offices</h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {OFFICES.map((office) => (
-              <div
-                key={office.city}
-                className="rounded-2xl border border-gray-100 bg-pure-white p-6 shadow-[0_0_10px_rgba(0,0,0,0.1)]"
-              >
+              <div key={office.city} className="surface p-6">
                 <h3 className="flex flex-wrap items-center gap-2 text-xl font-semibold text-primary-dark">
                   <FaBuilding className="h-5 w-5 flex-shrink-0 text-main-gold" aria-hidden="true" />
                   {office.city}
@@ -230,23 +219,21 @@ export default async function ContactPage({ searchParams }: Props) {
           </div>
         </section>
 
-        <div className="mt-16 rounded-2xl bg-pure-white p-8 shadow-[0_0_10px_rgba(0,0,0,0.1)] sm:mt-20 sm:p-10 lg:mt-24 lg:p-12">
-          <h2 className="mb-8 text-center font-display text-2xl font-bold text-primary-dark sm:mb-10 sm:text-3xl lg:mb-12 lg:text-4xl">
+        <div className="mt-16 surface p-6 sm:mt-20 sm:p-10">
+          <h2 className="mb-8 text-center section-title text-primary-dark">
             About Sunrise Property
           </h2>
-          <div className="mb-8 grid grid-cols-1 gap-8 text-center sm:mb-10 sm:grid-cols-3 sm:gap-10 lg:mb-12 lg:gap-12">
+          <div className="mb-8 grid grid-cols-1 gap-6 text-center sm:grid-cols-3">
             {ABOUT_STATS.map(({ value, label }) => (
               <div key={label}>
-                <div className="mb-3 text-4xl font-bold text-gold-text sm:mb-4 sm:text-5xl lg:text-6xl">
+                <div className="mb-1 font-display text-3xl font-bold text-gold-text sm:text-4xl">
                   {value}
                 </div>
-                <div className="text-sm font-medium text-medium-gray sm:text-base lg:text-lg">
-                  {label}
-                </div>
+                <div className="text-sm font-medium text-medium-gray sm:text-base">{label}</div>
               </div>
             ))}
           </div>
-          <p className="mx-auto max-w-4xl text-center text-sm leading-relaxed text-medium-gray sm:text-base lg:text-lg">
+          <p className="mx-auto max-w-3xl text-center text-base leading-relaxed text-medium-gray">
             Founded in 2009, Sunrise Property has established itself as the premier luxury real
             estate agency specializing in coastal properties. Our team of expert advisors combines
             deep local knowledge with global reach to deliver exceptional results for our discerning
@@ -256,19 +243,14 @@ export default async function ContactPage({ searchParams }: Props) {
           </p>
         </div>
 
-        <div className="relative mt-16 overflow-hidden rounded-2xl bg-primary-dark p-8 text-center text-pure-white sm:mt-20 sm:p-10 lg:mt-24 lg:p-12">
-          <div className="absolute inset-0 bg-black/10" />
-          <div className="relative z-10">
-            <h2 className="mb-4 font-display text-2xl font-bold sm:mb-6 sm:text-3xl lg:text-4xl">
-              Prefer to Look Around First?
-            </h2>
-            <p className="mx-auto mb-6 max-w-3xl text-base leading-relaxed sm:mb-8 sm:text-lg lg:mb-10 lg:text-xl">
-              Browse the full portfolio, then message us about any listing that catches your eye.
-            </p>
-            <Link href="/properties" className={buttonVariants({ size: "xl" })}>
-              Browse Properties
-            </Link>
-          </div>
+        <div className="mt-16 rounded-2xl bg-primary-dark p-6 text-center text-pure-white on-dark sm:mt-20 sm:p-10">
+          <h2 className="mb-3 section-title sm:mb-4">Prefer to Look Around First?</h2>
+          <p className="mx-auto mb-6 max-w-2xl text-base leading-relaxed text-gray-200 sm:text-lg">
+            Browse the full portfolio, then message us about any listing that catches your eye.
+          </p>
+          <Link href="/properties" className={buttonVariants({ size: "xl" })}>
+            Browse Properties
+          </Link>
         </div>
       </div>
     </div>

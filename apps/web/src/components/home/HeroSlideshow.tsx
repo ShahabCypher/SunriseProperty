@@ -131,7 +131,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                       aria-hidden={scale === 0 || undefined}
                       aria-label={`Show featured property ${i + 1}: ${slide.name}`}
                       aria-current={i === index ? "true" : undefined}
-                      className="flex h-6 w-4 shrink-0 cursor-pointer items-center justify-center focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none"
+                      className="flex h-6 w-4 shrink-0 cursor-pointer items-center justify-center focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                       <span
                         className={cn(

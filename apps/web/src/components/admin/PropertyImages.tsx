@@ -177,7 +177,7 @@ function ImageRow({
         {...attributes}
         {...listeners}
         aria-label={`Reorder image ${number}`}
-        className="-mr-2 flex h-16 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-medium-gray hover:bg-light-section-background hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none active:cursor-grabbing"
+        className="-mr-2 flex h-16 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-medium-gray hover:bg-light-section-background hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:cursor-grabbing"
       >
         <GripVertical className="h-5 w-5" aria-hidden="true" />
       </button>

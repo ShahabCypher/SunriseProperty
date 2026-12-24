@@ -7,7 +7,7 @@ import { cn } from "cn";
 import { getImageSrc } from "@/lib/image";
 
 const arrow =
-  "absolute top-1/2 -translate-y-1/2 rounded-full bg-overlay-white p-2 shadow-md backdrop-blur-sm transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none sm:p-3";
+  "absolute top-1/2 -translate-y-1/2 rounded-full bg-overlay-white p-2 shadow-md backdrop-blur-sm transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-3";
 
 // shown on load and while hovered/focused; fades out 1s after the pointer leaves
 const fade =
@@ -40,7 +40,7 @@ export function PropertyGallery({ name, images }: { name: string; images: Proper
   return (
     <section aria-roledescription="carousel" aria-label={`Photos of ${name}`}>
       <div
-        className="group relative overflow-hidden rounded-2xl bg-light-section-background focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none"
+        className="group relative overflow-hidden rounded-2xl bg-light-section-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         tabIndex={count > 1 ? 0 : undefined}
         onKeyDown={onKeyDown}
       >
@@ -127,7 +127,7 @@ export function PropertyGallery({ name, images }: { name: string; images: Proper
                 aria-label={`Show photo ${i + 1}`}
                 aria-current={i === index}
                 className={cn(
-                  "block h-16 w-24 overflow-hidden rounded-lg border-2 transition-opacity focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none sm:h-20 sm:w-28",
+                  "block h-16 w-24 overflow-hidden rounded-lg border-2 transition-opacity focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-20 sm:w-28",
                   i === index
                     ? "border-main-gold"
                     : "border-transparent opacity-70 hover:opacity-100",

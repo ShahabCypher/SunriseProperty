@@ -21,7 +21,7 @@ export function LocationDialog({ location, onClose }: Props) {
     <Dialog open={!!location} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="block h-full w-full max-w-none gap-0 overflow-hidden rounded-none border-0 p-0 sm:h-[90vh] sm:max-w-4xl sm:rounded-lg"
+        className="block h-full w-full max-w-none gap-0 overflow-hidden rounded-none border-0 p-0 sm:h-[90vh] sm:max-w-4xl sm:rounded-2xl"
       >
         {location && (
           <div className="h-full overflow-y-auto">
@@ -47,7 +47,7 @@ function LocationDetails({ location }: { location: Location }) {
 
   return (
     <>
-      <div className="relative h-48 overflow-hidden bg-primary-dark sm:h-64">
+      <div className="relative h-48 overflow-hidden bg-primary-dark on-dark sm:h-64">
         <Image
           src={location.image}
           alt={location.name}
@@ -59,16 +59,16 @@ function LocationDetails({ location }: { location: Location }) {
         <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
         <DialogClose
           aria-label="Close"
-          className="absolute top-3 right-3 z-30 rounded-full bg-overlay-white p-1 backdrop-blur-sm transition-colors hover:bg-white sm:top-4 sm:right-4 sm:p-2"
+          className="absolute top-3 right-3 z-30 rounded-full bg-overlay-white p-2.5 transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:top-4 sm:right-4"
         >
           <IoMdClose className="h-5 w-5 text-primary-dark sm:h-6 sm:w-6" />
         </DialogClose>
         <div className="absolute bottom-4 left-4 z-30 text-white sm:bottom-6 sm:left-6">
-          <DialogTitle className="mb-1 font-display text-2xl font-bold drop-shadow-lg sm:mb-2 sm:text-3xl lg:text-4xl">
+          <DialogTitle className="mb-1 font-display text-2xl font-bold sm:text-3xl">
             {location.name}
           </DialogTitle>
-          <p className="text-lg text-gray-100 drop-shadow-md sm:text-xl">{location.country}</p>
-          <p className="text-base text-main-gold drop-shadow-md sm:text-lg">{location.tagline}</p>
+          <p className="text-base text-gray-100 sm:text-lg">{location.country}</p>
+          <p className="text-base text-main-gold">{location.tagline}</p>
         </div>
       </div>
 
@@ -91,7 +91,7 @@ function LocationDetails({ location }: { location: Location }) {
 
         {lists.map(({ title, items, Icon }) => (
           <div key={title} className="mb-6 sm:mb-8">
-            <h3 className="mb-3 text-lg font-semibold text-primary-dark sm:mb-4 sm:text-2xl">
+            <h3 className="mb-3 text-lg font-semibold text-primary-dark sm:mb-4 sm:text-xl">
               {title}
             </h3>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
@@ -105,7 +105,7 @@ function LocationDetails({ location }: { location: Location }) {
           </div>
         ))}
 
-        <div className="rounded-lg bg-primary-dark p-4 text-pure-white sm:p-6">
+        <div className="rounded-2xl bg-primary-dark p-4 text-pure-white on-dark sm:p-6">
           <h3 className="mb-2 text-lg font-semibold sm:text-xl">
             Ready to Invest in {location.name}?
           </h3>

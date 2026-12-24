@@ -3,12 +3,12 @@ import { MdOutlineMail, MdOutlineSmartphone } from "react-icons/md";
 import { CiGlobe } from "react-icons/ci";
 import { CITIES, CONTACT, NAV_LINKS } from "@/lib/site";
 
-const headingClass = "text-main-gold text-2xl font-display font-medium";
+const headingClass = "text-main-gold text-xl font-display font-medium";
 const linkClass = "inline-block text-gray-300 transition-colors hover:text-main-gold";
 
 export function Footer() {
   return (
-    <footer className="bg-primary-dark pt-16 pb-10">
+    <footer className="bg-primary-dark pt-16 pb-10 on-dark">
       <div className="container mx-auto grid gap-12 px-6 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
         <div>
           <h2 className={headingClass}>Sunrise Property</h2>
@@ -75,14 +75,14 @@ export function Footer() {
           </ul>
           <Link
             href="/contact"
-            className="mt-6 inline-block rounded-md border-2 border-main-gold px-5 py-2 text-main-gold transition-colors hover:bg-main-gold hover:text-primary-dark"
+            className="mt-6 inline-block rounded-lg border-2 border-main-gold px-5 py-2.5 text-main-gold transition-colors hover:bg-main-gold hover:text-primary-dark"
           >
             Send us a message
           </Link>
         </div>
       </div>
 
-      <p className="container mx-auto mt-12 border-t border-white/10 px-6 pt-6 text-sm text-gray-400 sm:px-8">
+      <p className="container mx-auto mt-12 border-t border-white/10 px-6 pt-6 text-sm text-gray-300 sm:px-8">
         © {new Date().getFullYear()} Sunrise Property. All rights reserved.
       </p>
     </footer>

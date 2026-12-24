@@ -145,7 +145,7 @@ export default async function PropertyPage({ params }: Props) {
         </div>
 
         <aside className="lg:sticky lg:top-28 lg:self-start">
-          <div className="rounded-2xl bg-primary-dark p-6 text-pure-white">
+          <div className="rounded-2xl bg-primary-dark p-6 text-pure-white on-dark">
             <h2 className="mb-2 font-display text-xl font-semibold">
               Interested in this property?
             </h2>

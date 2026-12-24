@@ -143,10 +143,10 @@ export function PropertyForm({ property }: { property?: Property }) {
   const hasErrors = submitCount > 0 && Object.keys(errors).length > 0;
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-pure-white p-6 shadow-md">
+    <div className="surface p-4 sm:p-6">
       <form onSubmit={onSubmit} noValidate className="space-y-8">
         <div className={section}>
-          <h3 className={heading}>Basic Information</h3>
+          <h2 className={heading}>Basic Information</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <FormField id="property-name" label="Property Name *" error={errors.name}>
               <Input
@@ -189,7 +189,7 @@ export function PropertyForm({ property }: { property?: Property }) {
         </div>
 
         <div className={section}>
-          <h3 className={heading}>Price Information</h3>
+          <h2 className={heading}>Price Information</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-[2fr_1fr]">
             <FormField id="property-price" label="Price *" error={errors.price?.amount}>
               <Input
@@ -225,7 +225,7 @@ export function PropertyForm({ property }: { property?: Property }) {
         </div>
 
         <div className={section}>
-          <h3 className={heading}>Location</h3>
+          <h2 className={heading}>Location</h2>
           <FormField id="property-address" label="Address *" error={errors.location?.address}>
             <Input
               id="property-address"
@@ -286,7 +286,7 @@ export function PropertyForm({ property }: { property?: Property }) {
         </div>
 
         <div className={section}>
-          <h3 className={heading}>Property Details</h3>
+          <h2 className={heading}>Property Details</h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
             <FormField id="property-bedrooms" label="Bedrooms" error={errors.details?.bedrooms}>
               <Input
@@ -425,7 +425,7 @@ export function PropertyForm({ property }: { property?: Property }) {
         </div>
 
         <div className={section}>
-          <h3 className={heading}>Images</h3>
+          <h2 className={heading}>Images</h2>
 
           <PropertyImages control={control} />
         </div>

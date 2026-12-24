@@ -98,7 +98,7 @@ function PropertiesSkeleton({ viewMode = "grid" }: { viewMode?: "grid" | "list" 
       ))}
     </div>
   ) : (
-    <div className="space-y-4 rounded-lg border border-gray-200 bg-pure-white p-4 shadow-md">
+    <div className="space-y-4 surface p-4">
       {Array.from({ length: 8 }, (_, i) => (
         <Skeleton key={i} className="h-10" />
       ))}
@@ -247,9 +247,9 @@ function AdminProperties() {
       {isPending ? (
         <PropertiesSkeleton viewMode={viewMode} />
       ) : properties.length === 0 ? (
-        <div className="rounded-lg border border-gray-200 bg-pure-white py-12 text-center shadow-md">
+        <div className="surface py-12 text-center">
           <FiGrid className="mx-auto mb-4 h-16 w-16 text-medium-gray" />
-          <h3 className="mb-2 text-lg font-semibold text-primary-dark">No Properties Found</h3>
+          <h2 className="mb-2 text-lg font-semibold text-primary-dark">No Properties Found</h2>
           <p className="mb-4 text-medium-gray">
             {isFiltered
               ? "Try adjusting your filters to see more results."
@@ -272,12 +272,7 @@ function AdminProperties() {
           ))}
         </div>
       ) : (
-        <div
-          className={cn(
-            "rounded-lg border border-gray-200 bg-pure-white shadow-md",
-            isPlaceholderData && "opacity-60",
-          )}
-        >
+        <div className={cn("surface", isPlaceholderData && "opacity-60")}>
           <Table className="min-w-[860px]">
             <TableHeader>
               <TableRow>

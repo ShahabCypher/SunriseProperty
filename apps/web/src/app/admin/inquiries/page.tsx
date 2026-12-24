@@ -49,10 +49,7 @@ function InquiriesSkeleton() {
         Loading inquiries
       </span>
       {Array.from({ length: 4 }, (_, i) => (
-        <div
-          key={i}
-          className="rounded-lg border border-gray-200 bg-pure-white p-4 shadow-md sm:p-6"
-        >
+        <div key={i} className="surface p-4 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 space-y-2">
               <Skeleton className="h-5 w-1/2" />
@@ -139,7 +136,7 @@ function AdminInquiries() {
       {isPending ? (
         <InquiriesSkeleton />
       ) : inquiries.length === 0 ? (
-        <div className="rounded-lg border border-gray-200 bg-pure-white p-12 text-center shadow-md">
+        <div className="surface p-12 text-center">
           <FiMail className="mx-auto mb-3 h-10 w-10 text-medium-gray" />
           <p className="text-medium-gray">
             {status === "new" ? "No new inquiries. You're all caught up." : "No inquiries yet."}
@@ -150,10 +147,7 @@ function AdminInquiries() {
           {inquiries.map((inq) => (
             <li
               key={inq._id}
-              className={cn(
-                "rounded-lg border bg-pure-white p-4 shadow-md sm:p-6",
-                inq.status === "new" ? "border-main-gold/50" : "border-gray-200",
-              )}
+              className={cn("surface p-4 sm:p-6", inq.status === "new" && "border-main-gold/50")}
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">

@@ -101,9 +101,9 @@ function HeaderView({ search }: { search: string }) {
       className={cn(
         "fixed top-0 right-0 left-0 z-50 w-full transition-all duration-300",
         transparent
-          ? "bg-transparent"
+          ? "bg-transparent on-dark"
           : isScrolled
-            ? "bg-pure-white/95 shadow-lg backdrop-blur-md"
+            ? "bg-pure-white/95 shadow-card backdrop-blur-md"
             : "bg-off-white",
       )}
     >
@@ -114,10 +114,8 @@ function HeaderView({ search }: { search: string }) {
             <Link
               href="/"
               className={cn(
-                "inline-block bg-gradient-to-r bg-clip-text font-display text-xl leading-normal font-extrabold text-transparent sm:text-2xl lg:text-3xl xl:text-4xl",
-                transparent
-                  ? cn("from-main-gold to-light-gold", transparentShadow)
-                  : "from-dark-gold to-gold-text drop-shadow-[0_0_5px_rgba(0,0,0,0.1)]",
+                "inline-block font-display text-xl leading-normal font-extrabold sm:text-2xl lg:text-3xl",
+                transparent ? cn("text-main-gold", transparentShadow) : "text-gold-text",
               )}
             >
               Sunrise Property
@@ -236,7 +234,7 @@ function HeaderView({ search }: { search: string }) {
             </SheetTrigger>
             <SheetContent side="right" showCloseButton={false} className="w-72 bg-off-white">
               <SheetHeader className="flex-row items-center justify-between">
-                <SheetTitle className="bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text font-display text-2xl text-transparent">
+                <SheetTitle className="font-display text-2xl text-gold-text">
                   Sunrise Property
                 </SheetTitle>
                 {/* Optical alignment with Playfair Display's low baseline */}

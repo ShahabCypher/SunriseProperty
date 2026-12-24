@@ -20,13 +20,13 @@ export function Pager({ pagination, onPage, className }: PagerProps) {
   if (totalPages <= 1) return null;
 
   const arrow =
-    "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-secondary-dark transition-colors hover:bg-main-gold/12 hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-main-gold/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30";
+    "inline-flex h-10 w-10 shrink-0 sm:h-9 sm:w-9 items-center justify-center rounded-full text-secondary-dark transition-colors hover:bg-main-gold/12 hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30";
 
   return (
     <nav
       aria-label="Pagination"
       className={cn(
-        "-mx-4 mt-0 flex items-center justify-center gap-1 border-t border-gray-200 px-4 pt-6 sm:mx-0 sm:mt-10 sm:gap-1.5 sm:border-t-0 sm:px-0 sm:pt-0",
+        "-mx-4 mt-0 flex items-center justify-center gap-0.5 border-t border-gray-200 px-4 pt-6 sm:mx-0 sm:mt-10 sm:gap-1.5 sm:border-t-0 sm:px-0 sm:pt-0",
         className,
       )}
     >
@@ -56,7 +56,7 @@ export function Pager({ pagination, onPage, className }: PagerProps) {
             aria-current={item === currentPage ? "page" : undefined}
             aria-label={`Page ${item}`}
             className={cn(
-              "inline-flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full px-2 text-sm tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-main-gold/40 focus-visible:outline-none",
+              "inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-full px-2 text-sm tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-9 sm:min-w-9",
               item === currentPage
                 ? "bg-main-gold font-semibold text-primary-dark"
                 : "font-medium text-medium-gray hover:bg-main-gold/12 hover:text-primary-dark",

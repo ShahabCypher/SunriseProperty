@@ -23,8 +23,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const fieldClass = "h-12 rounded-xl border-2 border-gray-200 px-4 text-base md:text-base";
-
 function Required({ children }: { children: string }) {
   return (
     <>
@@ -80,14 +78,8 @@ export function ContactForm({ subject = "", property }: Props) {
   });
 
   return (
-    <div
-      ref={ref}
-      id="contact-form"
-      className="scroll-mt-24 rounded-2xl bg-pure-white p-6 shadow-[0_0_10px_rgba(0,0,0,0.1)] sm:p-8 lg:p-10"
-    >
-      <h2 className="mb-6 font-display text-2xl font-bold text-primary-dark sm:mb-8 sm:text-3xl lg:text-4xl">
-        Send us a Message
-      </h2>
+    <div ref={ref} id="contact-form" className="scroll-mt-24 surface p-6 sm:p-8 lg:p-10">
+      <h2 className="mb-6 section-title text-primary-dark sm:mb-8">Send us a Message</h2>
 
       {linkedProperty && (
         <p className="mb-4 text-sm text-medium-gray sm:text-base">
@@ -108,7 +100,6 @@ export function ContactForm({ subject = "", property }: Props) {
               autoComplete="name"
               placeholder="Your full name"
               aria-invalid={!!errors.name}
-              className={fieldClass}
               {...register("name")}
             />
           </FormField>
@@ -120,7 +111,6 @@ export function ContactForm({ subject = "", property }: Props) {
               autoComplete="email"
               placeholder="your.email@example.com"
               aria-invalid={!!errors.email}
-              className={fieldClass}
               {...register("email")}
             />
           </FormField>
@@ -134,7 +124,6 @@ export function ContactForm({ subject = "", property }: Props) {
               autoComplete="tel"
               placeholder="+1 (555) 123-4567"
               aria-invalid={!!errors.phone}
-              className={fieldClass}
               {...register("phone")}
             />
           </FormField>
@@ -148,10 +137,7 @@ export function ContactForm({ subject = "", property }: Props) {
               name="propertyInterest"
               render={({ field }) => (
                 <Select value={(field.value as string) ?? ""} onValueChange={field.onChange}>
-                  <SelectTrigger
-                    id="contact-propertyInterest"
-                    className={`${fieldClass} h-12! w-full`}
-                  >
+                  <SelectTrigger id="contact-propertyInterest" className="w-full">
                     <SelectValue placeholder="Select property type" />
                   </SelectTrigger>
                   <SelectContent>
@@ -173,7 +159,6 @@ export function ContactForm({ subject = "", property }: Props) {
             aria-required="true"
             placeholder="How can we help you?"
             aria-invalid={!!errors.subject}
-            className={fieldClass}
             {...register("subject")}
           />
         </FormField>
@@ -185,7 +170,7 @@ export function ContactForm({ subject = "", property }: Props) {
             rows={5}
             placeholder="Tell us about your property requirements..."
             aria-invalid={!!errors.message}
-            className="min-h-32 rounded-xl border-2 border-gray-200 px-4 py-3 text-base md:text-base"
+            className="min-h-32"
             {...register("message")}
           />
         </FormField>

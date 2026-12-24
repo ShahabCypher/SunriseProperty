@@ -42,10 +42,10 @@ export function PropertySpecs({ property }: { property: Property }) {
 
 const cardSurface = (flushOnMobile: boolean) =>
   cn(
-    "group focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none",
+    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
     flushOnMobile
-      ? "bg-transparent transition-colors hover:bg-light-section-background/60 sm:rounded-2xl sm:border sm:border-black/8 sm:bg-pure-white sm:shadow-[0_2px_12px_rgba(0,0,0,0.06)] sm:transition-all sm:duration-300 sm:ease-out sm:hover:bg-pure-white sm:hover:shadow-[0_12px_28px_rgba(0,0,0,0.12)] sm:focus-visible:ring-offset-2"
-      : "rounded-2xl border border-black/8 bg-pure-white shadow-[0_2px_12px_rgba(0,0,0,0.06)] transition-all duration-300 ease-out hover:shadow-[0_12px_28px_rgba(0,0,0,0.12)] focus-visible:ring-offset-2",
+      ? "bg-transparent transition-colors hover:bg-light-section-background/60 sm:surface sm:transition-shadow sm:duration-200 sm:hover:bg-pure-white sm:hover:shadow-card-hover sm:focus-visible:ring-offset-2"
+      : "surface transition-shadow duration-200 hover:shadow-card-hover focus-visible:ring-offset-2",
   );
 
 function Photo({ property }: { property: Property }) {
@@ -57,7 +57,7 @@ function Photo({ property }: { property: Property }) {
       alt=""
       loading="lazy"
       decoding="async"
-      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+      className="h-full w-full object-cover"
     />
   ) : (
     <div className="flex h-full w-full items-center justify-center bg-light-section-background">
@@ -87,7 +87,6 @@ export function PropertyCard({ property, viewMode = "grid", flushOnMobile = fals
         "flex overflow-hidden",
         isList ? "flex-col sm:flex-row" : "h-full flex-col",
         cardSurface(flushOnMobile),
-        !isList && (flushOnMobile ? "sm:hover:-translate-y-1" : "hover:-translate-y-1"),
       )}
     >
       <div

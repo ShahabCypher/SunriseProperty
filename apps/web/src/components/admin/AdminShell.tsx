@@ -47,7 +47,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 className={cn(
                   "flex items-center rounded-lg px-4 py-3 font-medium transition-all duration-200",
                   isActive
-                    ? "bg-main-gold text-primary-dark shadow-md"
+                    ? "bg-main-gold text-primary-dark"
                     : "text-medium-gray hover:bg-light-section-background hover:text-primary-dark",
                 )}
               >

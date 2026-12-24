@@ -13,7 +13,7 @@
   --color-primary-dark: #2c3e50; /* Primary Dark Text - Main headings, hero titles */
   --color-secondary-dark: #34495e; /* Secondary Dark - Subheadings, important text */
   --color-medium-gray: #5d6d7e; /* Medium Gray Text - Navigation links, labels */
-  --color-light-gray: #7f8c8d; /* Light Gray Text - Descriptions, subtitles*/
+  --color-light-gray: #667380; /* Light Gray Text - Placeholders, hints (4.8:1 on white) */
   --color-footer-dark: #1a252f; /* Footer Dark - Footer background gradient */
 
   /* Clean Background Colors */
@@ -52,57 +52,26 @@
   --color-subtle-shadow: rgba(0, 0, 0, 0.1); /* Subtle Shadow - Box shadows, depth effects */
   --color-card-shadow: rgba(0, 0, 0, 0.08); /* Card Shadow - Box shadows, depth effects */
 
-  --animate-fade-in: fadeIn 0.5s ease-in-out;
-  --animate-slide-up: slideUp 0.5s ease-out;
-  --animate-slide-down: slideDown 0.3s ease-out;
-
-  @keyframes fadeIn {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-  @keyframes slideUp {
-    0% {
-      transform: translateY(20px);
-      opacity: 0;
-    }
-    100% {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-  @keyframes slideDown {
-    0% {
-      transform: translateY(-10px);
-      opacity: 0;
-    }
-    100% {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 16px rgb(16 24 40 / 0.06);
+  --shadow-card-hover: 0 2px 4px rgb(16 24 40 / 0.06), 0 12px 28px rgb(16 24 40 / 0.12);
 }
 
-/* Add scrollbar styling for better mobile experience */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* The one card look, shared by the site and the admin panel */
+@utility surface {
+  @apply rounded-2xl border border-gray-200 bg-pure-white shadow-card;
 }
 
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
+/* One heading size for page titles and one for the sections below them */
+@utility page-title {
+  @apply font-display text-3xl font-bold sm:text-4xl lg:text-5xl;
+}
+@utility section-title {
+  @apply font-display text-2xl font-bold sm:text-3xl lg:text-4xl;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #d4af37;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #b8860b;
+/* Navy and photo backgrounds: focus rings turn light gold so they stay visible */
+@utility on-dark {
+  --ring: var(--color-main-gold);
 }
 
 /* Map styling */
@@ -205,13 +174,13 @@
   --destructive: #dc2626;
   --border: #e5e7eb;
   --input: #d1d5db;
-  --ring: #d4af37;
+  --ring: #8b6914; /* Readable gold; dark sections switch it to main gold with on-dark */
   line-height: 1.5;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   html {
     scroll-behavior: smooth;

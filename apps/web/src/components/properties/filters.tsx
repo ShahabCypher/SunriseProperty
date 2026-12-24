@@ -53,7 +53,7 @@ export function FilterBar({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-2 md:h-12 md:gap-0 md:rounded-full md:border md:border-gray-200 md:bg-pure-white md:px-1.5 md:shadow-xs md:transition-colors md:focus-within:border-main-gold/70 md:focus-within:ring-2 md:focus-within:ring-main-gold/25">
+    <div className="flex items-center gap-2 md:h-12 md:gap-0 md:rounded-full md:border md:border-gray-200 md:bg-pure-white md:px-1.5 md:shadow-xs md:transition-colors md:has-[input:focus]:border-ring md:has-[input:focus]:ring-1 md:has-[input:focus]:ring-ring">
       <div className="relative min-w-0 flex-1">
         <FiSearch
           aria-hidden="true"
@@ -65,7 +65,7 @@ export function FilterBar({
           aria-label="Search properties"
           value={search}
           onChange={(e) => onSearch(e.target.value)}
-          className="h-11 w-full rounded-full border border-gray-200 bg-pure-white pr-4 pl-10 text-sm text-primary-dark shadow-xs placeholder:text-light-gray focus:border-main-gold focus:ring-2 focus:ring-main-gold/30 focus:outline-none md:h-9 md:rounded-none md:border-0 md:bg-transparent md:shadow-none md:focus:ring-0"
+          className="h-11 w-full rounded-full border border-gray-200 bg-pure-white pr-4 pl-10 text-sm text-primary-dark shadow-xs placeholder:text-light-gray focus:border-ring focus:ring-1 focus:ring-ring focus:outline-none md:h-9 md:rounded-none md:border-0 md:bg-transparent md:shadow-none md:focus:ring-0"
         />
       </div>
       {children}
@@ -86,7 +86,7 @@ export function FilterSelects({ filters }: { filters: Filter[] }) {
         <SelectTrigger
           aria-label={filter.label}
           className={cn(
-            "h-9 w-auto shrink-0 gap-1.5 rounded-full border-0 bg-transparent px-3.5 text-sm font-medium text-secondary-dark shadow-none hover:bg-light-section-background hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-main-gold/40",
+            "h-9 w-auto shrink-0 gap-1.5 rounded-full border-0 bg-transparent px-3.5 text-sm font-medium text-secondary-dark shadow-none hover:bg-light-section-background hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-ring",
             isActive(filter) && activePillClass,
           )}
         >
@@ -130,7 +130,7 @@ export function FilterSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger
         className={cn(
-          "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-main-gold/40 focus-visible:outline-none md:hidden",
+          "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:hidden",
           invalid
             ? "border-destructive/60 bg-destructive/5 text-destructive"
             : activeCount > 0
@@ -168,7 +168,7 @@ export function FilterSheet({
                     aria-pressed={filter.value === value}
                     onClick={() => filter.onChange(value)}
                     className={cn(
-                      "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
+                      "rounded-full border px-4 py-2.5 text-sm font-medium transition-colors",
                       filter.value === value
                         ? "border-main-gold bg-main-gold/15 text-primary-dark"
                         : "border-gray-200 text-secondary-dark hover:border-gray-300",
@@ -213,7 +213,7 @@ export function FilterChips({ chips }: { chips: Chip[] }) {
           key={label}
           type="button"
           onClick={onRemove}
-          className="inline-flex items-center gap-1 rounded-full bg-main-gold/12 px-2.5 py-1 text-xs font-medium text-primary-dark hover:bg-main-gold/20"
+          className="inline-flex items-center gap-1 rounded-full bg-main-gold/12 px-3 py-2 text-xs font-medium text-primary-dark hover:bg-main-gold/20"
         >
           <span>{label}</span>
           <FiX className="h-3 w-3 opacity-70" aria-hidden="true" />
@@ -229,7 +229,7 @@ export function ClearFiltersButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="shrink-0 font-medium text-gold-text underline underline-offset-2 hover:text-primary-dark"
+      className="shrink-0 py-2 font-medium text-gold-text underline underline-offset-2 hover:text-primary-dark"
     >
       Clear
     </button>
@@ -256,7 +256,7 @@ export function SortSelect({
       <SelectTrigger
         aria-label="Sort by"
         size="sm"
-        className="h-8 gap-1 rounded-full border-0 bg-transparent px-2 text-sm font-medium text-secondary-dark shadow-none hover:bg-gray-100/80 hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-main-gold/40"
+        className="gap-1 rounded-full border-0 bg-transparent px-2 text-sm font-medium text-secondary-dark shadow-none hover:bg-gray-100/80 hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-ring"
       >
         <SelectValue />
       </SelectTrigger>
@@ -304,13 +304,13 @@ export function LayoutToggle({
           aria-label={label}
           aria-pressed={viewMode === mode}
           className={cn(
-            "rounded-full p-1.5 transition-colors",
+            "rounded-full p-2.5 transition-colors sm:p-2",
             viewMode === mode
               ? "bg-main-gold text-primary-dark"
               : "text-medium-gray hover:text-primary-dark",
           )}
         >
-          <Icon className="h-3.5 w-3.5" />
+          <Icon className="h-4 w-4" />
         </button>
       ))}
     </div>

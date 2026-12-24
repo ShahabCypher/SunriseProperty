@@ -3,8 +3,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-pure-white p-6 shadow-md">
-      <h3 className="mb-4 text-lg font-semibold text-primary-dark">{title}</h3>
+    <div className="surface p-4 sm:p-6">
+      <h2 className="mb-4 text-lg font-semibold text-primary-dark">{title}</h2>
       {children}
     </div>
   );

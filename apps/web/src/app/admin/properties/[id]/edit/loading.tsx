@@ -5,7 +5,7 @@ function Field({ label, tall = false }: { label: string; tall?: boolean }) {
   return (
     <div className="space-y-[11px]">
       <p className="text-sm font-medium text-secondary-dark">{label}</p>
-      <Skeleton className={tall ? "h-24" : "h-9"} />
+      <Skeleton className={tall ? "h-24" : "h-11 md:h-10"} />
     </div>
   );
 }
@@ -13,7 +13,7 @@ function Field({ label, tall = false }: { label: string; tall?: boolean }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-primary-dark">{title}</h3>
+      <h2 className="text-lg font-semibold text-primary-dark">{title}</h2>
       {children}
     </div>
   );
@@ -28,7 +28,7 @@ export default function PropertyEditLoading() {
       </span>
       <PageHeading title="Edit Property" subtitle="Update property information" />
 
-      <div className="space-y-8 rounded-lg border border-gray-200 bg-pure-white p-6 shadow-md">
+      <div className="space-y-8 surface p-4 sm:p-6">
         <Section title="Basic Information">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Property Name *" />

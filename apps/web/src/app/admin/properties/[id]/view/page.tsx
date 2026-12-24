@@ -15,7 +15,7 @@ import { StatusBadge } from "@/components/admin/StatusBadge";
 import { PropertyMap } from "@/components/properties/PropertyMapLazy";
 import PropertyViewLoading from "./loading";
 
-const card = "bg-pure-white rounded-lg shadow-md border border-gray-200 p-6";
+const card = "surface p-4 sm:p-6";
 const title = "text-lg font-semibold text-primary-dark mb-4";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -60,7 +60,7 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
         <div className="space-y-6 lg:col-span-2">
           {property.images?.length > 0 && (
             <div className={card}>
-              <h3 className={title}>Images</h3>
+              <h2 className={title}>Images</h2>
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
                 {property.images.map((image, index) => (
                   <div key={image._id} className="relative">
@@ -82,22 +82,22 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
           )}
 
           <div className={card}>
-            <h3 className={title}>Description</h3>
+            <h2 className={title}>Description</h2>
             <p className="leading-relaxed text-medium-gray">{property.description}</p>
           </div>
 
           {location?.coordinates?.coordinates && (
             <div className={card}>
-              <h3 className={`${title} flex items-center`}>
+              <h2 className={`${title} flex items-center`}>
                 <FiMapPin className="mr-2 h-5 w-5" /> Map
-              </h3>
+              </h2>
               <PropertyMap property={property} className="h-56 sm:h-72 md:h-80" />
             </div>
           )}
 
           {property.features?.length > 0 && (
             <div className={card}>
-              <h3 className={title}>Features</h3>
+              <h2 className={title}>Features</h2>
               <div className="flex flex-wrap gap-2">
                 {property.features.map((feature) => (
                   <span
@@ -115,7 +115,7 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
         <div className="space-y-6">
           <div className={card}>
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-primary-dark">Property Info</h3>
+              <h2 className="text-lg font-semibold text-primary-dark">Property Info</h2>
               <div className="flex gap-2">
                 <StatusBadge status={property.status} />
                 {property.isFeatured && (
@@ -146,10 +146,10 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
           </div>
 
           <div className={card}>
-            <h3 className={`${title} flex items-center`}>
+            <h2 className={`${title} flex items-center`}>
               <FiMapPin className="mr-2 h-5 w-5" />
               Location
-            </h3>
+            </h2>
             <div className="space-y-2">
               <p className="text-primary-dark">{location.address}</p>
               <p className="text-medium-gray">
@@ -159,7 +159,7 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
           </div>
 
           <div className={card}>
-            <h3 className={title}>Details</h3>
+            <h2 className={title}>Details</h2>
             <div className="space-y-3">
               <Row label="Bedrooms">{details?.bedrooms || 0}</Row>
               <Row label="Bathrooms">{details?.bathrooms || 0}</Row>
@@ -171,7 +171,7 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
           </div>
 
           <div className={card}>
-            <h3 className={title}>Timeline</h3>
+            <h2 className={title}>Timeline</h2>
             <div className="space-y-3">
               <Row label="Listed">{formatDate(property.listedAt)}</Row>
               <Row label="Created">{formatDate(property.createdAt)}</Row>

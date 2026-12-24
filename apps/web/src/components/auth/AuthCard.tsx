@@ -26,10 +26,10 @@ export function AuthCard({ type, from }: Props) {
   const otherHref = `/auth/${isSignin ? "signup" : "signin"}${from ? `?from=${encodeURIComponent(from)}` : ""}`;
 
   return (
-    <div className="flex min-h-[calc(100svh-5rem)] items-center justify-center bg-gradient-to-br from-off-white to-light-blue-tint px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <div className="w-full max-w-md animate-fade-in rounded-2xl border border-white/50 bg-pure-white p-6 shadow-2xl sm:p-8 lg:p-10">
+    <div className="flex min-h-[calc(100svh-5rem)] items-center justify-center bg-light-section-background px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="w-full max-w-md surface p-6 sm:p-8 lg:p-10">
         <div className="mb-6 text-center sm:mb-8">
-          <h1 className="font-display text-2xl font-bold text-primary-dark sm:text-3xl lg:text-4xl">
+          <h1 className="section-title text-primary-dark">
             {isSignin ? "Welcome Back" : "Join Us"}
           </h1>
           <p className="mt-2 text-sm text-medium-gray sm:mt-3 sm:text-base">
@@ -46,10 +46,10 @@ export function AuthCard({ type, from }: Props) {
             {Array.from({ length: isSignin ? 2 : 3 }, (_, i) => (
               <div key={i} className="space-y-3">
                 <Skeleton className="h-5 w-24" />
-                <Skeleton className="h-9" />
+                <Skeleton className="h-11 md:h-10" />
               </div>
             ))}
-            <Skeleton className="h-11" />
+            <Skeleton className="h-12" />
           </div>
         ) : isSignin ? (
           <SigninForm />

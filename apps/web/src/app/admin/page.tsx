@@ -17,7 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-const panel = "bg-pure-white rounded-xl shadow-md border border-gray-200 p-4 sm:p-6";
+const panel = "surface p-4 sm:p-6";
 const RECENT = { limit: 5, status: "all", sortBy: "createdAt", sortOrder: "desc" };
 
 // A count on the dashboard; with href it opens the property list filtered to match
@@ -54,7 +54,7 @@ function StatCard({
   return href ? (
     <Link
       href={href}
-      className="block rounded-xl transition-shadow hover:shadow-lg focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none"
+      className="block rounded-2xl transition-shadow hover:shadow-card-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       {body}
     </Link>
@@ -84,7 +84,7 @@ export default function AdminDashboard() {
       {newInquiries > 0 && (
         <Link
           href="/admin/inquiries"
-          className="flex items-center justify-between gap-3 rounded-xl border border-main-gold/40 bg-main-gold/10 p-4 text-primary-dark transition-colors hover:bg-main-gold/20"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-main-gold/40 bg-main-gold/10 p-4 text-primary-dark transition-colors hover:bg-main-gold/20"
         >
           <span className="flex items-center gap-3 font-medium">
             <FiMail className="h-5 w-5 text-dark-gold" />
@@ -118,9 +118,9 @@ export default function AdminDashboard() {
 
       <div className="grid grid-cols-1 gap-6 sm:gap-8 xl:grid-cols-2">
         <div className={panel}>
-          <h3 className="mb-4 text-lg font-semibold text-primary-dark sm:mb-6 sm:text-xl">
+          <h2 className="mb-4 text-lg font-semibold text-primary-dark sm:mb-6 sm:text-xl">
             Property Types
-          </h3>
+          </h2>
           <div className="space-y-3 sm:space-y-4">
             {stats.isPending
               ? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-5 w-full" />)
@@ -137,9 +137,9 @@ export default function AdminDashboard() {
         </div>
 
         <div className={panel}>
-          <h3 className="mb-4 text-lg font-semibold text-primary-dark sm:mb-6 sm:text-xl">
+          <h2 className="mb-4 text-lg font-semibold text-primary-dark sm:mb-6 sm:text-xl">
             Quick Stats
-          </h3>
+          </h2>
           <div className="space-y-3 text-sm sm:space-y-4 sm:text-base">
             <div className="flex items-center justify-between">
               <span className="text-medium-gray">Average Price</span>
@@ -166,9 +166,9 @@ export default function AdminDashboard() {
       </div>
 
       <div className={panel}>
-        <h3 className="mb-4 text-lg font-semibold text-primary-dark sm:mb-6 sm:text-xl">
+        <h2 className="mb-4 text-lg font-semibold text-primary-dark sm:mb-6 sm:text-xl">
           Recent Properties
-        </h3>
+        </h2>
         <Table className="min-w-[640px]">
           <TableHeader>
             <TableRow>

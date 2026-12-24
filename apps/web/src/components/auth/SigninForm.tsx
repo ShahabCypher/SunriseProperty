@@ -66,7 +66,7 @@ export function SigninForm() {
         </Link>
       </p>
 
-      <Button type="submit" disabled={isSubmitting} className="h-11 w-full text-base">
+      <Button type="submit" disabled={isSubmitting} size="xl" className="w-full">
         {isSubmitting ? "Signing In..." : "Sign In"}
       </Button>
     </form>

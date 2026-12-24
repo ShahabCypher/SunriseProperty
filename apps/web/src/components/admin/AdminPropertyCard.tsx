@@ -10,7 +10,7 @@ export function AdminPropertyCard({ property }: { property: Property }) {
   const image = primaryImage(property);
 
   return (
-    <div className="overflow-hidden bg-pure-white sm:rounded-lg sm:border sm:border-gray-200 sm:shadow-md sm:transition-shadow sm:duration-200 sm:hover:shadow-lg">
+    <div className="overflow-hidden bg-pure-white sm:surface sm:transition-shadow sm:duration-200 sm:hover:shadow-card-hover">
       <div className="relative">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element -- images come from any host
@@ -61,7 +61,7 @@ export function AdminPropertyCard({ property }: { property: Property }) {
 
 export function AdminPropertyCardSkeleton() {
   return (
-    <div className="overflow-hidden bg-pure-white sm:rounded-lg sm:border sm:border-gray-200 sm:shadow-md">
+    <div className="overflow-hidden bg-pure-white sm:surface">
       <Skeleton className="aspect-[16/10] w-full rounded-none sm:aspect-auto sm:h-48" />
       <div className="p-4">
         <Skeleton className="mb-3 h-6 w-3/4" />

@@ -59,20 +59,18 @@ const WHY_US = [
 
 export default function LocationsPage() {
   return (
-    <div className="min-h-screen animate-fade-in bg-off-white">
-      <div className="bg-primary-dark py-12 text-pure-white sm:py-16 lg:py-20">
-        <div className="container mx-auto px-4 text-center sm:px-6">
-          <h1 className="mb-3 font-display text-3xl font-bold sm:mb-4 sm:text-4xl lg:text-5xl">
-            Premium Coastal Destinations
-          </h1>
-          <p className="mx-auto mb-6 max-w-3xl px-4 text-lg text-gray-100 sm:mb-8 sm:text-xl">
+    <div className="min-h-screen bg-off-white">
+      <div className="bg-primary-dark py-12 text-pure-white sm:py-16">
+        <div className="container mx-auto px-4 text-center sm:px-6 lg:px-8">
+          <h1 className="mb-3 page-title sm:mb-4">Premium Coastal Destinations</h1>
+          <p className="mx-auto mb-6 max-w-2xl text-base leading-relaxed text-gray-200 sm:text-lg">
             Discover why these three coastal cities represent the pinnacle of luxury real estate
             investment opportunities
           </p>
           <div className="flex flex-col items-center justify-center space-y-4 text-sm sm:flex-row sm:space-y-0 sm:space-x-8 sm:text-base">
             {HERO_BADGES.map(({ Icon, label }) => (
               <div key={label} className="flex items-center">
-                <Icon className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
+                <Icon className="mr-2 h-4 w-4 text-main-gold sm:h-5 sm:w-5" aria-hidden="true" />
                 <span>{label}</span>
               </div>
             ))}
@@ -80,18 +78,16 @@ export default function LocationsPage() {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-12 sm:px-6 sm:py-16">
+      <div className="container mx-auto px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="mb-12 text-center sm:mb-16">
-          <h2 className="mb-4 font-display text-3xl font-bold text-primary-dark sm:mb-6 sm:text-4xl">
-            Why Coastal Properties?
-          </h2>
+          <h2 className="mb-8 section-title text-primary-dark">Why Coastal Properties?</h2>
           <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 sm:gap-8 md:grid-cols-3">
             {WHY_COASTAL.map(({ Icon, title, text }) => (
               <div key={title} className="text-center">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-main-gold sm:mb-4 sm:h-16 sm:w-16">
-                  <Icon className="h-6 w-6 text-primary-dark sm:h-8 sm:w-8" />
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-main-gold/15">
+                  <Icon className="h-6 w-6 text-gold-text" aria-hidden="true" />
                 </div>
-                <h3 className="mb-2 text-lg font-semibold text-primary-dark sm:text-xl">{title}</h3>
+                <h3 className="mb-2 text-lg font-semibold text-primary-dark">{title}</h3>
                 <p className="text-sm text-medium-gray sm:text-base">{text}</p>
               </div>
             ))}
@@ -99,51 +95,42 @@ export default function LocationsPage() {
         </div>
 
         <div className="mb-12 sm:mb-16">
-          <h2 className="mb-8 text-center font-display text-3xl font-bold text-primary-dark sm:mb-12 sm:text-4xl">
+          <h2 className="mb-8 text-center section-title text-primary-dark">
             Our Premium Locations
           </h2>
           <LocationsGrid />
         </div>
 
-        <div className="mb-12 rounded-xl bg-pure-white p-6 shadow-[0_0_15px_rgba(0,0,0,0.1)] sm:mb-16 sm:p-8">
-          <h2 className="mb-6 text-center font-display text-2xl font-bold text-primary-dark sm:mb-8 sm:text-3xl">
+        <div className="mb-12 surface p-6 sm:mb-16 sm:p-10">
+          <h2 className="mx-auto mb-8 max-w-3xl text-center section-title text-balance text-primary-dark">
             Why Choose Sunrise Property for Coastal Investments?
           </h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {WHY_US.map(({ Icon, title, text }) => (
               <div key={title} className="text-center">
-                <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-main-gold sm:h-12 sm:w-12">
-                  <Icon className="h-5 w-5 text-primary-dark sm:h-6 sm:w-6" />
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-main-gold/15">
+                  <Icon className="h-6 w-6 text-gold-text" aria-hidden="true" />
                 </div>
-                <h3 className="mb-2 text-sm font-semibold text-primary-dark sm:text-base">
-                  {title}
-                </h3>
-                <p className="text-xs text-medium-gray sm:text-sm">{text}</p>
+                <h3 className="mb-2 text-base font-semibold text-primary-dark">{title}</h3>
+                <p className="text-sm text-medium-gray">{text}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="text-center">
-          <div className="rounded-xl bg-primary-dark p-6 text-pure-white sm:p-8">
-            <h2 className="mb-3 font-display text-2xl font-bold sm:mb-4 sm:text-3xl">
-              Ready to Invest in Paradise?
-            </h2>
-            <p className="mx-auto mb-4 max-w-2xl px-4 text-lg sm:mb-6 sm:text-xl">
-              Contact our coastal property specialists today to explore exclusive opportunities in
-              these premium destinations.
-            </p>
-            <div className="mx-auto flex max-w-lg flex-col justify-center gap-3 sm:flex-row sm:gap-4">
-              <Link href="/properties" className={buttonVariants({ size: "xl" })}>
-                Browse All Properties
-              </Link>
-              <Link
-                href="/contact"
-                className={buttonVariants({ variant: "secondary", size: "xl" })}
-              >
-                Schedule Consultation
-              </Link>
-            </div>
+        <div className="rounded-2xl bg-primary-dark p-6 text-center text-pure-white on-dark sm:p-10">
+          <h2 className="mb-3 section-title sm:mb-4">Ready to Invest in Paradise?</h2>
+          <p className="mx-auto mb-6 max-w-2xl text-base leading-relaxed text-gray-200 sm:text-lg">
+            Contact our coastal property specialists today to explore exclusive opportunities in
+            these premium destinations.
+          </p>
+          <div className="mx-auto flex max-w-lg flex-col justify-center gap-3 sm:flex-row sm:gap-4">
+            <Link href="/properties" className={buttonVariants({ size: "xl" })}>
+              Browse All Properties
+            </Link>
+            <Link href="/contact" className={buttonVariants({ variant: "secondary", size: "xl" })}>
+              Schedule Consultation
+            </Link>
           </div>
         </div>
       </div>

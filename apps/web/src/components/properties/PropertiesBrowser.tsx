@@ -29,6 +29,7 @@ import {
 } from "./filters";
 import { PAGE_SIZE, SORT_DEFAULTS } from "./query";
 import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { rememberListQuery } from "@/components/BackLink";
 import { Pager } from "@/components/Pager";
 
@@ -56,9 +57,6 @@ const priceRangeLabel = (min: string, max: string) => {
   return "";
 };
 
-const priceInputClass =
-  "h-10 w-full rounded-lg border border-gray-200 bg-pure-white pr-3 pl-7 text-sm text-primary-dark placeholder:text-light-gray focus:border-main-gold focus:ring-2 focus:ring-main-gold/30 focus:outline-none";
-
 const SORT_OPTIONS = [
   { value: "createdAt-desc", label: "Newest First" },
   { value: "createdAt-asc", label: "Oldest First" },
@@ -83,16 +81,15 @@ function PriceFields({ minPrice, maxPrice, priceError, onChange }: PriceFieldsPr
         >
           $
         </span>
-        <input
+        <Input
           type="text"
           inputMode="numeric"
           placeholder="Min"
           aria-label="Minimum price"
-          aria-invalid={false}
           aria-describedby={priceError ? "price-error" : undefined}
           value={withCommas(minPrice)}
           onChange={(e) => onChange("minPrice", digitsOnly(e.target.value))}
-          className={priceInputClass}
+          className="pl-7"
         />
       </div>
       <div className="relative">
@@ -102,7 +99,7 @@ function PriceFields({ minPrice, maxPrice, priceError, onChange }: PriceFieldsPr
         >
           $
         </span>
-        <input
+        <Input
           type="text"
           inputMode="numeric"
           placeholder="Max"
@@ -111,7 +108,7 @@ function PriceFields({ minPrice, maxPrice, priceError, onChange }: PriceFieldsPr
           aria-describedby={priceError ? "price-error" : undefined}
           value={withCommas(maxPrice)}
           onChange={(e) => onChange("maxPrice", digitsOnly(e.target.value))}
-          className={cn(priceInputClass, !!priceError && "border-destructive")}
+          className="pl-7"
         />
       </div>
     </div>
@@ -272,7 +269,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
     <div className="min-h-screen bg-off-white">
       <h1 className="sr-only">Properties</h1>
 
-      <div className="container mx-auto px-4 pt-6 pb-10 sm:px-6 sm:pt-8 sm:pb-12">
+      <div className="container mx-auto px-4 pt-6 pb-10 sm:px-6 sm:pt-8 sm:pb-12 lg:px-8">
         <form onSubmit={submitTyped} role="search" className="mb-5 sm:mb-6">
           <FilterBar search={typed.search} onSearch={(search) => setTyped({ ...typed, search })}>
             <FilterSheet
@@ -313,7 +310,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
                 aria-expanded={priceOpen}
                 aria-controls="price-popover"
                 className={cn(
-                  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-main-gold/40 focus-visible:outline-none",
+                  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                   priceError
                     ? "bg-destructive/10 text-destructive"
                     : draftPriceLabel
