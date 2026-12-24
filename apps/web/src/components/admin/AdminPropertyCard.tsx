@@ -2,6 +2,7 @@ import { FiHome, FiMapPin, FiStar } from "react-icons/fi";
 import type { Property } from "@sunrise/shared";
 import { getImageSrc } from "@/lib/image";
 import { formatPrice, primaryImage } from "@/lib/format";
+import { PropertySpecs } from "@/components/properties/PropertyCard";
 import { PropertyActions } from "./PropertyActions";
 
 export function AdminPropertyCard({ property }: { property: Property }) {
@@ -45,12 +46,8 @@ export function AdminPropertyCard({ property }: { property: Property }) {
           <span className="text-sm text-medium-gray capitalize">{property.propertyType}</span>
         </div>
 
-        <div className="mb-4 grid grid-cols-3 gap-2 text-xs text-medium-gray">
-          <span>{property.details?.bedrooms || 0} beds</span>
-          <span>{property.details?.bathrooms || 0} baths</span>
-          <span>
-            {property.details?.area?.value || 0} {property.details?.area?.unit}
-          </span>
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-medium text-secondary-dark">
+          <PropertySpecs property={property} />
         </div>
 
         <div className="border-t border-gray-200 pt-3">

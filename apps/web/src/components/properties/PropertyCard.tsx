@@ -31,6 +31,15 @@ const specs = ({ details }: Property) =>
       : null,
   ].filter((spec) => spec !== null);
 
+export function PropertySpecs({ property }: { property: Property }) {
+  return specs(property).map(({ Icon, text }) => (
+    <span key={text} className="flex items-center gap-1 whitespace-nowrap xl:gap-1.5">
+      <Icon className="h-3.5 w-3.5 shrink-0 text-main-gold" aria-hidden="true" />
+      {text}
+    </span>
+  ));
+}
+
 const cardSurface = (flushOnMobile: boolean) =>
   cn(
     "group focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none",
@@ -70,7 +79,6 @@ export function PropertyCard({ property, viewMode = "grid", flushOnMobile = fals
   const isList = viewMode === "list";
   const href = `/properties/${property._id}`;
   const location = [property.location?.city, property.location?.country].filter(Boolean).join(", ");
-  const listingSpecs = specs(property);
 
   return (
     <Link
@@ -146,7 +154,7 @@ export function PropertyCard({ property, viewMode = "grid", flushOnMobile = fals
           </p>
         )}
 
-        {listingSpecs.length > 0 && (
+        {specs(property).length > 0 && (
           <div className="mt-auto pt-3.5 md:pt-4">
             <div
               className={cn(
@@ -154,12 +162,7 @@ export function PropertyCard({ property, viewMode = "grid", flushOnMobile = fals
                 isList && "sm:gap-x-4 sm:text-[13px]",
               )}
             >
-              {listingSpecs.map(({ Icon, text }) => (
-                <span key={text} className="flex items-center gap-1 whitespace-nowrap xl:gap-1.5">
-                  <Icon className="h-3.5 w-3.5 shrink-0 text-main-gold" aria-hidden="true" />
-                  {text}
-                </span>
-              ))}
+              <PropertySpecs property={property} />
             </div>
           </div>
         )}
