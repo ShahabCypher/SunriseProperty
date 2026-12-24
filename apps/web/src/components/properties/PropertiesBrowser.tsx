@@ -4,7 +4,17 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { FiChevronDown, FiGrid, FiHome, FiList, FiSearch, FiSliders, FiX } from "react-icons/fi";
+import {
+  FiChevronDown,
+  FiChevronLeft,
+  FiChevronRight,
+  FiGrid,
+  FiHome,
+  FiList,
+  FiSearch,
+  FiSliders,
+  FiX,
+} from "react-icons/fi";
 import { PROPERTY_TYPES } from "@sunrise/shared";
 import { cn } from "cn";
 import { capitalize } from "@/lib/format";
@@ -673,53 +683,70 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
 
 type PagerProps = { pagination: PropertyList["pagination"]; onPage: (page: number) => void };
 
+function pageItems(current: number, total: number): (number | "...")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  if (current <= 3) return [1, 2, 3, 4, "...", total];
+  if (current >= total - 2) return [1, "...", total - 3, total - 2, total - 1, total];
+  return [1, "...", current - 1, current, current + 1, "...", total];
+}
+
 function Pager({ pagination, onPage }: PagerProps) {
   const { currentPage, totalPages, hasPrevPage, hasNextPage } = pagination;
   if (totalPages <= 1) return null;
 
-  const maxVisible = 5;
-  const start = Math.max(
-    1,
-    Math.min(currentPage - Math.floor(maxVisible / 2), totalPages - maxVisible + 1),
-  );
-  const pages = Array.from(
-    { length: Math.min(totalPages, start + maxVisible - 1) - start + 1 },
-    (_, i) => start + i,
-  );
-  const plain =
-    "px-3 sm:px-4 py-2 bg-pure-white text-medium-gray rounded-lg hover:bg-light-section-background text-sm sm:text-base";
+  const arrow =
+    "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-secondary-dark transition-colors hover:bg-main-gold/12 hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-main-gold/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30";
 
   return (
     <nav
       aria-label="Pagination"
-      className="mt-6 flex flex-wrap items-center justify-center gap-1 px-4 sm:mt-8 sm:gap-2"
+      className="mt-8 flex items-center justify-center gap-1 sm:mt-10 sm:gap-1.5"
     >
-      {hasPrevPage && (
-        <button type="button" onClick={() => onPage(currentPage - 1)} className={plain}>
-          Previous
-        </button>
+      <button
+        type="button"
+        onClick={() => onPage(currentPage - 1)}
+        disabled={!hasPrevPage}
+        aria-label="Previous page"
+        className={arrow}
+      >
+        <FiChevronLeft className="h-4 w-4" aria-hidden="true" />
+      </button>
+      {pageItems(currentPage, totalPages).map((item, idx) =>
+        item === "..." ? (
+          <span
+            key={`gap-${idx}`}
+            aria-hidden="true"
+            className="inline-flex h-9 w-5 items-center justify-center text-sm text-light-gray select-none"
+          >
+            …
+          </span>
+        ) : (
+          <button
+            key={item}
+            type="button"
+            onClick={() => onPage(item)}
+            aria-current={item === currentPage ? "page" : undefined}
+            aria-label={`Page ${item}`}
+            className={cn(
+              "inline-flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full px-2 text-sm tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-main-gold/40 focus-visible:outline-none",
+              item === currentPage
+                ? "bg-main-gold font-semibold text-primary-dark"
+                : "font-medium text-medium-gray hover:bg-main-gold/12 hover:text-primary-dark",
+            )}
+          >
+            {item}
+          </button>
+        ),
       )}
-      {pages.map((page) => (
-        <button
-          key={page}
-          type="button"
-          onClick={() => onPage(page)}
-          aria-current={page === currentPage ? "page" : undefined}
-          aria-label={`Page ${page}`}
-          className={
-            page === currentPage
-              ? cn(plain, "bg-main-gold text-primary-dark hover:bg-main-gold")
-              : plain
-          }
-        >
-          {page}
-        </button>
-      ))}
-      {hasNextPage && (
-        <button type="button" onClick={() => onPage(currentPage + 1)} className={plain}>
-          Next
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => onPage(currentPage + 1)}
+        disabled={!hasNextPage}
+        aria-label="Next page"
+        className={arrow}
+      >
+        <FiChevronRight className="h-4 w-4" aria-hidden="true" />
+      </button>
     </nav>
   );
 }
