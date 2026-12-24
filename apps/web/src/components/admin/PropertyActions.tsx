@@ -30,17 +30,20 @@ export function PropertyActions({
   const updateStatus = useUpdatePropertyStatus();
   const toggleFeatured = useToggleFeatured();
   const busy = updateStatus.isPending || toggleFeatured.isPending;
+  // Show the new value while it saves; a failed save falls back to the old one
+  const status = updateStatus.isPending ? updateStatus.variables.status : property.status;
+  const isFeatured = toggleFeatured.isPending ? !property.isFeatured : property.isFeatured;
 
   return (
     <div className="flex items-center justify-between gap-2">
       <Select
-        value={property.status}
+        value={status}
         disabled={busy}
-        onValueChange={(status) =>
-          updateStatus.mutate({ id: property._id, status: status as PropertyStatus })
+        onValueChange={(next) =>
+          updateStatus.mutate({ id: property._id, status: next as PropertyStatus })
         }
       >
-        <SelectTrigger size="sm" aria-label="Status" className="w-32 text-xs">
+        <SelectTrigger size="sm" aria-label="Status" className="w-32 text-xs disabled:opacity-100">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -58,12 +61,12 @@ export function PropertyActions({
             type="button"
             onClick={() => toggleFeatured.mutate(property._id)}
             disabled={busy}
-            title={property.isFeatured ? "Remove from featured" : "Mark as featured"}
-            aria-label={property.isFeatured ? "Remove from featured" : "Mark as featured"}
-            aria-pressed={property.isFeatured}
+            title={isFeatured ? "Remove from featured" : "Mark as featured"}
+            aria-label={isFeatured ? "Remove from featured" : "Mark as featured"}
+            aria-pressed={isFeatured}
             className={cn(
               iconButton,
-              property.isFeatured
+              isFeatured
                 ? "bg-main-gold text-primary-dark"
                 : "bg-gray-100 text-medium-gray hover:bg-gray-200",
             )}

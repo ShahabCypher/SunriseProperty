@@ -113,7 +113,8 @@ function AdminProperties() {
     propertyType: filters.propertyType === "all" ? undefined : filters.propertyType,
     isFeatured: filters.isFeatured === "all" ? undefined : filters.isFeatured,
   };
-  const { data, isPending, isFetching, error } = useAdminProperties(params);
+  // Placeholder data means the filters or page changed; background refreshes stay silent
+  const { data, isPending, isPlaceholderData, error } = useAdminProperties(params);
   const properties = data?.properties ?? [];
   const pagination = data?.pagination;
 
@@ -196,7 +197,7 @@ function AdminProperties() {
           <div className="flex min-w-0 items-center gap-3">
             <p className="truncate text-medium-gray" aria-live="polite">
               {isPending ? "Loading..." : countLabel(count)}
-              {isFetching && !isPending && <span className="ml-2 italic">Updating…</span>}
+              {isPlaceholderData && <span className="ml-2 italic">Updating…</span>}
             </p>
             {isFiltered && <ClearFiltersButton onClick={resetFilters} />}
           </div>
@@ -242,7 +243,7 @@ function AdminProperties() {
         <div
           className={cn(
             "-mx-4 grid grid-cols-1 divide-y divide-gray-200 sm:mx-0 sm:gap-6 sm:divide-y-0 md:grid-cols-2 lg:grid-cols-3",
-            isFetching && "opacity-60",
+            isPlaceholderData && "opacity-60",
           )}
         >
           {properties.map((property) => (
@@ -253,7 +254,7 @@ function AdminProperties() {
         <div
           className={cn(
             "rounded-lg border border-gray-200 bg-pure-white shadow-md",
-            isFetching && "opacity-60",
+            isPlaceholderData && "opacity-60",
           )}
         >
           <Table className="min-w-[860px]">

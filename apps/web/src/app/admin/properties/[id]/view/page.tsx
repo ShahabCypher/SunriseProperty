@@ -8,12 +8,12 @@ import { formatDate, formatPrice } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { getImageSrc } from "@/lib/image";
 import { useProperty } from "@/queries/properties";
-import { AdminLoadingState } from "@/components/admin/AdminLoadingState";
 import { PropertyActions } from "@/components/admin/PropertyActions";
 import { PageHeading } from "@/components/admin/PageHeading";
 import { PropertyNotFound } from "@/components/admin/PropertyNotFound";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { PropertyMap } from "@/components/properties/PropertyMapLazy";
+import PropertyViewLoading from "./loading";
 
 const card = "bg-pure-white rounded-lg shadow-md border border-gray-200 p-6";
 const title = "text-lg font-semibold text-primary-dark mb-4";
@@ -32,7 +32,7 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
   const router = useRouter();
   const { data: property, isPending, error, refetch } = useProperty(id);
 
-  if (isPending) return <AdminLoadingState message="Loading property..." />;
+  if (isPending) return <PropertyViewLoading />;
   if (!property) return <PropertyNotFound error={error} retry={() => refetch()} />;
 
   const { details, location } = property;
