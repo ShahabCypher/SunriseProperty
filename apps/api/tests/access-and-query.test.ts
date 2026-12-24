@@ -5,7 +5,11 @@ import mongoose from "mongoose";
 import app from "../src/app.ts";
 import User from "../src/modules/users/users.model.ts";
 import Property from "../src/modules/properties/property.model.ts";
-import { createProperty, getAllProperties } from "../src/modules/properties/property.service.ts";
+import {
+  createProperty,
+  getAllProperties,
+  getPropertyById,
+} from "../src/modules/properties/property.service.ts";
 import { validatePropertyQuery, validateUserRegistration } from "../src/middleware/validation.ts";
 import { listen, runMiddlewares } from "./helpers.ts";
 
@@ -82,6 +86,42 @@ describe("Access control & query fixes", () => {
     assert.ok(geo?.$geoWithin, "expected $geoWithin");
     assert.equal(geo.$near, undefined);
     assert.deepEqual(geo.$geoWithin.$centerSphere[0], [-80.19, 25.76]);
+  });
+
+  it("keeps drafts away from visitors but not from staff", async () => {
+    const draft = { _id: new mongoose.Types.ObjectId(), status: "off-market" };
+    mock.method(Property, "findOne", () => chainable(draft));
+    await assert.rejects(getPropertyById(draft._id, { hideDrafts: true }), { statusCode: 404 });
+    assert.equal(await getPropertyById(draft._id), draft);
+
+    let role = "user";
+    mock.method(User, "findById", async () => ({ _id: draft._id, role, isActive: true }));
+    mock.method(Property, "find", () => chainable([]));
+    mock.method(Property, "countDocuments", async () => 0);
+    const headers = {
+      Authorization: `Bearer ${jwt.sign({ userId: draft._id }, process.env.JWT_SECRET!)}`,
+    };
+    const expired = {
+      Authorization: `Bearer ${jwt.sign({ userId: draft._id }, process.env.JWT_SECRET!, { expiresIn: -1 })}`,
+    };
+
+    const srv = listen(app);
+    const status = async (path: string, init?: RequestInit) =>
+      (await fetch(`${srv.base}/api/properties${path}`, init)).status;
+    try {
+      assert.equal(await status(""), 200);
+      for (const path of ["?status=all", "?status=off-market", "/status/off-market"]) {
+        assert.equal(await status(path), 401, path);
+        assert.equal(await status(path, { headers }), 403, path);
+      }
+      // An expired staff session has to refresh, not get a list with the drafts missing
+      assert.equal(await status("?status=all", { headers: expired }), 401);
+      assert.equal(await status(`/${draft._id}`, { headers: expired }), 401);
+      role = "agent";
+      assert.equal(await status("?status=all", { headers }), 200);
+    } finally {
+      srv.close();
+    }
   });
 
   it("accepts sorting by name", async () => {

@@ -20,6 +20,7 @@ export const getAllProperties = asyncHandler(async (req, res) => {
 export const getPropertyById = asyncHandler(async (req, res) => {
   const property = await propertyService.getPropertyById(req.params.id, {
     countView: true,
+    hideDrafts: req.user?.role !== "admin" && req.user?.role !== "agent",
     viewer: req.user,
   });
 

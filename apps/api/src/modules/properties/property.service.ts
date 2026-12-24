@@ -268,7 +268,11 @@ export const getAllProperties = async (queryParams: PropertyQuery) => {
 // Get property by ID; countView skips admins and the owner so staff browsing doesn't inflate views
 export const getPropertyById = async (
   propertyId: Id,
-  { countView = false, viewer = null }: { countView?: boolean; viewer?: UserDocument | null } = {},
+  {
+    countView = false,
+    hideDrafts = false,
+    viewer = null,
+  }: { countView?: boolean; hideDrafts?: boolean; viewer?: UserDocument | null } = {},
 ) => {
   try {
     const property = await Property.findOne({
@@ -278,7 +282,7 @@ export const getPropertyById = async (
       .populate("owner", "name email role")
       .populate("agent", "name email role");
 
-    if (!property) {
+    if (!property || (hideDrafts && property.status === "off-market")) {
       throw new AppError("Property not found", 404);
     }
 
@@ -613,6 +617,7 @@ export const getNearbyProperties = async (
         },
       },
       isActive: true,
+      status: { $ne: "off-market" },
     })
       .populate("owner", "name email")
       .populate("agent", "name email")

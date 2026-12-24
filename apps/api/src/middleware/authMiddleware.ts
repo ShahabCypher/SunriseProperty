@@ -74,23 +74,16 @@ export const authorize = (...roles: UserRole[]): RequestHandler => {
   };
 };
 
-// Optional authentication - doesn't fail if no token
-export const optionalAuth: RequestHandler = async (req, res, next) => {
-  try {
-    const authHeader = req.headers.authorization;
-    const token = authHeader && authHeader.split(" ")[1];
+// Sign-in is optional, but a token that is sent must be valid: an expired one gets a 401, so the
+// client refreshes it instead of being answered as a visitor
+export const optionalAuth: RequestHandler = (req, res, next) =>
+  req.headers.authorization ? authenticateToken(req, res, next) : next();
 
-    if (token) {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET!) as TokenPayload;
-      const user = await User.findById(decoded.userId);
-      if (user && user.isActive) {
-        req.user = user;
-      }
-    }
-
-    next();
-  } catch {
-    // Don't fail on optional auth
-    next();
-  }
+// Off-market listings are drafts, so only staff may ask for a list that includes them
+export const staffOnlyDrafts: RequestHandler = (req, res, next) => {
+  const status = String(req.params.status ?? req.query.status);
+  if (status !== "all" && status !== "off-market") return next();
+  return authenticateToken(req, res, (error) =>
+    error ? next(error) : authorize("admin", "agent")(req, res, next),
+  );
 };

@@ -1,6 +1,11 @@
 import express from "express";
 import * as propertyController from "./property.controller.ts";
-import { authenticateToken, authorize, optionalAuth } from "../../middleware/authMiddleware.ts";
+import {
+  authenticateToken,
+  authorize,
+  optionalAuth,
+  staffOnlyDrafts,
+} from "../../middleware/authMiddleware.ts";
 import { limiter } from "../../middleware/security.ts";
 import {
   validatePropertyCreation,
@@ -18,15 +23,31 @@ const router = express.Router();
 router.use(limiter);
 
 // Public routes (no authentication required)
-router.get("/", validatePropertyQuery, propertyController.getAllProperties);
-router.get("/search", validatePropertyQuery, propertyController.searchProperties);
-router.get("/featured", validatePropertyQuery, propertyController.getFeaturedProperties);
+router.get("/", validatePropertyQuery, staffOnlyDrafts, propertyController.getAllProperties);
+router.get("/search", validatePropertyQuery, staffOnlyDrafts, propertyController.searchProperties);
+router.get(
+  "/featured",
+  validatePropertyQuery,
+  staffOnlyDrafts,
+  propertyController.getFeaturedProperties,
+);
 router.get("/nearby", validatePropertyQuery, propertyController.getNearbyProperties);
-router.get("/type/:type", validatePropertyQuery, propertyController.getPropertiesByType);
-router.get("/status/:status", validatePropertyQuery, propertyController.getPropertiesByStatus);
+router.get(
+  "/type/:type",
+  validatePropertyQuery,
+  staffOnlyDrafts,
+  propertyController.getPropertiesByType,
+);
+router.get(
+  "/status/:status",
+  validatePropertyQuery,
+  staffOnlyDrafts,
+  propertyController.getPropertiesByStatus,
+);
 router.get(
   "/location/:country/:city",
   validatePropertyQuery,
+  staffOnlyDrafts,
   propertyController.getPropertiesByLocation,
 );
 router.get("/:id", validateObjectId("id"), optionalAuth, propertyController.getPropertyById);
