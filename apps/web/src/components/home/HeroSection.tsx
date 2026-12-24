@@ -20,7 +20,7 @@ export function HeroSection({ properties }: { properties: Property[] }) {
     <section id="hero" className="-mt-16 w-full animate-fade-in sm:-mt-20">
       <div
         className={cn(
-          "relative min-h-screen overflow-hidden bg-footer-dark",
+          "relative h-svh max-h-[520px] min-h-[440px] overflow-hidden bg-footer-dark sm:max-h-[640px] lg:max-h-[800px]",
           slides.length === 0 && "bg-[url('/images/hero-bg.webp')] bg-cover bg-center",
         )}
       >
