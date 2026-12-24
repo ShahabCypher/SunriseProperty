@@ -93,9 +93,15 @@ export function PropertyForm({ property }: { property?: Property }) {
     };
   }, [unsaved]);
 
-  // Back to the list with its filters, like the arrow in PageHeading
-  const leave = () =>
-    router.push(`/admin/properties${sessionStorage.getItem("admin-properties-list") ?? ""}`);
+  // Back to where Edit was clicked: the view page marks its link, anything else is the list with its filters
+  const leave = () => {
+    const fromView = new URLSearchParams(window.location.search).get("from") === "view";
+    router.push(
+      property && fromView
+        ? `/admin/properties/${property._id}/view`
+        : `/admin/properties${sessionStorage.getItem("admin-properties-list") ?? ""}`,
+    );
+  };
 
   const onEnter = (action: () => void) => (e: KeyboardEvent) => {
     if (e.key === "Enter") {

@@ -56,7 +56,7 @@ export default function AdminPropertyView({ params }: { params: Promise<{ id: st
             </Link>
           )}
           {canEditProperty(user, property) && (
-            <Link href={`/admin/properties/${id}/edit`} className={buttonVariants()}>
+            <Link href={`/admin/properties/${id}/edit?from=view`} className={buttonVariants()}>
               <FiEdit />
               Edit Property
             </Link>
