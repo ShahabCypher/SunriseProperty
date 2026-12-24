@@ -21,7 +21,7 @@ export function LocationDialog({ location, onClose }: Props) {
     <Dialog open={!!location} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="block h-full w-full max-w-none gap-0 overflow-y-auto rounded-none p-0 sm:h-[90vh] sm:max-w-4xl sm:rounded-lg"
+        className="block h-full w-full max-w-none gap-0 overflow-y-auto rounded-none border-0 p-0 sm:h-[90vh] sm:max-w-4xl sm:rounded-lg"
       >
         {location && <LocationDetails location={location} />}
       </DialogContent>
