@@ -64,7 +64,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                 <p className="text-xs font-semibold tracking-[0.2em] text-main-gold uppercase sm:text-sm">
                   Featured Property
                 </p>
-                <h2 className="font-display text-2xl leading-tight font-bold text-pure-white text-shadow-[0_2px_3px_rgb(0_0_0/0.95),0_4px_10px_rgb(0_0_0/0.7)] sm:text-4xl lg:text-5xl">
+                <h2 className="font-display text-xl leading-tight font-bold text-pure-white text-shadow-[0_2px_3px_rgb(0_0_0/0.95),0_4px_10px_rgb(0_0_0/0.7)] sm:text-3xl lg:text-4xl">
                   {slide.name}
                 </h2>
                 {slide.location && (
