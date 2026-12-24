@@ -1,4 +1,5 @@
 import type { AreaUnit, Currency, Property, PropertyStatus, PropertyType } from "@sunrise/shared";
+import { capitalize } from "../../lib/format.ts";
 
 // Inputs hold strings; the payload the API validates is built from them in toPayload
 export type PropertyFormValues = {
@@ -19,6 +20,14 @@ export type PropertyFormValues = {
   isFeatured: boolean;
 };
 
+// "2500000" reads as "2,500,000"; anything that isn't a number is left for the schema to flag
+export const withCommas = (value: string) => {
+  const amount = num(value);
+  return amount === undefined || Number.isNaN(amount)
+    ? value
+    : amount.toLocaleString("en-US", { maximumFractionDigits: 20 });
+};
+
 const str = (n: number | undefined | null) => (n === undefined || n === null ? "" : String(n));
 
 export const toFormValues = (property?: Property): PropertyFormValues => {
@@ -28,7 +37,10 @@ export const toFormValues = (property?: Property): PropertyFormValues => {
     description: property?.description ?? "",
     propertyType: property?.propertyType ?? "house",
     status: property?.status ?? "available",
-    price: { amount: str(property?.price?.amount), currency: property?.price?.currency ?? "USD" },
+    price: {
+      amount: withCommas(str(property?.price?.amount)),
+      currency: property?.price?.currency ?? "USD",
+    },
     location: {
       address: property?.location?.address ?? "",
       city: property?.location?.city ?? "",
@@ -55,7 +67,10 @@ export const toFormValues = (property?: Property): PropertyFormValues => {
 };
 
 // Blank bedrooms and bathrooms count as 0; blank required numbers stay undefined so the schema flags them
-const num = (value: string) => (value.trim() === "" ? undefined : Number(value));
+function num(value: string) {
+  const digits = value.replaceAll(",", "").trim();
+  return digits === "" ? undefined : Number(digits);
+}
 
 export const toPayload = (values: PropertyFormValues, includeFeatured: boolean) => ({
   name: values.name,
@@ -94,4 +109,41 @@ export const formPath = (path: readonly PropertyKey[]) => {
   if (/^features\.\d+$/.test(joined)) return `${joined}.value`;
   if (/^imageUrls\.\d+$/.test(joined)) return `${joined}.url`;
   return joined;
+};
+
+const FIELD_LABELS: Record<string, string> = {
+  name: "Property name",
+  description: "Description",
+  "price.amount": "Price",
+  "location.address": "Address",
+  "location.city": "City",
+  "location.country": "Country",
+  "location.latitude": "Latitude",
+  "location.longitude": "Longitude",
+  "details.bedrooms": "Bedrooms",
+  "details.bathrooms": "Bathrooms",
+  "details.area.value": "Area",
+  "details.buildYear": "Build year",
+};
+
+const fieldLabel = (path: string) => {
+  const image = /^imageUrls\.(\d+)/.exec(path);
+  if (image) return `Image ${Number(image[1]) + 1}`;
+  return FIELD_LABELS[path] ?? capitalize(path.split(".")[0]);
+};
+
+// The nested errors as a flat list, in the order the fields appear on the page
+export const invalidFields = (errors: object, prefix = ""): { path: string; label: string }[] =>
+  Object.entries(errors)
+    .flatMap(([key, error]) => {
+      if (!error) return [];
+      const path = prefix + key;
+      if (typeof error.message === "string") return [{ path, label: fieldLabel(path) }];
+      return invalidFields(error, `${path}.`);
+    })
+    .toSorted((a, b) => fieldOrder(a.path) - fieldOrder(b.path));
+
+const fieldOrder = (path: string) => {
+  const index = Object.keys(FIELD_LABELS).indexOf(path);
+  return index === -1 ? Infinity : index;
 };

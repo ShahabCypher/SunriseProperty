@@ -174,7 +174,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main id="main" tabIndex={-1} className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
+        <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip p-4 sm:p-6 lg:p-8">
           {/* Until the session is confirmed, queries stay idle and each page shows its own skeleton */}
           <IsRestoringProvider value={!initialized || !allowed}>{children}</IsRestoringProvider>
         </main>

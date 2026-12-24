@@ -12,6 +12,8 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
         className,
       )}
+      // Scrolling the page with the cursor over a focused number field would change the number
+      onWheel={type === "number" ? (event) => event.currentTarget.blur() : undefined}
       {...props}
     />
   );

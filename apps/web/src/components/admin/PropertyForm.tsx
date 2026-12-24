@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   Controller,
@@ -8,6 +8,7 @@ import {
   useForm,
   useWatch,
   type FieldErrors,
+  type FieldPath,
   type Resolver,
 } from "react-hook-form";
 import { toNestErrors } from "@hookform/resolvers";
@@ -30,7 +31,6 @@ import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { PropertyMap } from "@/components/properties/PropertyMapLazy";
 import {
   Select,
   SelectContent,
@@ -38,7 +38,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formPath, toFormValues, toPayload, type PropertyFormValues } from "./property-form";
+import {
+  formPath,
+  invalidFields,
+  toFormValues,
+  toPayload,
+  withCommas,
+  type PropertyFormValues,
+} from "./property-form";
+import { LocationPicker } from "./LocationPickerLazy";
 import { PropertyImages } from "./PropertyImages";
 
 // Validates the exact payload the API will receive with the API's own schema, then points each issue at its input
@@ -64,6 +72,8 @@ export function PropertyForm({ property }: { property?: Property }) {
     register,
     control,
     handleSubmit,
+    setFocus,
+    setValue,
     formState: { errors, isSubmitting, submitCount, isDirty },
   } = useForm<PropertyFormValues>({ resolver, defaultValues: toFormValues(property) });
   const features = useFieldArray({ control, name: "features" });
@@ -128,7 +138,7 @@ export function PropertyForm({ property }: { property?: Property }) {
     control,
     name: ["location.latitude", "location.longitude"],
   });
-  // Shows where the typed coordinates point, so a swapped latitude/longitude is caught before saving
+  // The map follows typed coordinates, so a swapped latitude/longitude is caught before saving
   const lat = Number(latitude);
   const lng = Number(longitude);
   const hasCoords =
@@ -136,22 +146,27 @@ export function PropertyForm({ property }: { property?: Property }) {
     longitude.trim() !== "" &&
     Math.abs(lat) <= 90 &&
     Math.abs(lng) <= 180;
-  const mapPreview = useMemo(
-    () =>
-      hasCoords
-        ? ({
-            name: "This property",
-            location: { coordinates: { type: "Point", coordinates: [lng, lat] } },
-          } as Pick<Property, "name" | "location">)
-        : null,
-    [hasCoords, lat, lng],
-  );
+  const pickLocation = (pickedLat: number, pickedLng: number) => {
+    const options = { shouldDirty: true, shouldValidate: submitCount > 0 };
+    // Six decimals is about 10 cm
+    setValue("location.latitude", String(Number(pickedLat.toFixed(6))), options);
+    setValue("location.longitude", String(Number(pickedLng.toFixed(6))), options);
+  };
   const featureError = errors.features?.find?.((f) => f?.value)?.value;
-  const hasErrors = submitCount > 0 && Object.keys(errors).length > 0;
+  const invalid = submitCount > 0 ? invalidFields(errors) : [];
+  const focusField = (path: string) => {
+    // Features are added through one box, which isn't a form field itself
+    if (path.startsWith("features")) document.getElementById("property-feature")?.focus();
+    else setFocus(path as FieldPath<PropertyFormValues>);
+  };
 
   return (
     <div className="surface p-4 sm:p-6">
-      <form onSubmit={submitAs("available")} noValidate className="space-y-8">
+      <form
+        onSubmit={submitAs("available")}
+        noValidate
+        className="space-y-8 [&_input]:scroll-my-32 [&_textarea]:scroll-my-32"
+      >
         <div className={section}>
           <h2 className={heading}>Basic Information</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -190,6 +205,7 @@ export function PropertyForm({ property }: { property?: Property }) {
               rows={4}
               placeholder="Describe the property..."
               aria-invalid={!!errors.description}
+              className="max-h-96 min-h-32"
               {...register("description")}
             />
           </FormField>
@@ -201,11 +217,13 @@ export function PropertyForm({ property }: { property?: Property }) {
             <FormField id="property-price" label="Price *" error={errors.price?.amount}>
               <Input
                 id="property-price"
-                type="number"
-                min="0"
-                placeholder="Enter price"
+                inputMode="decimal"
+                placeholder="e.g. 2,500,000"
                 aria-invalid={!!errors.price?.amount}
-                {...register("price.amount")}
+                {...register("price.amount", {
+                  onBlur: (e) =>
+                    setValue("price.amount", withCommas(e.target.value), { shouldDirty: true }),
+                })}
               />
             </FormField>
             <FormField id="property-currency" label="Currency">
@@ -285,16 +303,15 @@ export function PropertyForm({ property }: { property?: Property }) {
               />
             </FormField>
           </div>
-          <p className="text-xs text-light-gray">
-            Tip: right-click the spot in Google Maps and click the numbers to copy them (latitude
-            first).
+          <LocationPicker position={hasCoords ? [lat, lng] : null} onPick={pickLocation} />
+          <p className="text-sm text-medium-gray">
+            Click the map to place the pin, or drag it. You can also type the coordinates.
           </p>
-          {mapPreview && <PropertyMap property={mapPreview} className="h-56 sm:h-64" />}
         </div>
 
         <div className={section}>
           <h2 className={heading}>Property Details</h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <FormField id="property-bedrooms" label="Bedrooms" error={errors.details?.bedrooms}>
               <Input
                 id="property-bedrooms"
@@ -338,7 +355,7 @@ export function PropertyForm({ property }: { property?: Property }) {
                     <SelectContent>
                       {AREA_UNITS.map((item) => (
                         <SelectItem key={item} value={item}>
-                          {item === "sqm" ? "Square meters (m²)" : "Square feet (sq ft)"}
+                          {item === "sqm" ? "Square meters" : "Square feet"}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -447,32 +464,43 @@ export function PropertyForm({ property }: { property?: Property }) {
           <PropertyImages control={control} />
         </div>
 
-        {hasErrors && (
-          <div
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600"
-          >
-            Please fix the highlighted fields.
-          </div>
-        )}
-
-        <div className="flex justify-end gap-4 border-t border-gray-200 pt-6">
-          <Button type="button" variant="outline" onClick={() => confirmLeave(leave)}>
-            Cancel
-          </Button>
-          {!property && (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSubmitting}
-              onClick={submitAs("off-market")}
+        <div className="sticky bottom-0 z-10 -mx-4 -mb-4 rounded-b-2xl border-t border-gray-200 bg-pure-white p-4 sm:-mx-6 sm:-mb-6 sm:px-6">
+          {invalid.length > 0 && (
+            <div
+              role="alert"
+              className="mb-3 flex max-h-24 flex-wrap items-center gap-x-3 gap-y-1 overflow-y-auto text-sm text-red-700"
             >
-              Save as draft
-            </Button>
+              <span className="font-medium">To save, fix:</span>
+              {invalid.map(({ path, label }) => (
+                <button
+                  key={path}
+                  type="button"
+                  onClick={() => focusField(path)}
+                  className="py-1 underline underline-offset-4 hover:text-red-900"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           )}
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : property ? "Save changes" : "Publish"}
-          </Button>
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button type="button" variant="outline" onClick={() => confirmLeave(leave)}>
+              Cancel
+            </Button>
+            {!property && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSubmitting}
+                onClick={submitAs("off-market")}
+              >
+                Save as draft
+              </Button>
+            )}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Saving..." : property ? "Save changes" : "Publish"}
+            </Button>
+          </div>
         </div>
       </form>
     </div>

@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { propertyCreateSchema } from "@sunrise/shared";
-import { formPath, toFormValues, toPayload } from "./property-form.ts";
+import { formPath, invalidFields, toFormValues, toPayload, withCommas } from "./property-form.ts";
 
 const filled = () => ({
   ...toFormValues(),
   name: "Ocean Villa",
   description: "A villa right on the beach.",
-  price: { amount: "2500000", currency: "USD" as const },
+  price: { amount: "2,500,000", currency: "USD" as const },
   location: {
     address: "1 Beach Rd",
     city: "Miami",
@@ -27,6 +27,7 @@ const filled = () => ({
 test("a filled form becomes a payload the API schema accepts", () => {
   const payload = toPayload(filled(), false);
   assert.deepEqual(payload.location.coordinates.coordinates, [-80.19, 25.76]);
+  assert.equal(payload.price.amount, 2500000);
   assert.equal(payload.details.bedrooms, 0);
   assert.deepEqual(payload.features, ["Pool"]);
   assert.equal("isFeatured" in payload, false);
@@ -52,6 +53,30 @@ test("schema issues land on the form fields that caused them", () => {
     ["imageUrls.1.url"],
   );
   assert.equal(formPath(["location", "coordinates", "coordinates", 0]), "location.longitude");
+});
+
+test("prices read with commas, and typos are left alone to be flagged", () => {
+  assert.equal(withCommas("2500000"), "2,500,000");
+  assert.equal(withCommas("2,500,000.5"), "2,500,000.5");
+  assert.equal(withCommas(""), "");
+  assert.equal(withCommas("2.5M"), "2.5M");
+});
+
+test("the save bar lists each invalid field in page order", () => {
+  const issue = { type: "x", message: "Required" };
+  assert.deepEqual(
+    invalidFields({
+      imageUrls: [undefined, { url: issue }],
+      details: { buildYear: issue, area: { value: issue } },
+      name: issue,
+    }),
+    [
+      { path: "name", label: "Property name" },
+      { path: "details.area.value", label: "Area" },
+      { path: "details.buildYear", label: "Build year" },
+      { path: "imageUrls.1.url", label: "Image 2" },
+    ],
+  );
 });
 
 test("an existing property round-trips through the form unchanged", () => {

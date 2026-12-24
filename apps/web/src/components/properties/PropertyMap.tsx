@@ -61,6 +61,22 @@ const markerHtml = (large: boolean) => {
     </div>`;
 };
 
+export const markerIcon = (large = false) =>
+  L.divIcon({
+    className: "custom-property-marker",
+    html: markerHtml(large),
+    iconSize: large ? [40, 48] : [32, 40],
+    iconAnchor: large ? [20, 48] : [16, 40],
+    popupAnchor: large ? [0, -48] : [0, -40],
+  });
+
+export const addTiles = (map: L.Map) =>
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19,
+  }).addTo(map);
+
 const createPropertyMap = (
   container: HTMLElement,
   property: MapProperty,
@@ -79,21 +95,10 @@ const createPropertyMap = (
     touchZoom: true,
   });
 
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    maxZoom: 19,
-  }).addTo(map);
-
-  const icon = L.divIcon({
-    className: "custom-property-marker",
-    html: markerHtml(large),
-    iconSize: large ? [40, 48] : [32, 40],
-    iconAnchor: large ? [20, 48] : [16, 40],
-    popupAnchor: large ? [0, -48] : [0, -40],
-  });
-
-  L.marker([latitude, longitude], { icon }).addTo(map).bindPopup(createPopupNode(property, large));
+  addTiles(map);
+  L.marker([latitude, longitude], { icon: markerIcon(large) })
+    .addTo(map)
+    .bindPopup(createPopupNode(property, large));
 
   // Containers inside dialogs are measured mid-animation; re-measure once they settle
   const resize = () => setTimeout(() => map.invalidateSize(), 250);
