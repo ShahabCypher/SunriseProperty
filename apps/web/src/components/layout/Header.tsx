@@ -227,7 +227,7 @@ function HeaderView({ search }: { search: string }) {
                   Sunrise Property
                 </SheetTitle>
                 <SheetClose className="rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none">
-                  <XIcon className="size-4" />
+                  <XIcon className="size-5" />
                   <span className="sr-only">Close</span>
                 </SheetClose>
               </SheetHeader>
