@@ -27,6 +27,11 @@ ensureUploadsDir();
 // Security middleware
 app.use(helmet(helmetOptions));
 app.use(cors(corsOptions));
+// API answers are data, not pages: keep them out of search results
+app.use((_req, res, next) => {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  next();
+});
 
 // Serve static files (uploaded images)
 app.use("/api/uploads", express.static(path.join(__dirname, "../uploads")));
