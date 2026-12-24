@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { FiFilter, FiGrid, FiList, FiPlus, FiSearch } from "react-icons/fi";
+import { FiGrid, FiPlus } from "react-icons/fi";
 import { PROPERTY_STATUSES, PROPERTY_TYPES } from "@sunrise/shared";
 import { cn } from "cn";
 import { capitalize, formatPrice, statusLabel } from "@/lib/format";
@@ -15,16 +15,20 @@ import { AdminLoadingState } from "@/components/admin/AdminLoadingState";
 import { AdminPropertyCard } from "@/components/admin/AdminPropertyCard";
 import { PropertyActions } from "@/components/admin/PropertyActions";
 import { StatusBadge } from "@/components/admin/StatusBadge";
-import { buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  ClearFiltersButton,
+  countLabel,
+  FilterBar,
+  FilterChips,
+  filterChips,
+  FilterSelects,
+  FilterSheet,
+  LayoutToggle,
+  SortSelect,
+  type Filter,
+} from "@/components/properties/filters";
+import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -47,6 +51,14 @@ const DEFAULT_FILTERS = {
 };
 type Filters = typeof DEFAULT_FILTERS;
 const PAGE_SIZE = 12;
+const SORT_OPTIONS = [
+  { value: "createdAt-desc", label: "Newest First" },
+  { value: "createdAt-asc", label: "Oldest First" },
+  { value: "price.amount-desc", label: "Price: High to Low" },
+  { value: "price.amount-asc", label: "Price: Low to High" },
+  { value: "name-asc", label: "Name: A to Z" },
+  { value: "name-desc", label: "Name: Z to A" },
+];
 
 export default function AdminPropertiesPage() {
   // useSearchParams needs a Suspense boundary for the static build
@@ -104,12 +116,49 @@ function AdminProperties() {
   const properties = data?.properties ?? [];
   const pagination = data?.pagination;
 
-  const setFilter = (key: keyof Filters, value: string) => updateFilters({ [key]: value });
-  const isFiltered =
-    !!filters.search ||
-    filters.status !== "all" ||
-    filters.propertyType !== "all" ||
-    filters.isFeatured !== "all";
+  const count = pagination?.totalCount ?? 0;
+
+  const selectFilters: Filter[] = [
+    {
+      label: "Status",
+      value: filters.status,
+      options: [
+        { value: "all", label: "All Status" },
+        ...PROPERTY_STATUSES.map((status) => ({ value: status, label: statusLabel(status) })),
+      ],
+      onChange: (status) => updateFilters({ status }),
+    },
+    {
+      label: "Property type",
+      value: filters.propertyType,
+      options: [
+        { value: "all", label: "All Types" },
+        ...PROPERTY_TYPES.map((type) => ({ value: type, label: capitalize(type) })),
+      ],
+      onChange: (propertyType) => updateFilters({ propertyType }),
+    },
+    {
+      label: "Featured",
+      value: filters.isFeatured,
+      options: [
+        { value: "all", label: "All Properties" },
+        { value: "true", label: "Featured Only" },
+        { value: "false", label: "Non-Featured" },
+      ],
+      onChange: (isFeatured) => updateFilters({ isFeatured }),
+    },
+  ];
+  const activeChips = filterChips(selectFilters);
+  const isFiltered = !!filters.search || activeChips.length > 0;
+
+  const submitSearch = (event: FormEvent) => {
+    event.preventDefault();
+    updateFilters({ search: searchInput.trim() });
+  };
+  const resetFilters = () => {
+    setSearchInput("");
+    window.history.pushState(null, "", window.location.pathname);
+  };
   const goToPage = (page: number) => {
     updateFilters({ page: String(page) }, { resetPage: false });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -120,9 +169,7 @@ function AdminProperties() {
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-primary-dark">Properties</h1>
-          <p className="mt-1 text-medium-gray">
-            Manage all property listings ({pagination?.totalCount ?? 0} total)
-          </p>
+          <p className="mt-1 text-medium-gray">Manage all property listings ({count} total)</p>
         </div>
         <Link href="/admin/properties/create" className={buttonVariants()}>
           <FiPlus />
@@ -130,120 +177,39 @@ function AdminProperties() {
         </Link>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-pure-white p-6 shadow-md">
-        <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-5">
-          <div className="relative">
-            <FiSearch className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-medium-gray" />
-            <Input
-              type="search"
-              placeholder="Search properties..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              aria-label="Search properties"
-              className="pl-10"
+      <form onSubmit={submitSearch} role="search">
+        <FilterBar search={searchInput} onSearch={setSearchInput}>
+          <FilterSheet
+            filters={selectFilters}
+            activeCount={activeChips.length}
+            resultCount={count}
+            canClear={isFiltered}
+            onClear={resetFilters}
+          />
+          <FilterSelects filters={selectFilters} />
+        </FilterBar>
+
+        <FilterChips chips={activeChips} />
+
+        <div className="mt-3 flex items-center justify-between gap-3 text-sm">
+          <div className="flex min-w-0 items-center gap-3">
+            <p className="truncate text-medium-gray" aria-live="polite">
+              {isPending ? "Loading..." : countLabel(count)}
+              {isFetching && !isPending && <span className="ml-2 italic">Updating…</span>}
+            </p>
+            {isFiltered && <ClearFiltersButton onClick={resetFilters} />}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <SortSelect
+              value={`${filters.sortBy}-${filters.sortOrder}`}
+              options={SORT_OPTIONS}
+              onChange={(sortBy, sortOrder) => updateFilters({ sortBy, sortOrder })}
             />
-          </div>
-
-          <Select value={filters.status} onValueChange={(v) => setFilter("status", v)}>
-            <SelectTrigger aria-label="Status" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              {PROPERTY_STATUSES.map((status) => (
-                <SelectItem key={status} value={status}>
-                  {statusLabel(status)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={filters.propertyType} onValueChange={(v) => setFilter("propertyType", v)}>
-            <SelectTrigger aria-label="Property type" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
-              {PROPERTY_TYPES.map((type) => (
-                <SelectItem key={type} value={type}>
-                  {capitalize(type)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={filters.isFeatured} onValueChange={(v) => setFilter("isFeatured", v)}>
-            <SelectTrigger aria-label="Featured" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Properties</SelectItem>
-              <SelectItem value="true">Featured Only</SelectItem>
-              <SelectItem value="false">Non-Featured</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={`${filters.sortBy}-${filters.sortOrder}`}
-            onValueChange={(value) => {
-              const [sortBy, sortOrder] = value.split("-");
-              updateFilters({ sortBy, sortOrder });
-            }}
-          >
-            <SelectTrigger aria-label="Sort by" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="createdAt-desc">Newest First</SelectItem>
-              <SelectItem value="createdAt-asc">Oldest First</SelectItem>
-              <SelectItem value="price.amount-desc">Price: High to Low</SelectItem>
-              <SelectItem value="price.amount-asc">Price: Low to High</SelectItem>
-              <SelectItem value="name-asc">Name: A to Z</SelectItem>
-              <SelectItem value="name-desc">Name: Z to A</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <FiFilter className="h-4 w-4 text-medium-gray" />
-            <span className="text-sm text-medium-gray" aria-live="polite">
-              {isFetching
-                ? "Loading..."
-                : `Showing ${properties.length} of ${pagination?.totalCount ?? 0} properties`}
-            </span>
-          </div>
-
-          <div
-            className="flex items-center overflow-hidden rounded-lg border border-gray-300"
-            role="group"
-            aria-label="Layout"
-          >
-            {(
-              [
-                { mode: "grid", Icon: FiGrid, label: "Grid view" },
-                { mode: "list", Icon: FiList, label: "Table view" },
-              ] as const
-            ).map(({ mode, Icon, label }) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setViewMode(mode)}
-                aria-label={label}
-                aria-pressed={viewMode === mode}
-                className={cn(
-                  "p-2",
-                  viewMode === mode
-                    ? "bg-main-gold text-primary-dark"
-                    : "bg-pure-white text-medium-gray hover:bg-gray-50",
-                )}
-              >
-                <Icon className="h-4 w-4" />
-              </button>
-            ))}
+            <LayoutToggle viewMode={viewMode} onChange={setViewMode} listLabel="Table view" />
           </div>
         </div>
-      </div>
+      </form>
 
       {error && (
         <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-600">
