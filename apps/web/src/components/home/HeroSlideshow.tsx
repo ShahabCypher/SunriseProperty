@@ -61,7 +61,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
       />
 
       {current && (
-        <div className="relative z-10 container mx-auto px-4 pb-8 sm:px-6 sm:pb-12 lg:px-8 lg:pb-14">
+        <div className="relative z-10 container mx-auto flex items-end justify-between gap-8 px-4 pb-8 sm:px-6 sm:pb-12 lg:px-8 lg:pb-14">
           <div className="max-w-xl">
             <div key={current.id} className="animate-fade-in space-y-2.5 sm:space-y-3">
               <p className="text-xs font-semibold tracking-[0.2em] text-main-gold uppercase sm:text-sm">
@@ -93,44 +93,44 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                 </Link>
               </div>
             </div>
-
-            {slides.length > 1 && (
-              <div
-                className="mt-6 hidden items-center overflow-hidden md:flex"
-                style={{ width: visible * DOT_STEP }}
-                aria-label="Featured property slides"
-              >
-                <div
-                  className="flex items-center transition-transform duration-300 ease-out"
-                  style={{ transform: `translateX(-${start * DOT_STEP}px)` }}
-                >
-                  {slides.map((slide, i) => {
-                    const scale = dotScale(i, index, slides.length);
-                    return (
-                      <button
-                        key={slide.id}
-                        type="button"
-                        onClick={() => setIndex(i)}
-                        tabIndex={scale === 0 ? -1 : 0}
-                        aria-hidden={scale === 0 || undefined}
-                        aria-label={`Show featured property ${i + 1}: ${slide.name}`}
-                        aria-current={i === index ? "true" : undefined}
-                        className="flex h-6 w-4 shrink-0 cursor-pointer items-center justify-center focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none"
-                      >
-                        <span
-                          className={cn(
-                            "h-2.5 w-2.5 rounded-full transition-all duration-300 ease-out",
-                            i === index ? "bg-main-gold" : "bg-white/60 hover:bg-white/90",
-                          )}
-                          style={{ transform: `scale(${scale})` }}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
+
+          {slides.length > 1 && (
+            <div
+              className="hidden shrink-0 items-center overflow-hidden pb-2 md:flex"
+              style={{ width: visible * DOT_STEP }}
+              aria-label="Featured property slides"
+            >
+              <div
+                className="flex items-center transition-transform duration-300 ease-out"
+                style={{ transform: `translateX(-${start * DOT_STEP}px)` }}
+              >
+                {slides.map((slide, i) => {
+                  const scale = dotScale(i, index, slides.length);
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      onClick={() => setIndex(i)}
+                      tabIndex={scale === 0 ? -1 : 0}
+                      aria-hidden={scale === 0 || undefined}
+                      aria-label={`Show featured property ${i + 1}: ${slide.name}`}
+                      aria-current={i === index ? "true" : undefined}
+                      className="flex h-6 w-4 shrink-0 cursor-pointer items-center justify-center focus-visible:ring-2 focus-visible:ring-main-gold focus-visible:outline-none"
+                    >
+                      <span
+                        className={cn(
+                          "h-2.5 w-2.5 rounded-full transition-all duration-300 ease-out",
+                          i === index ? "bg-main-gold" : "bg-white/60 hover:bg-white/90",
+                        )}
+                        style={{ transform: `scale(${scale})` }}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </>
