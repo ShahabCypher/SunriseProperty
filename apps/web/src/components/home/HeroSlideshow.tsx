@@ -60,16 +60,19 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
             />
 
             <div className="relative z-10 container mx-auto px-4 pb-8 sm:px-6 sm:pb-12 lg:px-8 lg:pb-14">
-              <div className="max-w-xl space-y-2.5 sm:space-y-3 md:pr-28">
+              <div className="max-w-xl space-y-2.5 text-shadow-[0_1px_2px_rgb(0_0_0/0.95),0_2px_4px_rgb(0_0_0/0.8)] sm:space-y-3 md:pr-28">
                 <p className="text-xs font-semibold tracking-[0.2em] text-main-gold uppercase sm:text-sm">
                   Featured Property
                 </p>
-                <h2 className="font-display text-2xl leading-tight font-bold text-pure-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)] sm:text-4xl lg:text-5xl">
+                <h2 className="font-display text-2xl leading-tight font-bold text-pure-white text-shadow-[0_2px_3px_rgb(0_0_0/0.95),0_4px_10px_rgb(0_0_0/0.7)] sm:text-4xl lg:text-5xl">
                   {slide.name}
                 </h2>
                 {slide.location && (
-                  <p className="flex items-center gap-1.5 text-sm text-white/90 sm:text-base">
-                    <FiMapPin className="h-4 w-4 shrink-0 text-main-gold" aria-hidden="true" />
+                  <p className="flex items-center gap-1.5 text-sm text-white/95 sm:text-base">
+                    <FiMapPin
+                      className="h-4 w-4 shrink-0 text-main-gold drop-shadow-[0_1px_2px_rgb(0_0_0/0.95)]"
+                      aria-hidden="true"
+                    />
                     <span>{slide.location}</span>
                   </p>
                 )}
@@ -78,9 +81,9 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                     {slide.price}
                   </span>
                   {slide.size && (
-                    <span className="flex items-center gap-1.5 text-sm font-medium text-white/90 sm:text-base">
+                    <span className="flex items-center gap-1.5 text-sm font-medium text-white/95 sm:text-base">
                       <FiSquare
-                        className="h-3.5 w-3.5 shrink-0 text-main-gold"
+                        className="h-3.5 w-3.5 shrink-0 text-main-gold drop-shadow-[0_1px_2px_rgb(0_0_0/0.95)]"
                         aria-hidden="true"
                       />
                       {slide.size}
@@ -91,7 +94,10 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                   <Link
                     href={`/properties/${slide.id}`}
                     tabIndex={active ? undefined : -1}
-                    className={buttonVariants({ size: "lg" })}
+                    className={buttonVariants({
+                      size: "lg",
+                      className: "shadow-[0_2px_6px_rgb(0_0_0/0.55)] text-shadow-none",
+                    })}
                   >
                     View Details
                   </Link>
