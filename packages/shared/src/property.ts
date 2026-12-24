@@ -55,6 +55,8 @@ export const coordinatesSchema = z.tuple(
 );
 
 const httpUrl = z.string({ error: "Each image URL must be a string" }).superRefine((url, ctx) => {
+  // Files uploaded before images became URLs; the API only accepts ones the property already has
+  if (url.startsWith("/uploads/")) return;
   let parsed: URL;
   try {
     parsed = new URL(url);
@@ -149,7 +151,11 @@ export const propertyCreateSchema = z.object({
   imageUrls: imageUrlsSchema.optional(),
 });
 
-export const propertyUpdateSchema = z.object(propertyShape(true));
+export const propertyUpdateSchema = z.object({
+  ...propertyShape(true),
+  // The whole list in display order, the cover first; images left out are removed
+  imageUrls: z.array(httpUrl, { error: "Image URLs must be an array" }).optional(),
+});
 
 export const addImagesSchema = z.object({
   imageUrls: z.preprocess(

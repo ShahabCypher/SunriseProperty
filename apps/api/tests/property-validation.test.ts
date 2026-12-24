@@ -11,7 +11,9 @@ import {
   validatePropertyUpdate,
   validateUserLogin,
 } from "../src/middleware/validation.ts";
+import Property from "../src/modules/properties/property.model.ts";
 import {
+  arrangeImages,
   assertPropertyAccess,
   pickPropertyUpdates,
 } from "../src/modules/properties/property.service.ts";
@@ -109,6 +111,50 @@ describe("Property validation, ownership & Express 5 security", () => {
     const res = await runMiddlewares([validatePropertyCreation], req);
     assert.equal(res.passed, false);
     assert.equal(res.status, 400);
+  });
+
+  it("arrangeImages reorders, replaces and removes images while kept ones keep their record", () => {
+    const property = new Property({
+      name: "Villa",
+      images: [
+        { url: "/uploads/properties/a.jpg", filename: "a.jpg", isPrimary: true },
+        { url: "https://x.com/b.jpg", alt: "Pool" },
+        { url: "https://x.com/c.jpg" },
+      ],
+    });
+    const [a, b] = property.images.map((image) => String(image._id));
+
+    const { arranged, removed } = arrangeImages(
+      [...property.images],
+      ["https://x.com/b.jpg", "https://x.com/new.jpg", "/uploads/properties/a.jpg"],
+      "Villa",
+    );
+    property.set("images", arranged);
+
+    assert.deepEqual(
+      property.images.map((image) => [image.url, image.isPrimary]),
+      [
+        ["https://x.com/b.jpg", true],
+        ["https://x.com/new.jpg", false],
+        ["/uploads/properties/a.jpg", false],
+      ],
+    );
+    assert.equal(String(property.images[0]._id), b);
+    assert.equal(property.images[0].alt, "Pool");
+    assert.equal(String(property.images[2]._id), a);
+    assert.deepEqual(
+      removed.map((image) => image.url),
+      ["https://x.com/c.jpg"],
+    );
+  });
+
+  it("arrangeImages rejects upload paths the property does not have and more than 10 images", () => {
+    assert.throws(() => arrangeImages([], ["/uploads/properties/other.jpg"], "Villa"), {
+      statusCode: 400,
+    });
+    assert.throws(() => arrangeImages([], Array(11).fill("https://x.com/a.jpg"), "Villa"), {
+      statusCode: 400,
+    });
   });
 
   it("assertPropertyAccess handles ObjectId vs string comparison and blocks non-owners", () => {

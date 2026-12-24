@@ -90,6 +90,25 @@ const buildImageEntries = (imageUrls: string[] = [], propertyName = "") =>
     };
   });
 
+// Puts a property's images in the order of imageUrls, the cover first. An image whose URL is
+// unchanged keeps its record; the ones no longer listed come back as removed.
+export const arrangeImages = <T extends { url: string }>(
+  images: T[],
+  imageUrls: string[],
+  propertyName: string,
+) => {
+  if (imageUrls.length > 10) {
+    throw new AppError("Maximum 10 images allowed per property", 400);
+  }
+  const removed = [...images];
+  const arranged = imageUrls.map((url, index) => {
+    const at = removed.findIndex((image) => image.url === url);
+    const image = at >= 0 ? removed.splice(at, 1)[0] : buildImageEntries([url], propertyName)[0];
+    return Object.assign(image, { isPrimary: index === 0 });
+  });
+  return { arranged, removed };
+};
+
 export const pickPropertyUpdates = (updateData: Record<string, unknown>, userRole: Role) => {
   const updates: Record<string, unknown> = {};
   for (const field of ALLOWED_UPDATE_FIELDS) {
@@ -338,6 +357,12 @@ export const updateProperty = async (
     const allowedUpdates = pickPropertyUpdates(updateData, userRole);
     Object.assign(property, allowedUpdates);
 
+    const images =
+      updateData.imageUrls !== undefined
+        ? arrangeImages([...property.images], updateData.imageUrls as string[], property.name)
+        : undefined;
+    if (images) property.set("images", images.arranged);
+
     if (allowedUpdates.status === "sold" && !property.soldAt) {
       property.soldAt = new Date();
     } else if (allowedUpdates.status && allowedUpdates.status !== "sold") {
@@ -345,6 +370,13 @@ export const updateProperty = async (
     }
 
     await property.save();
+
+    // Legacy uploads that were replaced or removed; the save already went through, so a leftover file is harmless
+    await Promise.allSettled(
+      (images?.removed ?? [])
+        .filter((image) => image.filename)
+        .map((image) => deleteFromLocal(image.filename!)),
+    );
 
     await property.populate("owner", "name email");
     if (property.agent) {
