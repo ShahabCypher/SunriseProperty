@@ -116,10 +116,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="border-b border-gray-200 p-6">
             <GuardedLink
               href="/admin"
-              className="text-xl font-bold text-primary-dark hover:underline"
+              className="font-display text-xl leading-normal font-extrabold text-gold-text"
             >
-              Admin Panel
+              Sunrise Property
             </GuardedLink>
+            <p className="text-xs text-medium-gray">Admin Panel</p>
           </div>
           <SidebarNav />
         </aside>
@@ -127,8 +128,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <Sheet open={isSidebarOpen} onOpenChange={setIsSidebarOpen}>
           <SheetContent side="left" className="w-64 gap-0 bg-pure-white p-0">
             <SheetHeader className="border-b border-gray-200 p-6">
-              <SheetTitle className="text-xl font-bold text-primary-dark">Admin Panel</SheetTitle>
-              <SheetDescription className="sr-only">Admin navigation</SheetDescription>
+              <SheetTitle className="font-display text-xl leading-normal font-extrabold text-gold-text">
+                Sunrise Property
+              </SheetTitle>
+              <SheetDescription className="text-xs">Admin Panel</SheetDescription>
             </SheetHeader>
             <SidebarNav onNavigate={() => setIsSidebarOpen(false)} />
           </SheetContent>
