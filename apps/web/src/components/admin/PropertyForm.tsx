@@ -93,8 +93,9 @@ export function PropertyForm({ property }: { property?: Property }) {
     };
   }, [unsaved]);
 
+  // Back to the list with its filters, like the arrow in PageHeading
   const leave = () =>
-    router.push(property ? `/admin/properties/${property._id}/view` : "/admin/properties");
+    router.push(`/admin/properties${sessionStorage.getItem("admin-properties-list") ?? ""}`);
 
   const onEnter = (action: () => void) => (e: KeyboardEvent) => {
     if (e.key === "Enter") {
