@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { FiExternalLink, FiGrid, FiHome, FiLogOut, FiMail, FiMenu, FiUser } from "react-icons/fi";
 import { IsRestoringProvider } from "@tanstack/react-query";
 import { cn } from "cn";
 import { isStaff, useAuth } from "@/stores/auth";
+import { confirmLeave } from "@/stores/leave-guard";
+import { GuardedLink } from "@/components/GuardedLink";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +24,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LeaveDialog } from "./LeaveDialog";
 
 const NAV_ITEMS = [
   { name: "Dashboard", href: "/admin", Icon: FiHome },
@@ -40,7 +42,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           const isActive = href === "/admin" ? pathname === href : pathname.startsWith(href);
           return (
             <li key={href}>
-              <Link
+              <GuardedLink
                 href={href}
                 onClick={onNavigate}
                 aria-current={isActive ? "page" : undefined}
@@ -53,7 +55,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               >
                 <Icon className="mr-3 h-5 w-5" />
                 {name}
-              </Link>
+              </GuardedLink>
             </li>
           );
         })}
@@ -95,9 +97,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </a>
       <aside className="fixed top-0 left-0 z-30 hidden h-full w-64 border-r border-gray-200 bg-pure-white lg:block">
         <div className="border-b border-gray-200 p-6">
-          <Link href="/admin" className="text-xl font-bold text-primary-dark hover:underline">
+          <GuardedLink
+            href="/admin"
+            className="text-xl font-bold text-primary-dark hover:underline"
+          >
             Admin Panel
-          </Link>
+          </GuardedLink>
           <p className="mt-1 text-sm text-medium-gray">Property Management</p>
         </div>
         <SidebarNav />
@@ -130,14 +135,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
+            <GuardedLink
               href="/"
               className="flex items-center gap-2 rounded-lg p-2 text-sm font-medium text-medium-gray transition-colors hover:bg-light-section-background hover:text-primary-dark"
             >
               <FiExternalLink className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">View site</span>
               <span className="sr-only sm:hidden">View site</span>
-            </Link>
+            </GuardedLink>
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label={user ? undefined : "Account"}
@@ -161,7 +166,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   <p className="text-xs text-muted-foreground capitalize">{user?.role}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="sm:hidden" />
-                <DropdownMenuItem onSelect={handleLogout}>
+                <DropdownMenuItem onSelect={() => confirmLeave(handleLogout)}>
                   <FiLogOut /> Logout
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -174,6 +179,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <IsRestoringProvider value={!initialized || !allowed}>{children}</IsRestoringProvider>
         </main>
       </div>
+      <LeaveDialog />
     </div>
   );
 }

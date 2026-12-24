@@ -1,9 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import Link from "next/link";
 import { FiArrowLeft } from "react-icons/fi";
 import { cn } from "cn";
+import { GuardedLink } from "./GuardedLink";
 
 const noSubscribe = () => () => {};
 
@@ -27,14 +27,14 @@ export function BackLink({
     () => "",
   );
   return (
-    <Link
+    <GuardedLink
       href={href + query}
       aria-label={iconOnly ? label : undefined}
       className={cn("inline-flex items-center gap-2", className)}
     >
       <FiArrowLeft className="h-5 w-5" aria-hidden="true" />
       {!iconOnly && label}
-    </Link>
+    </GuardedLink>
   );
 }
 

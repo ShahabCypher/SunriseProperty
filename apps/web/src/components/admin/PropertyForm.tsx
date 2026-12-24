@@ -20,25 +20,16 @@ import {
   PROPERTY_TYPES,
   propertyCreateSchema,
   type Property,
+  type PropertyStatus,
 } from "@sunrise/shared";
-import { capitalize } from "@/lib/format";
+import { capitalize, statusLabel } from "@/lib/format";
 import { useAuth } from "@/stores/auth";
+import { confirmLeave, useLeaveGuard } from "@/stores/leave-guard";
 import { useSaveProperty } from "@/queries/properties";
 import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { PropertyMap } from "@/components/properties/PropertyMapLazy";
 import {
   Select,
@@ -73,20 +64,24 @@ export function PropertyForm({ property }: { property?: Property }) {
     register,
     control,
     handleSubmit,
-    formState: { errors, isSubmitting, submitCount, isDirty, isSubmitSuccessful },
+    formState: { errors, isSubmitting, submitCount, isDirty },
   } = useForm<PropertyFormValues>({ resolver, defaultValues: toFormValues(property) });
   const features = useFieldArray({ control, name: "features" });
 
   const [featureInput, setFeatureInput] = useState("");
 
-  // Warn before closing or reloading the tab with unsaved edits.
-  // shortcut: in-app link clicks (sidebar, header) aren't intercepted; App Router has no hook for that yet
+  // Ask before links, logout or closing the tab throw away unsaved edits
+  const unsaved = isDirty && !save.isSuccess;
   useEffect(() => {
-    if (!isDirty || isSubmitSuccessful) return;
+    if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    useLeaveGuard.setState({ dirty: true });
     window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [isDirty, isSubmitSuccessful]);
+    return () => {
+      useLeaveGuard.setState({ dirty: false, leave: null });
+      window.removeEventListener("beforeunload", warn);
+    };
+  }, [unsaved]);
 
   const leave = () =>
     router.push(property ? `/admin/properties/${property._id}/view` : "/admin/properties");
@@ -106,16 +101,28 @@ export function PropertyForm({ property }: { property?: Property }) {
     setFeatureInput("");
   };
 
-  const onSubmit = handleSubmit(async (values) => {
-    let saved;
-    try {
-      saved = await save.mutateAsync({ id: property?._id, payload: toPayload(values, isAdmin) });
-    } catch {
-      return; // the mutation already showed the error
-    }
-    toast.success(property ? "Property updated" : "Property created");
-    router.push(`/admin/properties/${saved?._id ?? property?._id}/view`);
-  });
+  // A new listing gets its status from the button used; an existing one from the Status field
+  const submitAs = (newStatus: PropertyStatus) =>
+    handleSubmit(async (values) => {
+      const status = property ? values.status : newStatus;
+      let saved;
+      try {
+        saved = await save.mutateAsync({
+          id: property?._id,
+          payload: toPayload({ ...values, status }, isAdmin),
+        });
+      } catch {
+        return; // the mutation already showed the error
+      }
+      toast.success(
+        property
+          ? "Property updated"
+          : status === "off-market"
+            ? "Draft saved. Only staff can see it."
+            : "Property published",
+      );
+      router.push(`/admin/properties/${saved?._id ?? property?._id}/view`);
+    });
 
   const [latitude, longitude] = useWatch({
     control,
@@ -144,7 +151,7 @@ export function PropertyForm({ property }: { property?: Property }) {
 
   return (
     <div className="surface p-4 sm:p-6">
-      <form onSubmit={onSubmit} noValidate className="space-y-8">
+      <form onSubmit={submitAs("available")} noValidate className="space-y-8">
         <div className={section}>
           <h2 className={heading}>Basic Information</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -342,7 +349,11 @@ export function PropertyForm({ property }: { property?: Property }) {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <FormField id="property-buildYear" label="Build Year" error={errors.details?.buildYear}>
+            <FormField
+              id="property-buildYear"
+              label="Build Year *"
+              error={errors.details?.buildYear}
+            >
               <Input
                 id="property-buildYear"
                 type="number"
@@ -351,26 +362,32 @@ export function PropertyForm({ property }: { property?: Property }) {
                 {...register("details.buildYear")}
               />
             </FormField>
-            <FormField id="property-status" label="Status">
-              <Controller
-                control={control}
-                name="status"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id="property-status" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {PROPERTY_STATUSES.map((status) => (
-                        <SelectItem key={status} value={status}>
-                          {capitalize(status)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormField>
+            {property && (
+              <FormField
+                id="property-status"
+                label="Status"
+                description="Off market homes are drafts: only staff can see them."
+              >
+                <Controller
+                  control={control}
+                  name="status"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger id="property-status" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {PROPERTY_STATUSES.map((status) => (
+                          <SelectItem key={status} value={status}>
+                            {statusLabel(status)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </FormField>
+            )}
           </div>
 
           <FormField id="property-feature" label="Features" error={featureError}>
@@ -440,38 +457,21 @@ export function PropertyForm({ property }: { property?: Property }) {
         )}
 
         <div className="flex justify-end gap-4 border-t border-gray-200 pt-6">
-          {isDirty ? (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button type="button" variant="outline">
-                  Cancel
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Discard your changes?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    The edits you made here haven&apos;t been saved and will be lost.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Keep editing</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={leave}
-                    className="bg-destructive text-white hover:bg-destructive/90"
-                  >
-                    Discard
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          ) : (
-            <Button type="button" variant="outline" onClick={leave}>
-              Cancel
+          <Button type="button" variant="outline" onClick={() => confirmLeave(leave)}>
+            Cancel
+          </Button>
+          {!property && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmitting}
+              onClick={submitAs("off-market")}
+            >
+              Save as draft
             </Button>
           )}
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : property ? "Update Property" : "Create Property"}
+            {isSubmitting ? "Saving..." : property ? "Save changes" : "Publish"}
           </Button>
         </div>
       </form>

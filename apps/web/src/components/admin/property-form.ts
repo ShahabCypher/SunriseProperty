@@ -54,7 +54,7 @@ export const toFormValues = (property?: Property): PropertyFormValues => {
   };
 };
 
-// Blank optional numbers fall back the way the old form did; blank required ones stay undefined so the schema flags them
+// Blank bedrooms and bathrooms count as 0; blank required numbers stay undefined so the schema flags them
 const num = (value: string) => (value.trim() === "" ? undefined : Number(value));
 
 export const toPayload = (values: PropertyFormValues, includeFeatured: boolean) => ({
@@ -77,7 +77,7 @@ export const toPayload = (values: PropertyFormValues, includeFeatured: boolean) 
     bedrooms: num(values.details.bedrooms) ?? 0,
     bathrooms: num(values.details.bathrooms) ?? 0,
     area: { value: num(values.details.area.value), unit: values.details.area.unit },
-    buildYear: num(values.details.buildYear) ?? new Date().getFullYear(),
+    buildYear: num(values.details.buildYear),
   },
   features: values.features.map((f) => f.value.trim()).filter(Boolean),
   // Only admins may set featured; sending it as an agent is rejected

@@ -19,7 +19,7 @@ const filled = () => ({
     bedrooms: "",
     bathrooms: "2.5",
     area: { value: "300", unit: "sqm" as const },
-    buildYear: "",
+    buildYear: "2021",
   },
   features: [{ value: " Pool " }, { value: "" }],
 });
@@ -28,18 +28,21 @@ test("a filled form becomes a payload the API schema accepts", () => {
   const payload = toPayload(filled(), false);
   assert.deepEqual(payload.location.coordinates.coordinates, [-80.19, 25.76]);
   assert.equal(payload.details.bedrooms, 0);
-  assert.equal(payload.details.buildYear, new Date().getFullYear());
   assert.deepEqual(payload.features, ["Pool"]);
   assert.equal("isFeatured" in payload, false);
   assert.equal(propertyCreateSchema.safeParse(payload).success, true);
 });
 
 test("schema issues land on the form fields that caused them", () => {
-  const values = { ...filled(), location: { ...filled().location, latitude: "" } };
+  const values = {
+    ...filled(),
+    location: { ...filled().location, latitude: "" },
+    details: { ...filled().details, buildYear: "" },
+  };
   const result = propertyCreateSchema.safeParse(toPayload(values, true));
   assert.equal(result.success, false);
   const paths = result.error!.issues.map((issue) => formPath(issue.path));
-  assert.deepEqual(paths, ["location.latitude"]);
+  assert.deepEqual(paths, ["location.latitude", "details.buildYear"]);
   assert.equal(formPath(["features", 2]), "features.2.value");
 
   const badImage = { ...filled(), imageUrls: [{ url: "https://x.com/a.jpg" }, { url: "nope" }] };
