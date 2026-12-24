@@ -1,4 +1,4 @@
-import { CityCard } from "./CityCard";
+import { LocationsGrid } from "@/components/locations/LocationsGrid";
 
 export function LocationsSection() {
   return (
@@ -23,26 +23,8 @@ export function LocationsSection() {
           </p>
         </div>
 
-        <div className="mt-8 sm:mt-12 lg:mt-16">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 lg:gap-10 xl:grid-cols-3">
-            <CityCard
-              city="Dubai"
-              emoji="🏝️"
-              description="Palm Jumeirah villas, Marina towers and Downtown penthouses in a tax-free, year-round sunshine market."
-            />
-            <CityCard
-              city="Los Angeles"
-              emoji="🌴"
-              description="Malibu beach houses, Beverly Hills estates and Hollywood Hills views along the Pacific coast."
-            />
-            <div className="flex justify-center md:col-span-2 xl:col-span-1">
-              <CityCard
-                city="Miami"
-                emoji="🏖️"
-                description="South Beach oceanfront condos, Brickell high-rises and Key Biscayne island homes in a tropical setting."
-              />
-            </div>
-          </div>
+        <div className="mx-auto mt-8 max-w-7xl sm:mt-12 lg:mt-16">
+          <LocationsGrid />
         </div>
       </div>
     </section>
