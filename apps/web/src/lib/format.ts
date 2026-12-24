@@ -8,6 +8,9 @@ export const formatPrice = (price?: Partial<Property["price"]>) =>
     maximumFractionDigits: 0,
   }).format(price?.amount ?? 0);
 
+export const formatArea = ({ value, unit }: Property["details"]["area"]) =>
+  `${value.toLocaleString("en-US")} ${unit === "sqm" ? "m²" : "sq ft"}`;
+
 export const formatDate = (date: string | Date) =>
   new Date(date).toLocaleDateString("en-US", {
     year: "numeric",

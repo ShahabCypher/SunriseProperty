@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Bath, BedDouble, Maximize2 } from "lucide-react";
-import { FiHome, FiMapPin, FiStar } from "react-icons/fi";
+import { FiMapPin, FiStar } from "react-icons/fi";
 import type { Property } from "@sunrise/shared";
 import { cn } from "cn";
-import { getImageSrc } from "@/lib/image";
-import { formatPrice, primaryImage } from "@/lib/format";
+import { formatArea, formatPrice, primaryImage } from "@/lib/format";
+import { PropertyPhoto } from "@/components/PropertyPhoto";
 
 type Props = { property: Property; viewMode?: "grid" | "list"; flushOnMobile?: boolean };
 
@@ -26,7 +26,7 @@ const specs = ({ details }: Property) =>
     details?.area?.value
       ? {
           Icon: Maximize2,
-          text: `${details.area.value.toLocaleString("en-US")} ${details.area.unit === "sqm" ? "m²" : "sq ft"}`,
+          text: formatArea(details.area),
         }
       : null,
   ].filter((spec) => spec !== null);
@@ -47,24 +47,6 @@ const cardSurface = (flushOnMobile: boolean) =>
       ? "bg-transparent transition-colors hover:bg-light-section-background/60 sm:surface sm:transition-shadow sm:duration-200 sm:hover:bg-pure-white sm:hover:shadow-card-hover sm:focus-visible:ring-offset-2"
       : "surface transition-shadow duration-200 hover:shadow-card-hover focus-visible:ring-offset-2",
   );
-
-function Photo({ property }: { property: Property }) {
-  const image = primaryImage(property);
-  return image ? (
-    // eslint-disable-next-line @next/next/no-img-element -- images come from any host
-    <img
-      src={getImageSrc(image.url)}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      className="h-full w-full object-cover"
-    />
-  ) : (
-    <div className="flex h-full w-full items-center justify-center bg-light-section-background">
-      <FiHome className="h-8 w-8 text-medium-gray sm:h-10 sm:w-10" aria-hidden="true" />
-    </div>
-  );
-}
 
 function FeaturedBadge() {
   return (
@@ -95,7 +77,11 @@ export function PropertyCard({ property, viewMode = "grid", flushOnMobile = fals
           isList && "sm:aspect-auto sm:min-h-52 sm:w-64 md:w-72 lg:w-80",
         )}
       >
-        <Photo property={property} />
+        <PropertyPhoto
+          url={primaryImage(property)?.url}
+          loading="lazy"
+          className="h-full w-full object-cover"
+        />
         {property.isFeatured && (
           <div className="absolute top-3 right-3">
             <FeaturedBadge />
