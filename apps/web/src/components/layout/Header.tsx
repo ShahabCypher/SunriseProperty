@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { XIcon } from "lucide-react";
-import { FiChevronDown, FiLogIn, FiLogOut, FiMenu, FiSettings, FiUserPlus } from "react-icons/fi";
+import { FiChevronDown, FiLogIn, FiLogOut, FiMail, FiMenu, FiSettings } from "react-icons/fi";
 
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
@@ -29,6 +29,9 @@ import {
 
 const mobileButton = (variant: "gold" | "default") =>
   cn(buttonVariants({ variant, size: "xl" }), "w-full");
+
+// Contact has its own button in the header, so the menus list only the other pages
+const PAGES = NAV_LINKS.filter(({ href }) => href !== "/contact");
 
 const transparentShadow =
   "[filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.95))_drop-shadow(0_2px_6px_rgb(0_0_0/0.75))]";
@@ -124,7 +127,7 @@ function HeaderView({ search }: { search: string }) {
 
           {/* Desktop Navigation */}
           <nav aria-label="Main" className="hidden space-x-4 md:flex lg:space-x-6 xl:space-x-8">
-            {NAV_LINKS.map((link) => (
+            {PAGES.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -192,28 +195,25 @@ function HeaderView({ search }: { search: string }) {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <div className="flex items-center space-x-2 lg:space-x-3">
-                <Link
-                  href={`/auth/signin?from=${from}`}
-                  className={cn(
-                    buttonVariants({ variant: "gold" }),
-                    transparent &&
-                      "text-pure-white shadow-[0_2px_6px_rgb(0_0_0/0.6)] text-shadow-[0_1px_2px_rgb(0_0_0/0.95)] hover:text-shadow-none",
-                  )}
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href={`/auth/signup?from=${from}`}
-                  className={cn(
-                    buttonVariants(),
-                    transparent && "shadow-[0_2px_6px_rgb(0_0_0/0.6)]",
-                  )}
-                >
-                  Sign Up
-                </Link>
-              </div>
+              <Link
+                href={`/auth/signin?from=${from}`}
+                className={cn(
+                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  transparent
+                    ? cn(transparentShadow, "text-pure-white/95 hover:text-pure-white")
+                    : "text-secondary-dark hover:text-primary-dark",
+                )}
+              >
+                Sign in
+              </Link>
             )}
+            <Link
+              href="/contact"
+              aria-current={isActive("/contact") ? "page" : undefined}
+              className={cn(buttonVariants(), transparent && "shadow-[0_2px_6px_rgb(0_0_0/0.6)]")}
+            >
+              Contact us
+            </Link>
           </div>
 
           {/* Mobile Navigation */}
@@ -244,7 +244,7 @@ function HeaderView({ search }: { search: string }) {
                 </SheetClose>
               </SheetHeader>
               <nav aria-label="Mobile" className="space-y-1 px-2">
-                {NAV_LINKS.map((link) => (
+                {PAGES.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
@@ -262,6 +262,15 @@ function HeaderView({ search }: { search: string }) {
               </nav>
 
               <div className="mx-4 mt-auto space-y-3 border-t border-gray-200 pt-4 pb-6">
+                <Link
+                  href="/contact"
+                  onClick={() => setIsMenuOpen(false)}
+                  aria-current={isActive("/contact") ? "page" : undefined}
+                  className={mobileButton("default")}
+                >
+                  <FiMail />
+                  Contact us
+                </Link>
                 {!initialized ? (
                   <div className="h-12 w-full animate-pulse rounded-lg bg-gray-200" />
                 ) : isAuthenticated ? (
@@ -285,24 +294,14 @@ function HeaderView({ search }: { search: string }) {
                     </button>
                   </>
                 ) : (
-                  <>
-                    <Link
-                      href={`/auth/signin?from=${from}`}
-                      onClick={() => setIsMenuOpen(false)}
-                      className={mobileButton("gold")}
-                    >
-                      <FiLogIn />
-                      Sign In
-                    </Link>
-                    <Link
-                      href={`/auth/signup?from=${from}`}
-                      onClick={() => setIsMenuOpen(false)}
-                      className={mobileButton("default")}
-                    >
-                      <FiUserPlus />
-                      Sign Up
-                    </Link>
-                  </>
+                  <Link
+                    href={`/auth/signin?from=${from}`}
+                    onClick={() => setIsMenuOpen(false)}
+                    className={mobileButton("gold")}
+                  >
+                    <FiLogIn />
+                    Sign in
+                  </Link>
                 )}
               </div>
             </SheetContent>
