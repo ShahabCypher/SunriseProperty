@@ -28,7 +28,7 @@ export function HeroSection({ properties }: { properties: Property[] }) {
         {/* Top scrim keeps the transparent navbar legible over bright skies and photos */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-gradient-to-b from-black/55 via-black/20 to-transparent sm:h-32"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-gradient-to-b from-black/55 via-black/40 to-transparent sm:h-32"
         />
         <HeroSlideshow slides={slides} />
       </div>

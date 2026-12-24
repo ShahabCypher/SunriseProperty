@@ -56,7 +56,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
             {/* Bottom scrim keeps featured property details readable over bright coastal photos */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/35 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/50 to-transparent"
             />
 
             <div className="relative z-10 container mx-auto px-4 pb-8 sm:px-6 sm:pb-12 lg:px-8 lg:pb-14">
