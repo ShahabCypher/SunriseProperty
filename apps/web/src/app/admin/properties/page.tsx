@@ -14,7 +14,7 @@ import { rememberListQuery } from "@/components/BackLink";
 import { Pager } from "@/components/Pager";
 import { AdminPropertyCard, AdminPropertyCardSkeleton } from "@/components/admin/AdminPropertyCard";
 import { PropertyActions } from "@/components/admin/PropertyActions";
-import { StatusBadge } from "@/components/admin/StatusBadge";
+import { StatusBadge } from "@/components/StatusBadge";
 import {
   ClearFiltersButton,
   countLabel,

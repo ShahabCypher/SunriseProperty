@@ -6,7 +6,7 @@ import { FiEye, FiHome, FiKey, FiMail, FiTag } from "react-icons/fi";
 import { formatDate, formatPrice } from "@/lib/format";
 import { useAdminProperties, usePropertyStats } from "@/queries/properties";
 import { useInquiries } from "@/queries/inquiries";
-import { StatusBadge } from "@/components/admin/StatusBadge";
+import { StatusBadge } from "@/components/StatusBadge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,

@@ -1,15 +1,19 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cn } from "cn";
 import { FiCalendar, FiMapPin, FiSquare, FiStar } from "react-icons/fi";
 import { FaBath, FaBed } from "react-icons/fa";
-import { OBJECT_ID, type Property } from "@sunrise/shared";
+import { OBJECT_ID, type Property, type PropertyStatus } from "@sunrise/shared";
 import { serverGet } from "@/lib/server-api";
-import { formatDate, formatPrice } from "@/lib/format";
+import { capitalize, formatArea, formatDate, formatPrice } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { BackLink } from "@/components/BackLink";
+import { StatusBadge } from "@/components/StatusBadge";
 import { PropertyGallery } from "@/components/properties/PropertyGallery";
 import { PropertyMap } from "@/components/properties/PropertyMapLazy";
+import { SimilarHomes } from "@/components/properties/SimilarHomes";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -20,8 +24,9 @@ const getProperty = async (id: string) =>
     : null;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const property = await getProperty((await params).id);
-  if (!property) return { title: "Property not found" };
+  // undefined means it couldn't be loaded; the page itself then shows the error
+  const property = await getProperty((await params).id).catch(() => undefined);
+  if (!property) return { title: property === null ? "Property not found" : "Property" };
   return {
     title: property.name,
     description: property.description?.slice(0, 160),
@@ -35,6 +40,12 @@ const contactHref = (property: Property, prefix: string) =>
     propertyId: property._id,
     propertyName: property.name,
   })}`;
+
+const STATUS_NOTES: Partial<Record<PropertyStatus, string>> = {
+  sold: "This home has been sold",
+  rented: "This home has been rented",
+  pending: "An offer on this home is pending",
+};
 
 const sectionTitle = "mb-3 font-display text-xl font-semibold text-primary-dark sm:text-2xl";
 
@@ -50,12 +61,20 @@ export default async function PropertyPage({ params }: Props) {
     details?.area?.value
       ? {
           Icon: FiSquare,
-          value: details.area.value.toLocaleString("en-US"),
-          label: details.area.unit === "sqm" ? "m²" : "sq ft",
+          value: formatArea(details.area),
+          label: "Living area",
         }
       : null,
-    details?.buildYear ? { Icon: FiCalendar, value: details.buildYear, label: "Built" } : null,
+    details?.buildYear
+      ? {
+          Icon: FiCalendar,
+          value: details.buildYear,
+          label: details.buildYear > new Date().getFullYear() ? "Completes" : "Built",
+        }
+      : null,
   ].filter((stat) => stat !== null);
+  const statusNote = STATUS_NOTES[property.status];
+  const isClosed = property.status === "sold" || property.status === "rented";
 
   return (
     <div className="container mx-auto px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
@@ -69,8 +88,11 @@ export default async function PropertyPage({ params }: Props) {
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-light-section-background px-3 py-1 text-sm text-medium-gray capitalize">
-              {property.propertyType}
+            {statusNote && (
+              <StatusBadge status={property.status} className="px-3 py-1 text-sm font-medium" />
+            )}
+            <span className="rounded-full bg-gray-100 px-3 py-1 text-sm text-medium-gray">
+              {capitalize(property.propertyType)}
             </span>
             {property.isFeatured && (
               <span className="flex items-center rounded-full bg-main-gold px-3 py-1 text-sm font-medium text-primary-dark">
@@ -147,29 +169,41 @@ export default async function PropertyPage({ params }: Props) {
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <div className="rounded-2xl bg-primary-dark p-6 text-pure-white on-dark">
             <h2 className="mb-2 font-display text-xl font-semibold">
-              Interested in this property?
+              {statusNote ?? "Interested in this property?"}
             </h2>
             <p className="mb-5 text-gray-200">
-              Our team can arrange a private viewing or send you the full brochure.
+              {isClosed
+                ? "It's no longer available, but we have others you may like."
+                : "Our team can arrange a private viewing or answer your questions."}
             </p>
-            <div className="flex flex-col gap-3">
-              <Link
-                href={contactHref(property, "Viewing request")}
-                className={buttonVariants({ size: "xl" })}
-              >
-                Schedule Viewing
-              </Link>
-              <Link
-                href={contactHref(property, "Information request")}
-                className={buttonVariants({ variant: "secondary", size: "xl" })}
-              >
-                Request Info
-              </Link>
-            </div>
+            {isClosed ? (
+              <a href="#similar-homes" className={cn(buttonVariants({ size: "xl" }), "w-full")}>
+                See similar homes
+              </a>
+            ) : (
+              <div className="flex flex-col gap-3">
+                <Link
+                  href={contactHref(property, "Viewing request")}
+                  className={buttonVariants({ size: "xl" })}
+                >
+                  Schedule Viewing
+                </Link>
+                <Link
+                  href={contactHref(property, "Information request")}
+                  className={buttonVariants({ variant: "secondary", size: "xl" })}
+                >
+                  Request Info
+                </Link>
+              </div>
+            )}
             <p className="mt-5 text-sm text-gray-300">Listed {formatDate(property.createdAt)}</p>
           </div>
         </aside>
       </div>
+
+      <Suspense fallback={null}>
+        <SimilarHomes property={property} />
+      </Suspense>
     </div>
   );
 }

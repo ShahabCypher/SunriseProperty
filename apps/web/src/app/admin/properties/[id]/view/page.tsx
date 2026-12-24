@@ -11,7 +11,7 @@ import { useProperty } from "@/queries/properties";
 import { PropertyActions } from "@/components/admin/PropertyActions";
 import { PageHeading } from "@/components/admin/PageHeading";
 import { PropertyNotFound } from "@/components/admin/PropertyNotFound";
-import { StatusBadge } from "@/components/admin/StatusBadge";
+import { StatusBadge } from "@/components/StatusBadge";
 import { PropertyMap } from "@/components/properties/PropertyMapLazy";
 import PropertyViewLoading from "./loading";
 
