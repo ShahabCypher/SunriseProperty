@@ -226,7 +226,8 @@ function HeaderView({ search }: { search: string }) {
                 <SheetTitle className="bg-gradient-to-r from-dark-gold to-gold-text bg-clip-text font-display text-2xl text-transparent">
                   Sunrise Property
                 </SheetTitle>
-                <SheetClose className="rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none">
+                {/* Optical alignment with Playfair Display's low baseline */}
+                <SheetClose className="translate-y-[3px] rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none">
                   <XIcon className="size-5" />
                   <span className="sr-only">Close</span>
                 </SheetClose>
