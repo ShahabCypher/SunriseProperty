@@ -332,7 +332,12 @@ export const getPropertyById = async (
         String((property.owner as { _id?: unknown } | null)?._id ?? property.owner) ===
           String(viewer._id));
     if (countView && !isStaffView) {
-      await Property.updateOne({ _id: property._id }, { $inc: { views: 1 } });
+      // A view is not an edit, so updatedAt stays as it is
+      await Property.updateOne(
+        { _id: property._id },
+        { $inc: { views: 1 } },
+        { timestamps: false },
+      );
       property.views += 1;
     }
 

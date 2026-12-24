@@ -5,7 +5,7 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "env": ["API_ORIGIN"],
+      "env": ["API_ORIGIN", "SITE_URL", "VERCEL_PROJECT_PRODUCTION_URL"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
     "dev": {

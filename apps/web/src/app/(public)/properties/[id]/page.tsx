@@ -7,13 +7,16 @@ import { FiCalendar, FiMapPin, FiSquare, FiStar } from "react-icons/fi";
 import { FaBath, FaBed } from "react-icons/fa";
 import { OBJECT_ID, type Property, type PropertyStatus } from "@sunrise/shared";
 import { serverGet } from "@/lib/server-api";
-import { capitalize, formatArea, formatDate, formatPrice } from "@/lib/format";
+import { capitalize, formatArea, formatDate, formatPrice, primaryImage } from "@/lib/format";
+import { getImageSrc } from "@/lib/image";
+import { DEFAULT_SHARE_IMAGE } from "@/lib/site";
 import { buttonVariants } from "@/components/ui/button";
 import { BackLink } from "@/components/BackLink";
 import { StatusBadge } from "@/components/StatusBadge";
 import { PropertyDescription } from "@/components/properties/PropertyDescription";
 import { PropertyGallery } from "@/components/properties/PropertyGallery";
 import { PropertyMap } from "@/components/properties/PropertyMapLazy";
+import { ShareButton } from "@/components/properties/ShareButton";
 import { SimilarHomes } from "@/components/properties/SimilarHomes";
 
 type Props = { params: Promise<{ id: string }> };
@@ -31,6 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: property.name,
     description: property.description?.slice(0, 160),
+    alternates: { canonical: `/properties/${property._id}` },
+    openGraph: {
+      type: "website",
+      siteName: "Sunrise Property",
+      images: getImageSrc(primaryImage(property)?.url) || DEFAULT_SHARE_IMAGE,
+    },
   };
 }
 
@@ -110,9 +119,12 @@ export default async function PropertyPage({ params }: Props) {
             {[location?.address, location?.city, location?.country].filter(Boolean).join(", ")}
           </p>
         </div>
-        <p className="text-3xl font-bold text-gold-text sm:text-4xl">
-          {formatPrice(property.price)}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-col sm:items-end">
+          <p className="text-3xl font-bold text-gold-text sm:text-4xl">
+            {formatPrice(property.price)}
+          </p>
+          <ShareButton title={property.name} />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">

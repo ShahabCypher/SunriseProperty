@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Locations",
+  alternates: { canonical: "/locations" },
   description: "Why Dubai, Los Angeles and Miami lead luxury coastal real estate investment.",
 };
 

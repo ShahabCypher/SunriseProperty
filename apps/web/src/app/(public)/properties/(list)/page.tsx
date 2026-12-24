@@ -21,10 +21,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     ? {
         title: `Luxury Properties in ${city}`,
         description: `Browse luxury homes for sale in ${city}.`,
+        alternates: { canonical: `/properties?${new URLSearchParams({ city })}` },
       }
     : {
         title: "Properties",
         description: "Browse luxury villas, penthouses and waterfront homes.",
+        alternates: { canonical: "/properties" },
       };
 }
 

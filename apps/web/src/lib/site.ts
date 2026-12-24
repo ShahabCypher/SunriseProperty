@@ -9,6 +9,8 @@ export const NAV_LINKS = [
   { href: "/contact", label: "Contact", icon: FiMail },
 ];
 
+export const DEFAULT_SHARE_IMAGE = "/images/hero-bg.webp";
+
 export const CITIES = ["Dubai", "Los Angeles", "Miami"] as const;
 
 export const CONTACT = {

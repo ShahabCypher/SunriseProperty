@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Contact",
+  alternates: { canonical: "/contact" },
   description: "Talk to our luxury property experts in Dubai, Los Angeles and Miami.",
 };
 

@@ -56,7 +56,7 @@ CI runs `format:check`, then `lint`, `typecheck`, `test` and `build` on every pu
 
 ## Deployment
 
-- **Web (Vercel):** Root Directory `apps/web`. Set `API_ORIGIN` to the API's public URL. It is read at build time for the `/api` proxy.
+- **Web (Vercel):** Root Directory `apps/web`. Set `API_ORIGIN` to the API's public URL. It is read at build time for the `/api` proxy. Set `SITE_URL` to the site's public address (e.g. `https://example.com`), used in link previews and the sitemap; without it the Vercel production domain is used.
 - **API (Render):** Root Directory `apps/api`, build `corepack enable && pnpm install --frozen-lockfile`, start `node src/server.ts`, Node 24. Set the variables from `apps/api/.env.example`, with `TRUST_PROXY_HOPS=2` and the site's domain in `ALLOWED_ORIGINS`.
 
 ## License
