@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { FiChevronDown, FiHome } from "react-icons/fi";
-import { PROPERTY_TYPES } from "@sunrise/shared";
+import { PROPERTY_TYPES, type PropertyType } from "@sunrise/shared";
 import { cn } from "cn";
 import { capitalize } from "@/lib/format";
 import { CITIES } from "@/lib/site";
@@ -115,9 +115,16 @@ function PriceFields({ minPrice, maxPrice, priceError, onChange }: PriceFieldsPr
   );
 }
 
-type Props = { initialQuery: string; initialData: PropertyList | null };
+const MAX_BEDS = 5;
 
-export function PropertiesBrowser({ initialQuery, initialData }: Props) {
+type Props = {
+  initialQuery: string;
+  initialData: PropertyList | null;
+  // The types that have homes for sale; the others would only lead to an empty list
+  types: PropertyType[];
+};
+
+export function PropertiesBrowser({ initialQuery, initialData, types }: Props) {
   // The URL is the single source of truth for filters, so links, back/forward
   // and shared URLs all show the same results
   const searchParams = useSearchParams();
@@ -125,6 +132,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
   const filters = {
     city: "",
     propertyType: "",
+    bedrooms: "",
     ...SORT_DEFAULTS,
     ...Object.fromEntries(searchParams),
   };
@@ -218,7 +226,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
     updateParams(Object.fromEntries(TYPED_FIELDS.map((k) => [k, typed[k].trim()])));
   };
 
-  const hasActiveFilters = [...TYPED_FIELDS, "city", "propertyType"].some((k) =>
+  const hasActiveFilters = [...TYPED_FIELDS, "city", "propertyType", "bedrooms"].some((k) =>
     searchParams.get(k),
   );
 
@@ -255,9 +263,23 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
       value: filters.propertyType || ANY,
       options: [
         { value: ANY, label: "All Types" },
-        ...PROPERTY_TYPES.map((type) => ({ value: type, label: capitalize(type) })),
+        ...PROPERTY_TYPES.filter(
+          (type) => types.includes(type) || type === filters.propertyType,
+        ).map((type) => ({ value: type, label: capitalize(type) })),
       ],
       onChange: (propertyType) => updateParams({ propertyType }),
+    },
+    {
+      label: "Bedrooms",
+      value: filters.bedrooms || ANY,
+      options: [
+        { value: ANY, label: "Any Beds" },
+        ...Array.from({ length: MAX_BEDS }, (_, i) => ({
+          value: String(i + 1),
+          label: `${i + 1}+ beds`,
+        })),
+      ],
+      onChange: (bedrooms) => updateParams({ bedrooms }),
     },
   ];
   const activeChips = [
@@ -380,7 +402,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
           <div className="mt-3 flex items-center justify-between gap-3 text-sm">
             <div className="flex min-w-0 items-center gap-3">
               <p className="truncate text-medium-gray" aria-live="polite">
-                {countLabel(count)}
+                {data && countLabel(count)}
                 {filters.city && <span className="hidden sm:inline"> in {filters.city}</span>}
                 {isFetching && <span className="ml-2 italic">Updating…</span>}
               </p>
@@ -420,6 +442,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
             </div>
           ) : properties.length > 0 ? (
             <div className={cn("transition-opacity", isFetching && "opacity-60")}>
+              <h2 className="sr-only">Results</h2>
               <div
                 className={
                   viewMode === "grid"

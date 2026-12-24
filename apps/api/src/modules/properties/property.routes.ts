@@ -24,6 +24,7 @@ router.use(limiter);
 
 // Public routes (no authentication required)
 router.get("/", validatePropertyQuery, staffOnlyDrafts, propertyController.getAllProperties);
+router.get("/types", propertyController.getAvailableTypes);
 router.get("/search", validatePropertyQuery, staffOnlyDrafts, propertyController.searchProperties);
 router.get(
   "/featured",

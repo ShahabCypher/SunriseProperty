@@ -302,6 +302,9 @@ export const getAllProperties = async (queryParams: PropertyQuery) => {
     : result;
 };
 
+export const getAvailableTypes = () =>
+  Property.distinct("propertyType", { isActive: true, status: "available" });
+
 // Get property by ID; countView skips admins and the owner so staff browsing doesn't inflate views
 export const getPropertyById = async (
   propertyId: Id,

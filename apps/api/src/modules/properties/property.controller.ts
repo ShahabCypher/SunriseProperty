@@ -16,6 +16,17 @@ export const getAllProperties = asyncHandler(async (req, res) => {
   });
 });
 
+// Property types that have at least one home for sale
+export const getAvailableTypes = asyncHandler(async (_req, res) => {
+  const types = await propertyService.getAvailableTypes();
+
+  res.status(200).json({
+    success: true,
+    message: "Property types retrieved successfully",
+    data: { types },
+  });
+});
+
 // Get property by ID
 export const getPropertyById = asyncHandler(async (req, res) => {
   const property = await propertyService.getPropertyById(req.params.id, {

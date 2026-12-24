@@ -174,7 +174,7 @@ export function FilterSheet({
                         : "border-gray-200 text-secondary-dark hover:border-gray-300",
                     )}
                   >
-                    {index === 0 ? "All" : label}
+                    {index === 0 ? "Any" : label}
                   </button>
                 ))}
               </div>

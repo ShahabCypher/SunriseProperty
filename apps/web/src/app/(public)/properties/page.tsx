@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PROPERTY_TYPES, type PropertyType } from "@sunrise/shared";
 import { serverGet } from "@/lib/server-api";
 import type { PropertyList } from "@/services/properties";
 import { PropertiesBrowser } from "@/components/properties/PropertiesBrowser";
@@ -30,11 +31,21 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function PropertiesPage({ searchParams }: Props) {
   const query = toQuery(await searchParams);
   // Fresh per request: filters vary too much to cache usefully
-  const initialData = await serverGet<PropertyList>(
-    "/properties",
-    { limit: PAGE_SIZE, ...SORT_DEFAULTS, ...Object.fromEntries(query) },
-    0,
-  );
+  const [initialData, available] = await Promise.all([
+    // On failure the browser asks again and shows its own "Try again"
+    serverGet<PropertyList>(
+      "/properties",
+      { limit: PAGE_SIZE, ...SORT_DEFAULTS, ...Object.fromEntries(query) },
+      0,
+    ).catch(() => null),
+    serverGet<{ types: PropertyType[] }>("/properties/types").catch(() => null),
+  ]);
 
-  return <PropertiesBrowser initialQuery={query.toString()} initialData={initialData} />;
+  return (
+    <PropertiesBrowser
+      initialQuery={query.toString()}
+      initialData={initialData}
+      types={available?.types ?? [...PROPERTY_TYPES]}
+    />
+  );
 }
