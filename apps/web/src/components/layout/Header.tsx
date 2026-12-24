@@ -59,17 +59,30 @@ function HeaderView({ search }: { search: string }) {
   const transparent = pathname === "/" && isOverHero;
 
   useEffect(() => {
+    let hero: HTMLElement | null = null;
     const update = () => {
       setIsScrolled(window.scrollY > 10);
       if (pathname !== "/") return;
-      const hero = document.getElementById("hero");
+      hero = document.getElementById("hero");
       const headerHeight = headerRef.current?.offsetHeight ?? 80;
       setIsOverHero(hero ? hero.getBoundingClientRect().bottom > headerHeight : false);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update, { passive: true });
+    // Home streams in after loading.tsx, so #hero may mount after this effect first runs
+    const observer =
+      pathname === "/"
+        ? new MutationObserver(() => {
+            if (document.getElementById("hero") !== hero) update();
+          })
+        : null;
+    observer?.observe(document.getElementById("main") ?? document.body, {
+      childList: true,
+      subtree: true,
+    });
     return () => {
+      observer?.disconnect();
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
