@@ -11,6 +11,9 @@ export const useInquiries = (params: { status?: string; page?: number; limit?: n
     placeholderData: keepPreviousData,
   });
 
+export const useNewInquiryCount = () =>
+  useInquiries({ status: "new", limit: 1 }).data?.newCount ?? 0;
+
 export const useUpdateInquiryStatus = () => {
   const queryClient = useQueryClient();
   return useMutation({
