@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -78,6 +79,17 @@ export function SignupForm() {
       <Button type="submit" disabled={isSubmitting} size="xl" className="w-full">
         {isSubmitting ? "Creating Account..." : "Sign Up"}
       </Button>
+      <p className="text-center text-sm text-medium-gray">
+        By signing up you agree to our{" "}
+        <Link href="/terms" className="text-gold-text underline underline-offset-4">
+          Terms of Use
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="text-gold-text underline underline-offset-4">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </form>
   );
 }

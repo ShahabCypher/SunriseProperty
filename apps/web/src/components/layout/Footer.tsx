@@ -82,9 +82,17 @@ export function Footer() {
         </div>
       </div>
 
-      <p className="container mx-auto mt-12 border-t border-white/10 px-6 pt-6 text-sm text-gray-300 sm:px-8">
-        © {new Date().getFullYear()} Sunrise Property. All rights reserved.
-      </p>
+      <div className="container mx-auto mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-white/10 px-6 pt-6 text-sm text-gray-300 sm:px-8">
+        <p>© {new Date().getFullYear()} Sunrise Property. All rights reserved.</p>
+        <nav aria-label="Legal" className="flex gap-6">
+          <Link href="/privacy" className={linkClass}>
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className={linkClass}>
+            Terms of Use
+          </Link>
+        </nav>
+      </div>
     </footer>
   );
 }

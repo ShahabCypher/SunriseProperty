@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -184,6 +185,13 @@ export function ContactForm({ subject = "", property }: Props) {
             </>
           )}
         </Button>
+        <p className="text-center text-sm text-medium-gray">
+          We use your details only to answer you. See our{" "}
+          <Link href="/privacy" className="text-gold-text underline underline-offset-4">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </form>
     </div>
   );
