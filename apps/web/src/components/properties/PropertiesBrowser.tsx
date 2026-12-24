@@ -139,17 +139,7 @@ export function PropertiesBrowser({ initialQuery, initialData }: Props) {
 
   return (
     <div className="min-h-screen bg-off-white">
-      <div className="bg-primary-dark py-12 text-pure-white sm:py-16 lg:py-20">
-        <div className="container mx-auto px-4 text-center sm:px-6">
-          <h1 className="mb-3 font-display text-3xl font-bold sm:mb-4 sm:text-4xl lg:text-5xl">
-            Discover Your Dream Property
-          </h1>
-          <p className="mx-auto mb-4 max-w-2xl px-4 text-lg text-gray-100 sm:mb-6 sm:text-xl">
-            Explore our exclusive collection of luxury properties in the world&apos;s most desirable
-            coastal destinations
-          </p>
-        </div>
-      </div>
+      <h1 className="sr-only">Properties</h1>
 
       <div className="container mx-auto px-4 py-8 sm:px-6 sm:py-12">
         <form
