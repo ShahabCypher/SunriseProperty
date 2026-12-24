@@ -10,7 +10,8 @@ export function LocationsGrid() {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
+      {/* On two-column screens the third card sits centered under the first two */}
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 sm:max-lg:*:last:col-span-2 sm:max-lg:*:last:w-[calc(50%-1rem)] sm:max-lg:*:last:justify-self-center lg:grid-cols-3">
         {LOCATIONS.map((location) => (
           <LocationCard
             key={location.id}
