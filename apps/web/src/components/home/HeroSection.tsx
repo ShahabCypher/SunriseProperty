@@ -1,19 +1,16 @@
 import type { Property } from "@sunrise/shared";
 import { cn } from "cn";
-import { formatPrice, primaryImage } from "@/lib/format";
-import { getImageSrc } from "@/lib/image";
+import { formatArea, formatPrice, primaryImage } from "@/lib/format";
 import { HeroSlideshow, type HeroSlide } from "./HeroSlideshow";
 
 export function HeroSection({ properties }: { properties: Property[] }) {
   const slides: HeroSlide[] = properties.map((p) => ({
     id: p._id,
-    image: getImageSrc(primaryImage(p)?.url),
+    image: primaryImage(p)?.url,
     name: p.name,
     location: [p.location?.city, p.location?.country].filter(Boolean).join(", "),
     price: formatPrice(p.price),
-    size: p.details?.area?.value
-      ? `${p.details.area.value.toLocaleString("en-US")} ${p.details.area.unit}`
-      : null,
+    size: p.details?.area?.value ? formatArea(p.details.area) : null,
   }));
 
   return (
