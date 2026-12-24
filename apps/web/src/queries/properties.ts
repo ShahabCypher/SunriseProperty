@@ -44,28 +44,7 @@ export const useUpdatePropertyStatus = () =>
 export const useToggleFeatured = () =>
   usePropertyMutation((id: string) => propertyService.toggleFeatured(id));
 
-type Save = {
-  id?: string;
-  payload: Record<string, unknown>;
-  imageUrls: string[];
-  removedImageIds: string[];
-  // The chosen cover: an existing image, or one of imageUrls once it has an id
-  coverImageId?: string;
-  coverImageUrl?: string;
-};
-
 export const useSaveProperty = () =>
-  usePropertyMutation(
-    async ({ id, payload, imageUrls, removedImageIds, coverImageId, coverImageUrl }: Save) => {
-      if (!id) return propertyService.create({ ...payload, imageUrls });
-      let saved = await propertyService.update(id, payload);
-      for (const imageId of removedImageIds) saved = await propertyService.removeImage(id, imageId);
-      if (imageUrls.length > 0) saved = await propertyService.addImages(id, imageUrls);
-      const coverId =
-        coverImageId ?? saved.images.find((image) => image.url === coverImageUrl)?._id;
-      const current = saved.images.find((image) => image._id === coverId);
-      if (current && !current.isPrimary)
-        saved = await propertyService.setPrimaryImage(id, current._id);
-      return saved;
-    },
+  usePropertyMutation(({ id, payload }: { id?: string; payload: object }) =>
+    id ? propertyService.update(id, payload) : propertyService.create(payload),
   );

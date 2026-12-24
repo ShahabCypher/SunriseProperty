@@ -41,6 +41,13 @@ test("schema issues land on the form fields that caused them", () => {
   const paths = result.error!.issues.map((issue) => formPath(issue.path));
   assert.deepEqual(paths, ["location.latitude"]);
   assert.equal(formPath(["features", 2]), "features.2.value");
+
+  const badImage = { ...filled(), imageUrls: [{ url: "https://x.com/a.jpg" }, { url: "nope" }] };
+  const images = propertyCreateSchema.safeParse(toPayload(badImage, true));
+  assert.deepEqual(
+    images.error!.issues.map((issue) => formPath(issue.path)),
+    ["imageUrls.1.url"],
+  );
   assert.equal(formPath(["location", "coordinates", "coordinates", 0]), "location.longitude");
 });
 
@@ -59,10 +66,15 @@ test("an existing property round-trips through the form unchanged", () => {
     },
     details: { bedrooms: 2, bathrooms: 1, area: { value: 120, unit: "sqm" }, buildYear: 2015 },
     features: ["Gym"],
+    images: [
+      { _id: "1", url: "/uploads/properties/old.jpg", isPrimary: false },
+      { _id: "2", url: "https://x.com/cover.jpg", isPrimary: true },
+      { _id: "3", url: "https://x.com/last.jpg", isPrimary: false },
+    ],
     isFeatured: true,
   } as unknown as Parameters<typeof toFormValues>[0];
-  const { imageUrls, ...payload } = toPayload(toFormValues(property), true);
-  assert.deepEqual(imageUrls, []);
+  const payload = toPayload(toFormValues(property), true);
+  assert.equal(propertyCreateSchema.safeParse(payload).success, true);
   assert.deepEqual(payload, {
     name: "Loft",
     description: "Downtown loft with a view.",
@@ -78,5 +90,6 @@ test("an existing property round-trips through the form unchanged", () => {
     details: { bedrooms: 2, bathrooms: 1, area: { value: 120, unit: "sqm" }, buildYear: 2015 },
     features: ["Gym"],
     isFeatured: true,
+    imageUrls: ["https://x.com/cover.jpg", "/uploads/properties/old.jpg", "https://x.com/last.jpg"],
   });
 });

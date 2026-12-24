@@ -46,7 +46,10 @@ export const toFormValues = (property?: Property): PropertyFormValues => {
       buildYear: str(property?.details?.buildYear),
     },
     features: (property?.features ?? []).map((value) => ({ value })),
-    imageUrls: [],
+    // The first image is the cover, so an older cover further down the list moves to the front
+    imageUrls: (property?.images ?? [])
+      .toSorted((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
+      .map(({ url }) => ({ url })),
     isFeatured: property?.isFeatured ?? false,
   };
 };
@@ -89,6 +92,6 @@ export const formPath = (path: readonly PropertyKey[]) => {
   if (joined === "location.coordinates.coordinates.1") return "location.latitude";
   if (joined.startsWith("location.coordinates")) return "location.latitude";
   if (/^features\.\d+$/.test(joined)) return `${joined}.value`;
-  if (joined.startsWith("imageUrls")) return "imageUrls";
+  if (/^imageUrls\.\d+$/.test(joined)) return `${joined}.url`;
   return joined;
 };

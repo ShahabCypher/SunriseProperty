@@ -19,12 +19,6 @@ export const propertyService = {
   updateStatus: (id: string, status: Property["status"]) =>
     one(api.patch(`/properties/${id}/status`, { status })),
   toggleFeatured: (id: string) => one(api.patch(`/properties/${id}/toggle-featured`)),
-  addImages: (id: string, imageUrls: string[]) =>
-    one(api.post(`/properties/${id}/images`, { imageUrls })),
-  removeImage: (id: string, imageId: string) =>
-    one(api.delete(`/properties/${id}/images/${imageId}`)),
-  setPrimaryImage: (id: string, imageId: string) =>
-    one(api.patch(`/properties/${id}/images/${imageId}/primary`)),
   async stats() {
     const { data } = await api.get<ApiResponse<PropertyStats>>("/properties/admin/stats");
     return data.data;

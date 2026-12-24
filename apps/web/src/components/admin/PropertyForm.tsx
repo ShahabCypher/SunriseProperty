@@ -22,7 +22,6 @@ import {
   type Property,
 } from "@sunrise/shared";
 import { capitalize } from "@/lib/format";
-import { getImageSrc } from "@/lib/image";
 import { useAuth } from "@/stores/auth";
 import { useSaveProperty } from "@/queries/properties";
 import { FormField } from "@/components/FormField";
@@ -49,8 +48,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formPath, toFormValues, toPayload, type PropertyFormValues } from "./property-form";
-
-const MAX_IMAGES = 10;
+import { PropertyImages } from "./PropertyImages";
 
 // Validates the exact payload the API will receive with the API's own schema, then points each issue at its input
 const resolver: Resolver<PropertyFormValues> = async (values, _context, options) => {
@@ -78,27 +76,17 @@ export function PropertyForm({ property }: { property?: Property }) {
     formState: { errors, isSubmitting, submitCount, isDirty, isSubmitSuccessful },
   } = useForm<PropertyFormValues>({ resolver, defaultValues: toFormValues(property) });
   const features = useFieldArray({ control, name: "features" });
-  const newImages = useFieldArray({ control, name: "imageUrls" });
 
   const [featureInput, setFeatureInput] = useState("");
-  const [imageUrlInput, setImageUrlInput] = useState("");
-  const [imageUrlError, setImageUrlError] = useState("");
-  const [existingImages, setExistingImages] = useState(property?.images ?? []);
-  const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
-  // The cover photo: an existing image's id, or "new:<url>" for one added in this form
-  const initialCover =
-    (property?.images.find((img) => img.isPrimary) ?? property?.images[0])?._id ?? "";
-  const [cover, setCover] = useState(initialCover);
 
-  const hasChanges = isDirty || removedImageIds.length > 0 || cover !== initialCover;
   // Warn before closing or reloading the tab with unsaved edits.
   // shortcut: in-app link clicks (sidebar, header) aren't intercepted; App Router has no hook for that yet
   useEffect(() => {
-    if (!hasChanges || isSubmitSuccessful) return;
+    if (!isDirty || isSubmitSuccessful) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [hasChanges, isSubmitSuccessful]);
+  }, [isDirty, isSubmitSuccessful]);
 
   const leave = () =>
     router.push(property ? `/admin/properties/${property._id}/view` : "/admin/properties");
@@ -118,55 +106,10 @@ export function PropertyForm({ property }: { property?: Property }) {
     setFeatureInput("");
   };
 
-  const addImageUrl = () => {
-    const url = imageUrlInput.trim();
-    if (!url) return;
-    let protocol = "";
-    try {
-      protocol = new URL(url).protocol;
-    } catch {
-      // handled below
-    }
-    if (protocol !== "http:" && protocol !== "https:") {
-      setImageUrlError("Enter a full image URL starting with https://");
-      return;
-    }
-    if (existingImages.length + newImages.fields.length >= MAX_IMAGES) {
-      setImageUrlError(`A property can have at most ${MAX_IMAGES} images`);
-      return;
-    }
-    newImages.append({ url });
-    setImageUrlInput("");
-    setImageUrlError("");
-  };
-
-  const removeExistingImage = (imageId: string) => {
-    setExistingImages((prev) => prev.filter((img) => img._id !== imageId));
-    setRemovedImageIds((prev) => [...prev, imageId]);
-    if (cover === imageId) setCover("");
-  };
-
-  const removeNewImage = (index: number) => {
-    if (cover === `new:${newImages.fields[index].url}`) setCover("");
-    newImages.remove(index);
-  };
-
   const onSubmit = handleSubmit(async (values) => {
-    const { imageUrls, ...payload } = toPayload(values, isAdmin);
-    const coverUrl = cover.startsWith("new:") ? cover.slice(4) : undefined;
     let saved;
     try {
-      saved = await save.mutateAsync({
-        id: property?._id,
-        payload,
-        // A new property takes its first image as the cover
-        imageUrls: coverUrl
-          ? [coverUrl, ...imageUrls.filter((url) => url !== coverUrl)]
-          : imageUrls,
-        removedImageIds,
-        coverImageId: !coverUrl && cover !== initialCover ? cover : undefined,
-        coverImageUrl: coverUrl,
-      });
+      saved = await save.mutateAsync({ id: property?._id, payload: toPayload(values, isAdmin) });
     } catch {
       return; // the mutation already showed the error
     }
@@ -196,9 +139,6 @@ export function PropertyForm({ property }: { property?: Property }) {
         : null,
     [hasCoords, lat, lng],
   );
-  // With no cover chosen, a new property uses its first image
-  const coverKey =
-    cover || (!property && newImages.fields[0] ? `new:${newImages.fields[0].url}` : "");
   const featureError = errors.features?.find?.((f) => f?.value)?.value;
   const hasErrors = submitCount > 0 && Object.keys(errors).length > 0;
 
@@ -487,60 +427,7 @@ export function PropertyForm({ property }: { property?: Property }) {
         <div className={section}>
           <h3 className={heading}>Images</h3>
 
-          {existingImages.length > 0 && (
-            <ul className="grid grid-cols-3 gap-4 md:grid-cols-6" aria-label="Current images">
-              {existingImages.map((image, index) => (
-                <ImageTile
-                  key={image._id}
-                  src={getImageSrc(image.url)}
-                  alt={image.alt || `image ${index + 1}`}
-                  isCover={coverKey === image._id}
-                  onMakeCover={() => setCover(image._id)}
-                  onRemove={() => removeExistingImage(image._id)}
-                />
-              ))}
-            </ul>
-          )}
-
-          <FormField
-            id="property-image-url"
-            label="Image URL"
-            error={
-              imageUrlError
-                ? { message: imageUrlError }
-                : (errors.imageUrls?.root ?? errors.imageUrls)
-            }
-            description={`Paste a link to a hosted image (up to ${MAX_IMAGES}). Pick the cover with "Make cover".`}
-          >
-            <div className="flex gap-2">
-              <Input
-                id="property-image-url"
-                type="url"
-                value={imageUrlInput}
-                onChange={(e) => setImageUrlInput(e.target.value)}
-                onKeyDown={onEnter(addImageUrl)}
-                placeholder="https://example.com/image.jpg"
-              />
-              <Button type="button" onClick={addImageUrl}>
-                Add
-              </Button>
-            </div>
-          </FormField>
-
-          {newImages.fields.length > 0 && (
-            <ul className="grid grid-cols-3 gap-4 md:grid-cols-6" aria-label="New images">
-              {newImages.fields.map((field, index) => (
-                <ImageTile
-                  key={field.id}
-                  src={field.url}
-                  alt={`new image ${index + 1}`}
-                  isCover={coverKey === `new:${field.url}`}
-                  onMakeCover={() => setCover(`new:${field.url}`)}
-                  onRemove={() => removeNewImage(index)}
-                />
-              ))}
-            </ul>
-          )}
+          <PropertyImages control={control} />
         </div>
 
         {hasErrors && (
@@ -553,7 +440,7 @@ export function PropertyForm({ property }: { property?: Property }) {
         )}
 
         <div className="flex justify-end gap-4 border-t border-gray-200 pt-6">
-          {hasChanges ? (
+          {isDirty ? (
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button type="button" variant="outline">
@@ -589,48 +476,5 @@ export function PropertyForm({ property }: { property?: Property }) {
         </div>
       </form>
     </div>
-  );
-}
-
-// One thumbnail in the image list: cover badge or a "Make cover" button, and a remove button
-function ImageTile({
-  src,
-  alt,
-  isCover,
-  onMakeCover,
-  onRemove,
-}: {
-  src: string;
-  alt: string;
-  isCover: boolean;
-  onMakeCover: () => void;
-  onRemove: () => void;
-}) {
-  return (
-    <li className="relative">
-      {/* eslint-disable-next-line @next/next/no-img-element -- images come from any host */}
-      <img src={src} alt={alt} className="h-24 w-full rounded-lg object-cover" />
-      {isCover ? (
-        <span className="absolute inset-x-0 bottom-0 rounded-b-lg bg-main-gold py-0.5 text-center text-xs font-medium text-primary-dark">
-          Cover
-        </span>
-      ) : (
-        <button
-          type="button"
-          onClick={onMakeCover}
-          className="absolute inset-x-0 bottom-0 rounded-b-lg bg-primary-dark/75 py-0.5 text-xs text-pure-white hover:bg-primary-dark"
-        >
-          Make cover
-        </button>
-      )}
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={`Remove ${alt}`}
-        className="absolute -top-2 -right-2 rounded-full bg-red-600 p-1.5 text-white shadow hover:bg-red-700"
-      >
-        <FiX className="h-4 w-4" />
-      </button>
-    </li>
   );
 }
